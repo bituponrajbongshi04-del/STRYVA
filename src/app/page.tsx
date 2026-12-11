@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Activity, ArrowUpRight, AudioLines, BarChart3, Bell, Bolt, CalendarDays,
   Check, ChevronDown, CircleHelp, Clapperboard, ExternalLink, Gauge, LayoutDashboard,
@@ -162,7 +162,7 @@ export default function Home() {
 
         {active === "Stream manager" && <><PageHeading eyebrow="YOUR CONTENT" title="Stream manager" subtitle="Create and manage your saved broadcast drafts." action={<button className="primary-btn" onClick={() => setShowCreate(true)}><Plus size={16}/> New stream</button>}/>{!user ? <SignInPrompt/> : <><div className="panel stream-panel"><div className="panel-title"><div><h3>Your broadcasts</h3><p>{streams.length} saved stream{streams.length === 1 ? "" : "s"}</p></div><button className="text-btn" onClick={loadWorkspace}><RefreshCw size={14}/> Refresh</button></div>{loading ? <EmptyState text="Loading your streams…"/> : streams.length === 0 ? <EmptyState text="No streams yet. Create your first broadcast draft."/> : <div className="stream-list">{streams.map(stream => <div className="stream-item" key={stream.id}><div className="stream-symbol"><Radio size={19}/></div><div className="stream-details"><b>{stream.title}</b><small>{stream.description || "No description"} · {new Date(stream.created_at).toLocaleDateString()}</small></div><span className="stream-status">{stream.status.toUpperCase()}</span><span className="visibility">{stream.visibility}</span><button className="mini-icon danger" onClick={() => deleteStream(stream.id)} disabled={busy} title="Delete draft"><Trash2 size={16}/></button></div>)}</div>}</div></>}</>}
 
-        {active === "Live studio" && <><PageHeading eyebrow="BROADCAST WORKSPACE" title="Live studio" subtitle="Prepare your broadcast before connecting a real media provider."/><div className="studio-grid"><div className="panel studio-preview"><div className="preview-top"><span><span className="live-dot"/> STUDIO PREVIEW</span><span className="status-pill">NOT BROADCASTING</span></div><div className="preview-stage"><div className="preview-orb"><AudioLines size={38}/></div><b>Your studio is standing by</b><small>Camera and microphone capture will be enabled in the Android/web capture build.</small></div><div className="preview-actions"><button className="secondary-btn" disabled><Video size={15}/> Camera unavailable</button><button className="secondary-btn" disabled><AudioLines size={15}/> Mic unavailable</button></div></div><div className="panel"><div className="panel-title"><div><h3>Pre-flight checklist</h3><p>Real readiness checks, not simulated status.</p></div></div><ChecklistItem title="Creator account" detail={user ? "Signed in" : "Sign in to continue"} done={!!user}/><ChecklistItem title="Stream draft" detail={streams.length ? `${streams.length} saved` : "Create a stream first"} done={streams.length > 0}/><ChecklistItem title="Destination authorization" detail="YouTube OAuth setup pending" done={false}/><ChecklistItem title="Media ingest provider" detail="Provider credentials required" done={false}/><ChecklistItem title="Device capture test" detail="Requires browser permission and Android device QA" done={false}/><button className="primary-btn full-btn" onClick={() => setActive("Stream manager")}>Manage stream drafts <ArrowUpRight size={15}/></button></div></div></>}
+        {active === "Live studio" && <><PageHeading eyebrow="BROADCAST WORKSPACE" title="Live studio" subtitle="Prepare your broadcast before connecting a real media provider."/><div className="studio-grid"><CaptureStudio/><div className="panel"><div className="panel-title"><div><h3>Pre-flight checklist</h3><p>Real readiness checks, not simulated status.</p></div></div><ChecklistItem title="Creator account" detail={user ? "Signed in" : "Sign in to continue"} done={!!user}/><ChecklistItem title="Stream draft" detail={streams.length ? `${streams.length} saved` : "Create a stream first"} done={streams.length > 0}/><ChecklistItem title="Browser camera preview" detail="Try local device capture in the studio" done={false}/><ChecklistItem title="Destination authorization" detail="YouTube OAuth setup pending" done={false}/><ChecklistItem title="Media ingest provider" detail="Provider credentials required for live broadcast" done={false}/><button className="primary-btn full-btn" onClick={() => setActive("Stream manager")}>Manage stream drafts <ArrowUpRight size={15}/></button></div></div></>}
 
         {(active === "Integrations" || active === "Destinations") && <><PageHeading eyebrow="CONNECTED SERVICES" title={active === "Destinations" ? "Streaming destinations" : "Integrations"} subtitle="Each connection has its own permission and can be revoked independently."/><div className="integration-grid"><IntegrationCard icon={<CircleUserRound size={21}/>} title="Google sign-in" detail="Sign in securely to your STRYVA creator account using Google identity only." status={user ? "Connected" : "Not connected"} action={user ? "Connected" : "Connect Google"} onClick={() => window.location.assign("/auth/google")} disabled={!!user}/><IntegrationCard icon={<Youtube size={21}/>} title="YouTube channel" detail="Channel management, broadcast creation and live chat need separate YouTube consent." status="Not configured" action="Setup required" disabled/><IntegrationCard icon={<Mail size={21}/>} title="Gmail tools" detail="Email sending will require a separate Gmail permission and verified Google OAuth app." status="Not configured" action="Setup required" disabled/><IntegrationCard icon={<Radio size={21}/>} title="Streaming provider" detail="A dedicated RTMP/SRT/WebRTC ingest service is needed for reliable live video." status="Not configured" action="Provider required" disabled/></div><div className="panel security-note"><ShieldCheck size={19}/><div><b>Permission-first by design</b><p>Basic sign-in never requests Gmail or YouTube access. STRYVA does not store provider tokens in browser storage.</p></div></div></>}
 
@@ -192,3 +192,92 @@ function EmptyState({ text }: { text: string }) { return <div className="empty-s
 function SignInPrompt() { return <div className="panel sign-in-prompt"><LockKeyhole size={26}/><h3>Sign in to continue</h3><p>Your streams and creator profile are private to your account.</p><button className="primary-btn" onClick={() => window.location.assign("/auth/google")}>Continue with Google <ArrowUpRight size={15}/></button></div>; }
 function ChecklistItem({ title, detail, done }: { title: string; detail: string; done: boolean }) { return <div className="checklist-item"><div className={done ? "check-circle done" : "check-circle"}>{done ? <Check size={13}/> : <span/>}</div><div><b>{title}</b><small>{detail}</small></div><span className={done ? "green" : "muted"}>{done ? "READY" : "PENDING"}</span></div>; }
 function IntegrationCard({ icon, title, detail, status, action, onClick, disabled }: { icon: React.ReactNode; title: string; detail: string; status: string; action: string; onClick?: () => void; disabled?: boolean }) { return <div className="panel integration-card"><div className="integration-icon">{icon}</div><div className="integration-title"><h3>{title}</h3><span className={status === "Connected" ? "connected-pill" : "pending-pill"}>{status}</span></div><p>{detail}</p><button className="secondary-btn" onClick={onClick} disabled={disabled}>{action} {disabled ? <Check size={14}/> : <ArrowUpRight size={14}/>}</button></div>; }
+
+
+function CaptureStudio() {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const mediaRef = useRef<MediaStream | null>(null);
+  const recorderRef = useRef<MediaRecorder | null>(null);
+  const chunksRef = useRef<BlobPart[]>([]);
+  const [capturing, setCapturing] = useState(false);
+  const [recording, setRecording] = useState(false);
+  const [muted, setMuted] = useState(false);
+  const [captureError, setCaptureError] = useState("");
+  const [recordingUrl, setRecordingUrl] = useState("");
+  const [recordingName, setRecordingName] = useState("");
+
+  const startCapture = async () => {
+    setCaptureError("");
+    try {
+      if (!navigator.mediaDevices?.getUserMedia) throw new Error("Camera capture requires HTTPS and a browser that supports media devices.");
+      const media = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: "user" }, audio: true });
+      mediaRef.current = media;
+      if (videoRef.current) videoRef.current.srcObject = media;
+      setCapturing(true);
+    } catch (e) {
+      setCaptureError(e instanceof Error ? e.message : "Could not access your camera or microphone. Check browser permissions.");
+    }
+  };
+
+  const stopCapture = () => {
+    if (recorderRef.current?.state === "recording") recorderRef.current.stop();
+    mediaRef.current?.getTracks().forEach(track => track.stop());
+    mediaRef.current = null;
+    if (videoRef.current) videoRef.current.srcObject = null;
+    setCapturing(false); setRecording(false); setMuted(false);
+  };
+
+  const toggleMute = () => {
+    const next = !muted;
+    mediaRef.current?.getAudioTracks().forEach(track => { track.enabled = !next; });
+    setMuted(next);
+  };
+
+  const startRecording = () => {
+    const media = mediaRef.current;
+    if (!media) return;
+    if (typeof MediaRecorder === "undefined") { setCaptureError("This browser does not support local recording."); return; }
+    const mime = ["video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"].find(type => MediaRecorder.isTypeSupported(type));
+    try {
+      chunksRef.current = [];
+      const recorder = new MediaRecorder(media, mime ? { mimeType: mime } : undefined);
+      recorder.ondataavailable = event => { if (event.data.size) chunksRef.current.push(event.data); };
+      recorder.onstop = () => {
+        const blob = new Blob(chunksRef.current, { type: recorder.mimeType || "video/webm" });
+        if (recordingUrl) URL.revokeObjectURL(recordingUrl);
+        setRecordingUrl(URL.createObjectURL(blob));
+        setRecordingName(`stryva-recording-${new Date().toISOString().replace(/[:.]/g, "-")}.webm`);
+      };
+      recorder.start(1000); recorderRef.current = recorder; setRecording(true); setCaptureError("");
+    } catch (e) { setCaptureError(e instanceof Error ? e.message : "Recording could not start."); }
+  };
+
+  const stopRecording = () => {
+    if (recorderRef.current?.state === "recording") recorderRef.current.stop();
+    setRecording(false);
+  };
+
+  useEffect(() => () => {
+    mediaRef.current?.getTracks().forEach(track => track.stop());
+    if (recordingUrl) URL.revokeObjectURL(recordingUrl);
+  }, [recordingUrl]);
+
+  return <div className="panel studio-preview">
+    <div className="preview-top"><span><span className="live-dot"/> LOCAL DEVICE PREVIEW</span><span className="status-pill">{recording ? "RECORDING" : capturing ? "CAPTURE ACTIVE" : "STANDBY"}</span></div>
+    <div className="capture-stage">
+      <video ref={videoRef} autoPlay muted playsInline className={capturing ? "capture-video visible" : "capture-video"}/>
+      {!capturing && <div className="capture-placeholder"><div className="preview-orb"><AudioLines size={38}/></div><b>Your studio is standing by</b><small>Start a local camera and microphone preview. Nothing is broadcast or uploaded.</small></div>}
+      {recording && <span className="recording-indicator"><i/> REC</span>}
+    </div>
+    {captureError && <div className="capture-error">{captureError}</div>}
+    <div className="preview-actions">
+      {!capturing ? <button className="primary-btn" onClick={startCapture}><Video size={15}/> Start camera & mic</button> : <>
+        <button className="secondary-btn" onClick={toggleMute}><AudioLines size={15}/> {muted ? "Unmute mic" : "Mute mic"}</button>
+        {!recording ? <button className="secondary-btn" onClick={startRecording}><Radio size={15}/> Record locally</button> : <button className="secondary-btn stop-record" onClick={stopRecording}>Stop recording</button>}
+        <button className="secondary-btn" onClick={stopCapture}>Stop capture</button>
+      </>}
+    </div>
+    {recordingUrl && <div className="recording-download"><span>Local recording ready</span><a href={recordingUrl} download={recordingName}>Download WebM <ArrowUpRight size={13}/></a></div>}
+    <p className="capture-disclaimer">Local preview and recording only — live broadcasting requires a configured media ingest provider.</p>
+  </div>;
+}
