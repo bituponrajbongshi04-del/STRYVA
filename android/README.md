@@ -5,17 +5,28 @@ Native Kotlin + Jetpack Compose Android application.
 ## Open in Android Studio
 Open the `android/` directory as a Gradle project. Use JDK 17 and Android SDK Platform 35.
 
-## Current foundation
-- Native Compose navigation and animated tab transitions.
-- Dark STRYVA creator workspace UI.
-- Permission-gated Android MediaProjection foreground-service foundation.
-- No fake YouTube-connected state and no simulated live broadcast.
+## Implemented in the current source
+- Native Compose creator workspace with animated navigation and STRYVA branding.
+- User-invoked floating studio bubble, movable over other apps, with translucent CHAT and TEXT panels and adjustable panel opacity.
+- Foreground-service notification and explicit close action for the floating controls.
+- Text label overlay that can be shown or hidden above other apps.
+- Comment composer saves a local draft; it does not claim to send YouTube chat messages from Android yet.
+- Android MediaProjection permission flow.
+- RootEncoder-based native screen encoder with RTMP/RTMPS output.
+- Microphone audio, plus Android 10+ mixed device audio and microphone when the device and capture consent allow it.
+- Portrait/landscape capture dimensions selected from the device display at stream start.
+- User-supplied destination URL is masked in the UI and held in memory only; it is not written to account storage or logs.
+- In-app update checker with opt-in background APK download and user-confirmed installation.
 
-## Not yet production-ready
-- Native Supabase sign-in/session exchange and secure session storage.
-- Sync with the user's private STRYVA web profile and YouTube connection.
-- MediaCodec video/audio encoding, orientation-safe capture, bitrate control and stream recovery.
-- Authenticated RTMP/SRT ingest service and YouTube Live broadcast lifecycle.
-- Device testing and signed release APK/AAB.
+## YouTube workflow
+The STRYVA website can separately authorize YouTube Live, create a YouTube broadcast and stream, and return an RTMPS destination to the signed-in owner. Copy that destination into the Android Studio's destination field. Creating the event does not itself make the stream live; the encoder must connect and YouTube must confirm/allow the broadcast. Live chat read/send endpoints are implemented on the website, but native Android session sync and chat delivery are still pending.
 
-The capture service is a foundation only. It does not currently encode or transmit video.
+## Still required before production release
+- Native STRYVA sign-in and secure session exchange with the website account.
+- Automatic handoff of the YouTube-created RTMPS destination to Android without manual copy/paste.
+- Native overlay chat connection to the authenticated YouTube Live Chat API.
+- Runtime/device testing across Android versions, manufacturers, rotations, audio policies, and network changes.
+- Stream health/reconnect testing, bitrate adaptation, and lifecycle recovery.
+- A persistent release-signing keystore configured as GitHub Actions secrets before signed APKs can update one another. Never rotate or publish that signing key.
+
+The GitHub Actions debug APK is a test build, not a production release. Do not treat a successful compile as proof of device-level streaming reliability.
