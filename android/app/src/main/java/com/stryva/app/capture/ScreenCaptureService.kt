@@ -57,6 +57,7 @@ class ScreenCaptureService : Service(), ConnectChecker {
             return START_NOT_STICKY
         }
 
+        var pendingEncoder: GenericStream? = null
         try {
             val manager = getSystemService(MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
             projection = manager.getMediaProjection(code, data)
@@ -66,6 +67,7 @@ class ScreenCaptureService : Service(), ConnectChecker {
             val width = if (portrait) 720 else 1280
             val height = if (portrait) 1280 else 720
             val encoder = GenericStream(applicationContext, this, NoVideoSource(), MicrophoneSource())
+            pendingEncoder = encoder
             val videoReady = encoder.prepareVideo(width, height, 3_000_000, rotation = 0)
             val audioReady = encoder.prepareAudio(44_100, true, 128_000, echoCanceler = true, noiseSuppressor = true)
             if (!videoReady || !audioReady) {
@@ -78,9 +80,12 @@ class ScreenCaptureService : Service(), ConnectChecker {
                 encoder.changeAudioSource(MixAudioSource(projection!!))
             }
             stream = encoder
+            pendingEncoder = null
             updateNotification("Connecting to your streaming destination…")
             encoder.startStream(endpoint)
         } catch (error: Exception) {
+            try { pendingEncoder?.release() } catch (_: Exception) { }
+            pendingEncoder = null
             updateNotification(error.message ?: "Could not start the stream.")
             stopStreaming()
         }
