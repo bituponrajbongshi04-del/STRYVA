@@ -72,6 +72,7 @@ class ScreenCaptureService : Service(), ConnectChecker {
             val audioReady = encoder.prepareAudio(44_100, true, 128_000, echoCanceler = true, noiseSuppressor = true)
             if (!videoReady || !audioReady) {
                 encoder.release()
+                pendingEncoder = null
                 throw IllegalStateException("This device could not prepare the selected video and microphone encoder settings.")
             }
             encoder.getGlInterface().setForceRender(true, 30)
