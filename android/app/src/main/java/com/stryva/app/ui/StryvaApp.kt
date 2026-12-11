@@ -211,7 +211,7 @@ private fun StudioScreen(onStartCapture: (String) -> Unit, onStopCapture: () -> 
             }
         }
         item {
-            Button(onClick = onOpenOverlay, modifier = Modifier.fillMaxWidth().height(54.dp), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF26351A), contentColor = Color(0xFFB7F36B), shape = RoundedCornerShape(16.dp))) {
+            Button(onClick = onOpenOverlay, modifier = Modifier.fillMaxWidth().height(54.dp), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF26351A), contentColor = Color(0xFFB7F36B)), shape = RoundedCornerShape(16.dp)) {
                 Icon(Icons.Rounded.PictureInPictureAlt, null); Spacer(Modifier.width(10.dp)); Text("Enable floating studio bubble", fontWeight = FontWeight.Bold)
             }
         }
