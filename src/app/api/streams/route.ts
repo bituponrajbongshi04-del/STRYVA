@@ -47,10 +47,14 @@ export async function PATCH(request: NextRequest) {
     const title = typeof body.title === "string" ? body.title.trim().slice(0, 120) : "";
     const description = typeof body.description === "string" ? body.description.trim().slice(0, 2000) : "";
     const visibility = ["public", "unlisted", "private"].includes(body.visibility) ? body.visibility : "private";
+    const hasSchedule = Object.prototype.hasOwnProperty.call(body, "scheduled_for");
+    const scheduledFor = typeof body.scheduled_for === "string" && body.scheduled_for ? new Date(body.scheduled_for) : null;
     if (!id || title.length < 3) return NextResponse.json({ error: "A valid stream and title are required." }, { status: 400 });
-    const { data, error } = await supabase.from("streams").update({ title, description, visibility, updated_at: new Date().toISOString() }).eq("id", id).eq("owner_id", user.id).select("id,title,description,status,visibility,scheduled_for,started_at,ended_at,created_at,updated_at").maybeSingle();
+    if (hasSchedule && scheduledFor && (Number.isNaN(scheduledFor.getTime()) || scheduledFor.getTime() <= Date.now())) return NextResponse.json({ error: "Choose a valid future date and time." }, { status: 400 });
+    const update = { title, description, visibility, ...(hasSchedule ? { scheduled_for: scheduledFor?.toISOString() ?? null, status: scheduledFor ? "scheduled" : "draft" } : {}), updated_at: new Date().toISOString() };
+    const { data, error } = await supabase.from("streams").update(update).eq("id", id).eq("owner_id", user.id).in("status", ["draft", "scheduled"]).select("id,title,description,status,visibility,scheduled_for,started_at,ended_at,created_at,updated_at").maybeSingle();
     if (error) return NextResponse.json({ error: "Could not update stream." }, { status: 500 });
-    if (!data) return NextResponse.json({ error: "Stream not found." }, { status: 404 });
+    if (!data) return NextResponse.json({ error: "Stream not found, or it is no longer editable." }, { status: 404 });
     return NextResponse.json({ stream: data });
   } catch {
     return NextResponse.json({ error: "Invalid stream request." }, { status: 400 });
