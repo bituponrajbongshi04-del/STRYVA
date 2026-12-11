@@ -9,15 +9,18 @@
 
 ## Identity and data
 - [ ] Supabase project provisioned
-- [ ] Workspace/profile schema and Row Level Security reviewed
+- [x] Workspace/profile schema and Row Level Security reviewed
+- [x] Creator profile read policy restricted to the signed-in owner
 - [ ] Google sign-in tested with separate user accounts
 - [ ] Session expiry, logout and account deletion paths tested
 
 ## Integrations
 - [ ] Google OAuth consent screen and authorized domains configured
 - [ ] Gmail scope requested only when user enables Gmail features
-- [ ] YouTube channel connection and disconnect tested
-- [ ] Refresh-token encryption, rotation and revocation tested
+- [x] Server-side YouTube OAuth flow and encrypted token storage implemented
+- [ ] YouTube channel connection and disconnect tested with a real Google account
+- [x] AES-256-GCM token encryption at rest implemented
+- [ ] Refresh-token rotation and provider revocation tested
 
 ## Streaming
 - [ ] Media provider selected and security reviewed
