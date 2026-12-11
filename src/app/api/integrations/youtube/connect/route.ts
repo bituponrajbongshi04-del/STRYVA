@@ -14,6 +14,8 @@ export async function GET(request: NextRequest) {
   const clientId = process.env.GOOGLE_CLIENT_ID;
   if (!clientId) return NextResponse.redirect(new URL("/?integration=youtube_not_configured", siteUrl));
 
+  // Live-control permission is requested only after a separate, explicit user action.
+  const liveMode = request.nextUrl.searchParams.get("mode") === "live";
   const state = randomBytes(32).toString("base64url");
   const verifier = randomBytes(32).toString("base64url");
   const challenge = createHash("sha256").update(verifier).digest("base64url");
@@ -23,7 +25,9 @@ export async function GET(request: NextRequest) {
     client_id: clientId,
     redirect_uri: redirectUri,
     response_type: "code",
-    scope: "https://www.googleapis.com/auth/youtube.readonly",
+    scope: liveMode
+      ? "https://www.googleapis.com/auth/youtube.readonly https://www.googleapis.com/auth/youtube.force-ssl"
+      : "https://www.googleapis.com/auth/youtube.readonly",
     access_type: "offline",
     include_granted_scopes: "true",
     prompt: "consent",
@@ -36,5 +40,6 @@ export async function GET(request: NextRequest) {
   const cookieOptions = { httpOnly: true, secure: siteUrl.startsWith("https://"), sameSite: "lax" as const, path: "/api/integrations/youtube", maxAge: 600 };
   response.cookies.set("stryva_yt_state", state, cookieOptions);
   response.cookies.set("stryva_yt_verifier", verifier, cookieOptions);
+  response.cookies.set("stryva_yt_mode", liveMode ? "live" : "readonly", cookieOptions);
   return response;
 }
