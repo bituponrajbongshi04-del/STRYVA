@@ -13,7 +13,7 @@ type Stream = {
   id: string; title: string; description: string; status: string; visibility: string;
   scheduled_for: string | null; created_at: string;
 };
-type Profile = { username: string | null; display_name: string | null; bio: string; avatar_url: string | null };
+type Profile = { display_name: string | null; bio: string; avatar_url: string | null };
 type User = { id: string; email?: string; name?: string | null; avatar?: string | null };
 type Section = "Overview" | "Live studio" | "Stream manager" | "Destinations" | "Analytics" | "Audience" | "Creator tools" | "Schedule" | "Integrations" | "Preferences" | "Help centre";
 
@@ -48,8 +48,6 @@ export default function Home() {
   const [toolTopic, setToolTopic] = useState("");
   const [generated, setGenerated] = useState("");
   const [profileName, setProfileName] = useState("");
-  const [username, setUsername] = useState("");
-  const [usernameStatus, setUsernameStatus] = useState("idle");
   const [bio, setBio] = useState("");
 
   const loadWorkspace = useCallback(async () => {
@@ -62,7 +60,6 @@ export default function Home() {
       setUser(data.user);
       setProfile(data.profile);
       setProfileName(data.profile?.display_name ?? data.user?.name ?? "");
-      setUsername(data.profile?.username ?? "");
       setBio(data.profile?.bio ?? "");
       const streamData = await readJson(await fetch("/api/streams", { cache: "no-store" }));
       setStreams(streamData.streams ?? []);
@@ -72,21 +69,6 @@ export default function Home() {
   }, []);
 
   useEffect(() => { void loadWorkspace(); }, [loadWorkspace]);
-
-  useEffect(() => {
-    const normalized = username.trim().toLowerCase();
-    if (!normalized) { setUsernameStatus("idle"); return; }
-    if (!/^[a-z0-9_]{3,24}$/.test(normalized)) { setUsernameStatus("invalid"); return; }
-    setUsernameStatus("checking");
-    const timer = window.setTimeout(async () => {
-      try {
-        const response = await fetch("/api/profile?username=" + encodeURIComponent(normalized), { cache: "no-store" });
-        const result = await readJson(response);
-        setUsernameStatus(result.available ? "available" : "taken");
-      } catch { setUsernameStatus("idle"); }
-    }, 350);
-    return () => window.clearTimeout(timer);
-  }, [username]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -147,8 +129,8 @@ export default function Home() {
   const saveProfile = async () => {
     setBusy(true); setError(""); setNotice("");
     try {
-      const data = await readJson(await fetch("/api/profile", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ username: username.trim().toLowerCase(), display_name: profileName, bio }) }));
-      setProfile(data.profile); setUsername(data.profile?.username ?? ""); setNotice("Creator profile saved.");
+      const data = await readJson(await fetch("/api/profile", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ display_name: profileName, bio }) }));
+      setProfile(data.profile); setNotice("Private account profile saved.");
     } catch (e) { setError(e instanceof Error ? e.message : "Could not save profile."); }
     finally { setBusy(false); }
   };
@@ -224,7 +206,7 @@ export default function Home() {
 
         {active === "Schedule" && <><PageHeading eyebrow="PLANNING" title="Stream schedule" subtitle="Your upcoming scheduled broadcasts will appear here." action={<button className="primary-btn" onClick={() => { setActive("Stream manager"); openCreateStream(); }}><Plus size={15}/> Plan a stream</button>}/><div className="panel">{streams.filter(s => s.status === "scheduled").length ? streams.filter(s => s.status === "scheduled").map(s => <div className="stream-item" key={s.id}><CalendarDays size={18}/><b>{s.title}</b><span>{s.scheduled_for ? new Date(s.scheduled_for).toLocaleString() : "Time not set"}</span></div>) : <EmptyState text="No scheduled streams yet. Create a stream draft to start planning."/>}</div></>}
 
-        {active === "Preferences" && <><PageHeading eyebrow="ACCOUNT" title="Creator profile" subtitle="Manage the public-facing details of your STRYVA identity."/>{!user ? <SignInPrompt/> : <div className="panel profile-form"><label className="field-label">Display name</label><input className="text-input" value={profileName} onChange={e => setProfileName(e.target.value)} maxLength={80} placeholder="Your creator name"/><label className="field-label">Unique username</label><input className="text-input" value={username} onChange={e => setUsername(e.target.value.replace(/[^a-zA-Z0-9_]/g, "").toLowerCase())} maxLength={24} placeholder="creator_handle" autoCapitalize="none" autoCorrect="off"/><small className={"field-help username-feedback " + usernameStatus}>{usernameStatus === "checking" ? "Checking username…" : usernameStatus === "available" ? "Username is available." : usernameStatus === "taken" ? "This username is already taken." : usernameStatus === "invalid" ? "Use 3–24 letters, numbers or underscores." : "3–24 characters. Usernames are case-insensitive."}</small><label className="field-label">Bio</label><textarea className="text-input" value={bio} onChange={e => setBio(e.target.value)} maxLength={280} rows={4} placeholder="Tell your audience what you create…"/><button className="primary-btn" onClick={saveProfile} disabled={busy || ["taken", "invalid", "checking"].includes(usernameStatus)}><Check size={15}/> {busy ? "Saving…" : "Save profile"}</button></div>}</>}
+        {active === "Preferences" && <><PageHeading eyebrow="PRIVATE ACCOUNT" title="Account settings" subtitle="Your STRYVA profile details are private and visible only to you."/>{!user ? <SignInPrompt/> : <div className="panel profile-form"><label className="field-label">Display name</label><input className="text-input" value={profileName} onChange={e => setProfileName(e.target.value)} maxLength={80} placeholder="Your creator name"/><label className="field-label">YouTube channel identity</label><div className="channel-identity-note"><Youtube size={18}/><div><b>Added automatically when you connect YouTube</b><small>No separate STRYVA username or public profile search is needed.</small></div></div><label className="field-label">Private bio</label><textarea className="text-input" value={bio} onChange={e => setBio(e.target.value)} maxLength={280} rows={4} placeholder="A note about your creator workspace…"/><button className="primary-btn" onClick={saveProfile} disabled={busy}><Check size={15}/> {busy ? "Saving…" : "Save account details"}</button></div>}</>}
 
         {active === "Audience" && <><PageHeading eyebrow="COMMUNITY" title="Audience" subtitle="Community tools will activate after a live destination is connected."/><div className="panel"><div className="status-visual"><div className="status-ring"><Users size={26}/></div><div><b>Your audience space is ready to connect</b><small>Live chat moderation, audience activity and community insights require a connected YouTube channel.</small></div></div><button className="secondary-btn" onClick={() => setActive("Integrations")}>Open integrations <ArrowUpRight size={14}/></button></div></>}
 
