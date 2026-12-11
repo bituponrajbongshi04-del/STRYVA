@@ -99,7 +99,7 @@ private fun BrandHeader() {
             Row(Modifier.padding(horizontal = 10.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(6.dp).clip(CircleShape).background(Color(0xFFB7F36B).copy(alpha = pulse)))
                 Spacer(Modifier.width(6.dp))
-                Text("BETA 0.3.0", color = Color(0xFFB7F36B), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                Text("BETA 0.3.1", color = Color(0xFFB7F36B), fontSize = 10.sp, fontWeight = FontWeight.Bold)
             }
         }
     }
@@ -145,7 +145,7 @@ private fun HomeScreen(onOpenStudio: () -> Unit, onOpenYouTube: () -> Unit) {
                 MiniCard("Creator tools", Icons.Rounded.AutoAwesome, Modifier.weight(1f))
             }
         }
-        item { Text("STRYVA Android • Beta 0.3.0", color = Color(0xFF657080), fontSize = 10.sp) }
+        item { Text("STRYVA Android • Beta 0.3.1", color = Color(0xFF657080), fontSize = 10.sp) }
     }
 }
 
