@@ -46,7 +46,7 @@ class FloatingOverlayService : Service() {
     private var currentTab = "STREAM"
     private var textPreview: TextView? = null
     private var statusLabel: TextView? = null
-    private var timerLabel: TextView? = null
+    private var bubbleTimerLabel: TextView? = null\n    private var timerLabel: TextView? = null
     private var streamStatusLabel: TextView? = null
     private var bitrateLabel: TextView? = null
     private var isStreaming = false
@@ -168,7 +168,7 @@ class FloatingOverlayService : Service() {
             setTextColor(Color.WHITE)
             setShadowLayer(3f, 0f, 1f, Color.BLACK)
         }
-        root.addView(timerLabel, LinearLayout.LayoutParams(dp(74), dp(14)))
+        bubbleTimerLabel = TextView(this).apply {\n            textSize = 9f\n            gravity = Gravity.CENTER\n            setTextColor(Color.WHITE)\n            setShadowLayer(3f, 0f, 1f, Color.BLACK)\n        }\n        root.addView(bubbleTimerLabel, LinearLayout.LayoutParams(dp(74), dp(14)))
         val lp = params(dp(78), dp(92), WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN)
         bubbleParams = lp
         root.setOnTouchListener(object : View.OnTouchListener {
@@ -203,7 +203,7 @@ class FloatingOverlayService : Service() {
 
     private fun updateBubbleAppearance() {
         bubble?.alpha = if (isStreaming) 0.42f else 1f
-        statusLabel?.text = if (isStreaming) "● STREAMING" else "STRYVA"
+        statusLabel?.text = if (isStreaming) "● ENCODER ON" else "STRYVA"
         statusLabel?.setTextColor(if (isStreaming) Color.rgb(183, 243, 107) else Color.WHITE)
         timerLabel?.text = if (isStreaming) formatElapsed() else "Tap to open"
     }
@@ -217,7 +217,7 @@ class FloatingOverlayService : Service() {
         streamStatusLabel?.text = if (isStreaming) "ENCODER CONNECTED" else "NOT STREAMING"
         timerLabel?.text = if (isStreaming) formatElapsed() else "Tap to open"
         bitrateLabel?.text = if (isStreaming && bitrateKbps > 0) "$bitrateKbps kbps" else "Bitrate unavailable"
-        statusLabel?.text = if (isStreaming) "● STREAMING" else "STRYVA"
+        statusLabel?.text = if (isStreaming) "● ENCODER ON" else "STRYVA"
     }
 
     private fun togglePanel() {
