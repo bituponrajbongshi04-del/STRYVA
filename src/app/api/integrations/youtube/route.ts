@@ -13,7 +13,7 @@ export async function GET() {
     const { data: { user }, error: authError } = await supabase.auth.getUser();
     if (authError || !user) return NextResponse.json({ error: "Sign in required." }, { status: 401, headers: privateHeaders });
     const { data, error } = await supabase.from("youtube_connections")
-      .select("channel_id,channel_title,channel_handle,channel_thumbnail_url,connected_at,last_synced_at")
+      .select("channel_id,channel_title,channel_handle,channel_thumbnail_url,connected_at,last_synced_at,granted_scopes")
       .eq("user_id", user.id).maybeSingle();
     if (error) return NextResponse.json({ error: "Could not load YouTube connection." }, { status: 500, headers: privateHeaders });
     return NextResponse.json({
@@ -25,6 +25,7 @@ export async function GET() {
         channelThumbnailUrl: data.channel_thumbnail_url,
         connectedAt: data.connected_at,
         lastSyncedAt: data.last_synced_at,
+        liveEnabled: Array.isArray(data.granted_scopes) && (data.granted_scopes.includes("https://www.googleapis.com/auth/youtube.force-ssl") || data.granted_scopes.includes("https://www.googleapis.com/auth/youtube")),
       } : null,
     }, { headers: privateHeaders });
   } catch {
