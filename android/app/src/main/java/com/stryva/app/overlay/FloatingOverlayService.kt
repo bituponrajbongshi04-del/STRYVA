@@ -326,6 +326,7 @@ class FloatingOverlayService : Service() {
     }
 
     private fun updateStatus() {
+        bubble?.alpha = if (streaming) 0.46f else 1f
         statusText?.text = if (streaming) "● ENCODER LIVE" else "STRYVA"
         statusText?.setTextColor(if (streaming) Color.rgb(183, 243, 107) else Color.WHITE)
         timerText?.text = if (streaming) elapsed() else "STANDBY"
