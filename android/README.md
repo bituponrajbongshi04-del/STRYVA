@@ -16,7 +16,7 @@ Open the `android/` directory as a Gradle project. Use JDK 17 and Android SDK Pl
 - Microphone audio, plus Android 10+ mixed device audio and microphone when the device and capture consent allow it.
 - Portrait/landscape capture dimensions selected from the device display at stream start.
 - User-supplied destination URL is masked in the UI and held in memory only; it is not written to account storage or logs.
-- In-app update checker with opt-in background APK download and user-confirmed installation.
+- In-app update checker with opt-in background APK download, a 12-hour WorkManager release check, and user-confirmed installation.
 
 ## YouTube workflow
 The STRYVA website can separately authorize YouTube Live, create a YouTube broadcast and stream, and return an RTMPS destination to the signed-in owner. Copy that destination into the Android Studio's destination field. Creating the event does not itself make the stream live; the encoder must connect and YouTube must confirm/allow the broadcast. Live chat read/send endpoints are implemented on the website, but native Android session sync and chat delivery are still pending.
