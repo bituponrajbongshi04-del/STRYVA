@@ -1,80 +1,167 @@
 package com.stryva.app.capture
 
-import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.app.PendingIntent
 import android.app.Service
 import android.content.Intent
+import android.content.pm.ServiceInfo
 import android.media.projection.MediaProjection
 import android.media.projection.MediaProjectionManager
 import android.os.Build
 import android.os.IBinder
-import android.content.pm.ServiceInfo
+import androidx.core.app.NotificationCompat
+import com.pedro.common.ConnectChecker
+import com.pedro.encoder.input.sources.audio.MicrophoneSource
+import com.pedro.encoder.input.sources.video.NoVideoSource
+import com.pedro.encoder.input.sources.video.ScreenSource
+import com.pedro.library.generic.GenericStream
+import com.stryva.app.MainActivity
 
 /**
- * Consent-gated capture foundation. This service deliberately does not claim to broadcast.
- * A production encoder/RTMP-SRT ingest provider must be integrated and tested before going live.
+ * Native screen-to-RTMP(S) stream service.
+ * The endpoint is supplied by the signed-in user and is never persisted or logged.
  */
-class ScreenCaptureService : Service() {
+class ScreenCaptureService : Service(), ConnectChecker {
     private var projection: MediaProjection? = null
+    private var stream: GenericStream? = null
+    private lateinit var notificationManager: NotificationManager
 
     override fun onCreate() {
         super.onCreate()
-        val manager = getSystemService(NotificationManager::class.java)
+        notificationManager = getSystemService(NotificationManager::class.java)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            manager.createNotificationChannel(
-                NotificationChannel(CHANNEL_ID, "STRYVA screen capture", NotificationManager.IMPORTANCE_LOW)
+            notificationManager.createNotificationChannel(
+                NotificationChannel(CHANNEL_ID, "STRYVA live stream", NotificationManager.IMPORTANCE_LOW)
             )
         }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            startForeground(NOTIFICATION_ID, notification(), ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION)
-        } else {
-            startForeground(NOTIFICATION_ID, notification())
+        if (intent?.action == ACTION_STOP) {
+            stopStreaming()
+            return START_NOT_STICKY
         }
+
+        startForegroundCompat()
+        val endpoint = intent?.getStringExtra(EXTRA_ENDPOINT)?.trim().orEmpty()
         val code = intent?.getIntExtra(EXTRA_RESULT_CODE, 0) ?: 0
         val data = if (Build.VERSION.SDK_INT >= 33) {
             intent?.getParcelableExtra(EXTRA_RESULT_DATA, Intent::class.java)
         } else {
             @Suppress("DEPRECATION") intent?.getParcelableExtra(EXTRA_RESULT_DATA)
         }
-        if (code == 0 || data == null) {
+        if (endpoint.isBlank() || (!endpoint.startsWith("rtmps://") && !endpoint.startsWith("rtmp://")) || code == 0 || data == null) {
+            updateNotification("Stream not started. Check the destination URL and screen permission.")
             stopSelf()
             return START_NOT_STICKY
         }
-        val manager = getSystemService(MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
-        projection = manager.getMediaProjection(code, data)
-        // Capture session is consented and foregrounded. Encoder + network ingest are the next milestone.
+
+        try {
+            val manager = getSystemService(MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
+            projection = manager.getMediaProjection(code, data)
+                ?: throw IllegalStateException("Android did not grant screen capture.")
+            val metrics = resources.displayMetrics
+            val portrait = metrics.heightPixels >= metrics.widthPixels
+            val width = if (portrait) 720 else 1280
+            val height = if (portrait) 1280 else 720
+            val encoder = GenericStream(applicationContext, this, NoVideoSource(), MicrophoneSource())
+            val videoReady = encoder.prepareVideo(width, height, 3_000_000, rotation = 0)
+            val audioReady = encoder.prepareAudio(44_100, true, 128_000, echoCanceler = true, noiseSuppressor = true)
+            if (!videoReady || !audioReady) {
+                encoder.release()
+                throw IllegalStateException("This device could not prepare the selected video and microphone encoder settings.")
+            }
+            encoder.getGlInterface().setForceRender(true, 30)
+            encoder.changeVideoSource(ScreenSource(applicationContext, projection!!))
+            stream = encoder
+            updateNotification("Connecting to your streaming destination…")
+            encoder.startStream(endpoint)
+        } catch (error: Exception) {
+            updateNotification(error.message ?: "Could not start the stream.")
+            stopStreaming()
+        }
         return START_NOT_STICKY
     }
 
+    private fun startForegroundCompat() {
+        val notification = buildNotification("Preparing screen capture and audio…")
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            startForeground(
+                NOTIFICATION_ID,
+                notification,
+                ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION or ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
+            )
+        } else {
+            startForeground(NOTIFICATION_ID, notification)
+        }
+    }
+
+    private fun buildNotification(message: String) =
+        NotificationCompat.Builder(this, CHANNEL_ID)
+            .setSmallIcon(android.R.drawable.presence_video_online)
+            .setContentTitle("STRYVA live studio")
+            .setContentText(message)
+            .setOngoing(true)
+            .addAction(
+                android.R.drawable.ic_media_pause,
+                "Stop stream",
+                PendingIntent.getService(
+                    this,
+                    2,
+                    Intent(this, ScreenCaptureService::class.java).setAction(ACTION_STOP),
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                )
+            )
+            .build()
+
+    private fun updateNotification(message: String) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            notificationManager.notify(NOTIFICATION_ID, buildNotification(message))
+        }
+    }
+
+    private fun stopStreaming() {
+        try { stream?.stopStream() } catch (_: Exception) { }
+        try { stream?.release() } catch (_: Exception) { }
+        stream = null
+        try { projection?.stop() } catch (_: Exception) { }
+        projection = null
+        stopForeground(STOP_FOREGROUND_REMOVE)
+        stopSelf()
+    }
+
     override fun onDestroy() {
-        projection?.stop()
+        try { stream?.stopStream() } catch (_: Exception) { }
+        try { stream?.release() } catch (_: Exception) { }
+        stream = null
+        try { projection?.stop() } catch (_: Exception) { }
         projection = null
         super.onDestroy()
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
-    private fun notification(): Notification {
-        val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            Notification.Builder(this, CHANNEL_ID)
-        } else {
-            @Suppress("DEPRECATION") Notification.Builder(this)
-        }
-        return builder.setContentTitle("STRYVA capture")
-            .setContentText("Screen capture session is active")
-            .setSmallIcon(android.R.drawable.presence_video_online)
-            .setOngoing(true)
-            .build()
+    override fun onConnectionStarted(url: String) = updateNotification("Connecting to the streaming destination…")
+    override fun onConnectionSuccess() = updateNotification("Encoder connected. YouTube may still need you to start the broadcast.")
+    override fun onConnectionFailed(reason: String) {
+        updateNotification("Connection failed. Check your network and destination settings.")
+        stopStreaming()
     }
+    override fun onNewBitrate(bitrate: Long) = updateNotification("Live encoder connected · " + (bitrate / 1000) + " kbps")
+    override fun onDisconnect() = updateNotification("Stream disconnected.")
+    override fun onAuthError() {
+        updateNotification("Destination rejected the stream key. Check it and try again.")
+        stopStreaming()
+    }
+    override fun onAuthSuccess() = updateNotification("Destination authentication accepted.")
 
     companion object {
         const val EXTRA_RESULT_CODE = "capture_result_code"
         const val EXTRA_RESULT_DATA = "capture_result_data"
-        private const val CHANNEL_ID = "stryva_capture"
+        const val EXTRA_ENDPOINT = "stream_endpoint"
+        const val ACTION_STOP = "com.stryva.app.action.STOP_STREAM"
+        private const val CHANNEL_ID = "stryva_live_stream"
         private const val NOTIFICATION_ID = 41
     }
 }
