@@ -67,9 +67,9 @@ export async function DELETE(request: NextRequest) {
     if (!user) return NextResponse.json({ error: "Sign in required." }, { status: 401 });
     const id = request.nextUrl.searchParams.get("id");
     if (!id) return NextResponse.json({ error: "Stream ID is required." }, { status: 400 });
-    const { data, error } = await supabase.from("streams").delete().eq("id", id).eq("owner_id", user.id).select("id").maybeSingle();
+    const { data, error } = await supabase.from("streams").delete().eq("id", id).eq("owner_id", user.id).in("status", ["draft", "scheduled"]).select("id").maybeSingle();
     if (error) return NextResponse.json({ error: "Could not delete stream." }, { status: 500 });
-    if (!data) return NextResponse.json({ error: "Stream not found." }, { status: 404 });
+    if (!data) return NextResponse.json({ error: "Stream not found, or it is already live/ended and cannot be deleted here." }, { status: 404 });
     return NextResponse.json({ success: true });
   } catch {
     return NextResponse.json({ error: "Invalid delete request." }, { status: 400 });
