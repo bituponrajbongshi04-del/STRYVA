@@ -1,9 +1,10 @@
 package com.stryva.app.overlay
 
-import android.app.Service
+import android.animation.ObjectAnimator
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
+import android.app.Service
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -21,8 +22,7 @@ import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
-import android.widget.Button
-import android.widget.EditText
+import android.view.animation.DecelerateInterpolator
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -31,69 +31,102 @@ import android.widget.TextView
 import androidx.core.app.NotificationCompat
 import com.stryva.app.R
 import com.stryva.app.capture.ScreenCaptureService
+import java.util.ArrayDeque
 
 /**
- * Floating creator overlay. Stream state is received from the native encoder service.
- * The elapsed counter represents encoder connection time, not YouTube's official
- * broadcast timer. Chat remains draft-only until YouTube Live Chat OAuth is integrated.
+ * STRYVA game overlay:
+ * - The live-comment strip is deliberately NOT_TOUCHABLE so every game tap passes through it.
+ * - The small control bubble is separately touchable and draggable.
+ * - Only real chat messages delivered by an authenticated chat bridge are rendered.
+ *   This service never fabricates demo comments.
  */
 class FloatingOverlayService : Service() {
-    private lateinit var windowManager: WindowManager
+    private lateinit var wm: WindowManager
     private var bubble: View? = null
     private var panel: View? = null
+    private var chatStrip: LinearLayout? = null
+    private var chatStripParams: WindowManager.LayoutParams? = null
     private var bubbleParams: WindowManager.LayoutParams? = null
     private var panelParams: WindowManager.LayoutParams? = null
-    private var panelOpacity = 0.88f
-    private var currentTab = "STREAM"
-    private var textPreview: TextView? = null
-    private var statusLabel: TextView? = null
-    private var bubbleTimerLabel: TextView? = null
-    private var timerLabel: TextView? = null
-    private var streamStatusLabel: TextView? = null
-    private var bitrateLabel: TextView? = null
-    private var isStreaming = false
-    private var streamStartedAt = 0L
-    private var bitrateKbps = 0L
+    private var statusText: TextView? = null
+    private var timerText: TextView? = null
+    private var bitrateText: TextView? = null
+    private var panelOpacity = 0.78f
+    private var chatOpacity = 0.72f
+    private var streaming = false
+    private var encoderStartedAt = 0L
+    private var bitrate = 0L
+    private var chatConnected = false
+    private var chatVisible = true
+    private val comments = ArrayDeque<Pair<String, String>>()
     private val handler = Handler(Looper.getMainLooper())
-    private val timerTick = object : Runnable {
+    private val ticker = object : Runnable {
         override fun run() {
-            updateStreamLabels()
-            if (isStreaming) handler.postDelayed(this, 1000)
+            updateStatus()
+            if (streaming) handler.postDelayed(this, 1000L)
         }
     }
-    private val streamReceiver = object : BroadcastReceiver() {
+
+    private val receiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
-            if (intent?.action != ACTION_STREAM_STATE) return
-            isStreaming = intent.getBooleanExtra(EXTRA_STREAMING, false)
-            streamStartedAt = intent.getLongExtra(EXTRA_STARTED_AT, 0L)
-            bitrateKbps = intent.getLongExtra(EXTRA_BITRATE, 0L)
-            updateBubbleAppearance()
-            updateStreamLabels()
-            if (panel != null) buildContent(panel as LinearLayout)
-            handler.removeCallbacks(timerTick)
-            if (isStreaming) handler.post(timerTick)
+            when (intent?.action) {
+                ACTION_STREAM_STATE -> {
+                    streaming = intent.getBooleanExtra(EXTRA_STREAMING, false)
+                    encoderStartedAt = intent.getLongExtra(EXTRA_STARTED_AT, 0L)
+                    bitrate = intent.getLongExtra(EXTRA_BITRATE, 0L)
+                    if (streaming) {
+                        showChatStrip()
+                        animateIn(chatStrip)
+                    } else {
+                        removeChatStrip()
+                    }
+                    updateStatus()
+                    handler.removeCallbacks(ticker)
+                    if (streaming) handler.post(ticker)
+                    panel?.let { rebuildPanel() }
+                }
+                ACTION_CHAT_MESSAGE -> {
+                    val author = intent.getStringExtra(EXTRA_AUTHOR).orEmpty().take(48)
+                    val message = intent.getStringExtra(EXTRA_MESSAGE).orEmpty().take(240)
+                    if (author.isNotBlank() && message.isNotBlank()) {
+                        comments.addLast(author to message)
+                        while (comments.size > 3) comments.removeFirst()
+                        chatConnected = true
+                        renderComments()
+                    }
+                }
+                ACTION_CHAT_CONNECTION -> {
+                    chatConnected = intent.getBooleanExtra(EXTRA_CHAT_CONNECTED, false)
+                    updateChatHeader()
+                }
+            }
         }
     }
 
     override fun onCreate() {
         super.onCreate()
-        windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
+        wm = getSystemService(WINDOW_SERVICE) as WindowManager
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             (getSystemService(NOTIFICATION_SERVICE) as NotificationManager).createNotificationChannel(
-                NotificationChannel(CHANNEL_ID, "STRYVA floating studio", NotificationManager.IMPORTANCE_LOW)
+                NotificationChannel(CHANNEL_ID, "STRYVA game overlay", NotificationManager.IMPORTANCE_LOW)
             )
         }
-        val filter = IntentFilter(ACTION_STREAM_STATE)
-        if (Build.VERSION.SDK_INT >= 33) {
-            registerReceiver(streamReceiver, filter, RECEIVER_NOT_EXPORTED)
-        } else {
-            @Suppress("DEPRECATION")
-            registerReceiver(streamReceiver, filter)
+        val filter = IntentFilter().apply {
+            addAction(ACTION_STREAM_STATE)
+            addAction(ACTION_CHAT_MESSAGE)
+            addAction(ACTION_CHAT_CONNECTION)
         }
-        val saved = getSharedPreferences("stryva_overlay", Context.MODE_PRIVATE)
-        isStreaming = saved.getBoolean("encoder_connected", false)
-        streamStartedAt = saved.getLong("encoder_started_at", 0L)
-        bitrateKbps = saved.getLong("encoder_bitrate_kbps", 0L)
+        if (Build.VERSION.SDK_INT >= 33) registerReceiver(receiver, filter, RECEIVER_NOT_EXPORTED)
+        else {
+            @Suppress("DEPRECATION")
+            registerReceiver(receiver, filter)
+        }
+        val prefs = getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        streaming = prefs.getBoolean("encoder_connected", false)
+        encoderStartedAt = prefs.getLong("encoder_started_at", 0L)
+        bitrate = prefs.getLong("encoder_bitrate_kbps", 0L)
+        panelOpacity = prefs.getInt("panel_alpha", 78) / 100f
+        chatOpacity = prefs.getInt("chat_alpha", 72) / 100f
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -103,330 +136,334 @@ class FloatingOverlayService : Service() {
         }
         val notification = NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.stryva_mark)
-            .setContentTitle("STRYVA floating studio")
-            .setContentText("Tap the STRYVA controls to reopen your studio.")
+            .setContentTitle("STRYVA game overlay")
+            .setContentText("Floating controls are ready. Game touches pass through the comment strip.")
             .setOngoing(true)
-            .addAction(android.R.drawable.ic_menu_close_clear_cancel, "Close", PendingIntent.getService(
-                this, 3, Intent(this, FloatingOverlayService::class.java).setAction(ACTION_STOP),
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-            ))
+            .addAction(android.R.drawable.ic_menu_close_clear_cancel, "Close overlay",
+                PendingIntent.getService(this, 7, Intent(this, FloatingOverlayService::class.java).setAction(ACTION_STOP),
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
             .build()
-        if (Build.VERSION.SDK_INT >= 34) {
-            startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
-        } else startForeground(NOTIFICATION_ID, notification)
+        if (Build.VERSION.SDK_INT >= 34) startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+        else startForeground(NOTIFICATION_ID, notification)
+
         showBubble()
-        updateBubbleAppearance()
-        handler.removeCallbacks(timerTick)
-        if (isStreaming) handler.post(timerTick)
+        if (streaming) {
+            showChatStrip()
+            handler.removeCallbacks(ticker)
+            handler.post(ticker)
+        }
+        updateStatus()
         return START_STICKY
     }
 
-    private fun overlayType(): Int = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
-        WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY else @Suppress("DEPRECATION") WindowManager.LayoutParams.TYPE_PHONE
-
-    private fun params(width: Int, height: Int, flags: Int) =
-        WindowManager.LayoutParams(width, height, overlayType(), flags, PixelFormat.TRANSLUCENT).apply {
-            gravity = Gravity.TOP or Gravity.START
-            x = 24
-            y = 180
-        }
-
-    private fun rounded(color: Int, radius: Float) =
-        GradientDrawable().apply { setColor(color); cornerRadius = radius }
+    private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
+    private fun bg(color: Int, radius: Float) = GradientDrawable().apply { setColor(color); cornerRadius = radius }
+    private fun overlayType() = if (Build.VERSION.SDK_INT >= 26) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY else @Suppress("DEPRECATION") WindowManager.LayoutParams.TYPE_PHONE
+    private fun lp(w: Int, h: Int, flags: Int) = WindowManager.LayoutParams(w, h, overlayType(), flags, PixelFormat.TRANSLUCENT).apply {
+        gravity = Gravity.TOP or Gravity.START
+        x = dp(18)
+        y = dp(150)
+    }
 
     private fun showBubble() {
         if (bubble != null) return
-        val root = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-            setPadding(dp(2), dp(2), dp(2), dp(2))
-        }
-        val iconFrame = FrameLayout(this)
+        val frame = FrameLayout(this)
         val logo = ImageView(this).apply {
             setImageResource(R.drawable.stryva_mark)
             scaleType = ImageView.ScaleType.FIT_CENTER
-            background = rounded(Color.rgb(22, 29, 38), dp(30).toFloat())
-            setPadding(dp(5), dp(5), dp(5), dp(5))
-            elevation = dp(12).toFloat()
+            background = bg(Color.rgb(18, 23, 31), dp(22).toFloat())
+            setPadding(dp(7), dp(7), dp(7), dp(7))
+            elevation = dp(8).toFloat()
+            contentDescription = "Open STRYVA controls"
             setOnClickListener { togglePanel() }
         }
-        iconFrame.addView(logo, FrameLayout.LayoutParams(dp(54), dp(54), Gravity.CENTER))
+        frame.addView(logo, FrameLayout.LayoutParams(dp(52), dp(52), Gravity.CENTER))
         val close = TextView(this).apply {
             text = "×"
-            textSize = 15f
-            typeface = Typeface.DEFAULT_BOLD
+            textSize = 17f
             gravity = Gravity.CENTER
+            typeface = Typeface.DEFAULT_BOLD
             setTextColor(Color.WHITE)
             background = GradientDrawable().apply {
                 shape = GradientDrawable.OVAL
-                setColor(Color.rgb(190, 54, 66))
+                setColor(Color.rgb(208, 65, 77))
                 setStroke(dp(1), Color.WHITE)
             }
-            elevation = dp(16).toFloat()
+            elevation = dp(12).toFloat()
+            contentDescription = "Close STRYVA overlay"
             setOnClickListener { stopSelf() }
         }
-        iconFrame.addView(close, FrameLayout.LayoutParams(dp(23), dp(23), Gravity.TOP or Gravity.END))
-        root.addView(iconFrame, LinearLayout.LayoutParams(dp(62), dp(58)))
-        statusLabel = TextView(this).apply {
-            textSize = 9f
-            typeface = Typeface.DEFAULT_BOLD
-            gravity = Gravity.CENTER
-            setTextColor(Color.WHITE)
-            setShadowLayer(3f, 0f, 1f, Color.BLACK)
-        }
-        root.addView(statusLabel, LinearLayout.LayoutParams(dp(74), dp(16)))
-        bubbleTimerLabel = TextView(this).apply {
-            textSize = 9f
-            gravity = Gravity.CENTER
-            setTextColor(Color.WHITE)
-            setShadowLayer(3f, 0f, 1f, Color.BLACK)
-        }
-        root.addView(bubbleTimerLabel, LinearLayout.LayoutParams(dp(74), dp(14)))
-        val lp = params(dp(78), dp(92), WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN)
-        bubbleParams = lp
-        root.setOnTouchListener(object : View.OnTouchListener {
-            var downX = 0; var downY = 0; var startX = 0; var startY = 0; var moved = false
-            override fun onTouch(v: View, event: MotionEvent): Boolean {
-                when (event.action) {
-                    MotionEvent.ACTION_DOWN -> {
-                        downX = event.rawX.toInt(); downY = event.rawY.toInt()
-                        startX = lp.x; startY = lp.y; moved = false
-                        return true
-                    }
+        frame.addView(close, FrameLayout.LayoutParams(dp(24), dp(24), Gravity.TOP or Gravity.END))
+        val params = lp(dp(58), dp(58), WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN)
+        bubbleParams = params
+
+        // Drag is attached only to the logo; the close button remains independently clickable.
+        logo.setOnTouchListener(object : View.OnTouchListener {
+            var sx = 0; var sy = 0; var dx = 0f; var dy = 0f; var moved = false
+            override fun onTouch(v: View, e: MotionEvent): Boolean {
+                when (e.action) {
+                    MotionEvent.ACTION_DOWN -> { sx = params.x; sy = params.y; dx = e.rawX; dy = e.rawY; moved = false; return true }
                     MotionEvent.ACTION_MOVE -> {
-                        val dx = event.rawX.toInt() - downX
-                        val dy = event.rawY.toInt() - downY
-                        if (kotlin.math.abs(dx) + kotlin.math.abs(dy) > dp(5)) moved = true
-                        lp.x = startX + dx; lp.y = startY + dy
-                        windowManager.updateViewLayout(v, lp)
+                        val x = e.rawX - dx; val y = e.rawY - dy
+                        if (kotlin.math.abs(x) + kotlin.math.abs(y) > dp(6)) moved = true
+                        params.x = sx + x.toInt(); params.y = sy + y.toInt()
+                        runCatching { wm.updateViewLayout(frame, params) }
                         return true
                     }
-                    MotionEvent.ACTION_UP -> {
-                        if (!moved) togglePanel()
-                        return true
-                    }
+                    MotionEvent.ACTION_UP -> { if (!moved) togglePanel(); return true }
                 }
                 return false
             }
         })
-        windowManager.addView(root, lp)
-        bubble = root
-        updateBubbleAppearance()
+        wm.addView(frame, params)
+        bubble = frame
+        updateStatus()
     }
 
-    private fun updateBubbleAppearance() {
-        bubble?.alpha = if (isStreaming) 0.42f else 1f
-        statusLabel?.text = if (isStreaming) "● ENCODER ON" else "STRYVA"
-        statusLabel?.setTextColor(if (isStreaming) Color.rgb(183, 243, 107) else Color.WHITE)
-        bubbleTimerLabel?.text = if (isStreaming) formatElapsed() else "Tap to open"
+    private fun showChatStrip() {
+        if (!chatVisible || chatStrip != null) return
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(14), dp(9), dp(14), dp(10))
+            background = bg(Color.argb((chatOpacity * 255).toInt(), 9, 13, 19), dp(18).toFloat())
+            elevation = dp(12).toFloat()
+        }
+        val header = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
+        val liveDot = TextView(this).apply {
+            text = "●"; textSize = 10f; setTextColor(Color.rgb(255, 76, 91))
+        }
+        val label = TextView(this).apply {
+            text = "  LIVE CHAT"; textSize = 10f; letterSpacing = 0.12f
+            typeface = Typeface.DEFAULT_BOLD; setTextColor(Color.WHITE)
+        }
+        val state = TextView(this).apply {
+            text = if (chatConnected) "CONNECTED" else "WAITING FOR YOUTUBE CHAT"
+            textSize = 8f; typeface = Typeface.DEFAULT_BOLD
+            setTextColor(if (chatConnected) Color.rgb(183, 243, 107) else Color.LTGRAY)
+            tag = "chat-state"
+        }
+        header.addView(liveDot)
+        header.addView(label)
+        header.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
+        header.addView(state)
+        root.addView(header)
+        val rows = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; tag = "comment-rows" }
+        root.addView(rows)
+        chatStripParams = WindowManager.LayoutParams(
+            WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.WRAP_CONTENT,
+            overlayType(),
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+            PixelFormat.TRANSLUCENT
+        ).apply {
+            gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
+            x = dp(8)
+            y = dp(44)
+        }
+        wm.addView(root, chatStripParams)
+        chatStrip = root
+        renderComments()
+        updateChatHeader()
     }
 
-    private fun formatElapsed(): String {
-        val elapsed = if (streamStartedAt > 0) ((System.currentTimeMillis() - streamStartedAt).coerceAtLeast(0) / 1000) else 0
-        return "%02d:%02d:%02d".format(elapsed / 3600, (elapsed % 3600) / 60, elapsed % 60)
+    private fun renderComments() {
+        val root = chatStrip ?: return
+        val rows = root.findViewWithTag<LinearLayout>("comment-rows") ?: return
+        rows.removeAllViews()
+        if (comments.isEmpty()) {
+            rows.addView(TextView(this).apply {
+                text = if (chatConnected) "Waiting for the next live message…" else "Connect YouTube Live Chat to show real viewer comments here."
+                textSize = 11f; setTextColor(Color.LTGRAY); setPadding(0, dp(7), 0, dp(2))
+            })
+            return
+        }
+        comments.forEach { (author, message) ->
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.TOP
+                setPadding(0, dp(5), 0, dp(3))
+            }
+            val name = TextView(this).apply {
+                text = author
+                textSize = 12f
+                typeface = Typeface.DEFAULT_BOLD
+                setTextColor(Color.rgb(183, 243, 107))
+                maxWidth = dp(108)
+            }
+            val body = TextView(this).apply {
+                text = "  $message"
+                textSize = 12f
+                setTextColor(Color.WHITE)
+                maxLines = 2
+            }
+            row.addView(name)
+            row.addView(body, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+            rows.addView(row)
+            row.alpha = 0f
+            row.translationY = dp(8).toFloat()
+            row.animate().alpha(1f).translationY(0f).setDuration(220).setInterpolator(DecelerateInterpolator()).start()
+        }
     }
 
-    private fun updateStreamLabels() {
-        streamStatusLabel?.text = if (isStreaming) "ENCODER CONNECTED" else "NOT STREAMING"
-        timerLabel?.text = if (isStreaming) formatElapsed() else "Tap to open"
-        bitrateLabel?.text = if (isStreaming && bitrateKbps > 0) "$bitrateKbps kbps" else "Bitrate unavailable"
-        statusLabel?.text = if (isStreaming) "● ENCODER ON" else "STRYVA"
-        bubbleTimerLabel?.text = if (isStreaming) formatElapsed() else "Tap to open"
+    private fun updateChatHeader() {
+        val state = chatStrip?.findViewWithTag<TextView>("chat-state") ?: return
+        state.text = if (chatConnected) "CONNECTED" else "WAITING FOR YOUTUBE CHAT"
+        state.setTextColor(if (chatConnected) Color.rgb(183, 243, 107) else Color.LTGRAY)
+    }
+
+    private fun animateIn(view: View?) {
+        view ?: return
+        view.alpha = 0f
+        view.translationY = -dp(10).toFloat()
+        view.animate().alpha(1f).translationY(0f).setDuration(260).setInterpolator(DecelerateInterpolator()).start()
+    }
+
+    private fun removeChatStrip() {
+        chatStrip?.let { runCatching { wm.removeView(it) } }
+        chatStrip = null
+        chatStripParams = null
+    }
+
+    private fun updateStatus() {
+        statusText?.text = if (streaming) "● ENCODER LIVE" else "STRYVA"
+        statusText?.setTextColor(if (streaming) Color.rgb(183, 243, 107) else Color.WHITE)
+        timerText?.text = if (streaming) elapsed() else "STANDBY"
+        bitrateText?.text = if (streaming && bitrate > 0) "$bitrate kbps" else "Bitrate unavailable"
+    }
+
+    private fun elapsed(): String {
+        val seconds = if (encoderStartedAt > 0L) ((System.currentTimeMillis() - encoderStartedAt).coerceAtLeast(0) / 1000) else 0
+        return "%02d:%02d:%02d".format(seconds / 3600, (seconds % 3600) / 60, seconds % 60)
     }
 
     private fun togglePanel() {
         if (panel != null) { removePanel(); return }
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(14), dp(12), dp(14), dp(12))
-            background = rounded(Color.argb((panelOpacity * 255).toInt(), 18, 23, 32), dp(20).toFloat())
+            setPadding(dp(16), dp(14), dp(16), dp(14))
+            background = bg(Color.argb((panelOpacity * 255).toInt(), 15, 20, 28), dp(22).toFloat())
             elevation = dp(18).toFloat()
         }
         val header = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
         val title = TextView(this).apply {
-            text = "STRYVA  •  LIVE STUDIO"
+            text = "STRYVA  /  GAME OVERLAY"
             textSize = 12f; typeface = Typeface.DEFAULT_BOLD; setTextColor(Color.rgb(183, 243, 107))
         }
-        val close = Button(this).apply {
-            text = "×"; textSize = 18f; setTextColor(Color.WHITE)
-            background = rounded(Color.TRANSPARENT, dp(10).toFloat())
+        val close = TextView(this).apply {
+            text = "×"; textSize = 24f; gravity = Gravity.CENTER; setTextColor(Color.WHITE)
             setOnClickListener { removePanel() }
         }
         header.addView(title, LinearLayout.LayoutParams(0, dp(42), 1f))
         header.addView(close, LinearLayout.LayoutParams(dp(42), dp(42)))
         root.addView(header)
-        val tabs = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        listOf("STREAM", "CHAT", "TEXT", "SETTINGS").forEach { tab ->
-            tabs.addView(tabButton(tab) { currentTab = tab; buildContent(root) },
-                LinearLayout.LayoutParams(0, dp(40), 1f))
+        val streamLine = TextView(this).apply {
+            text = if (streaming) "● STREAM CONNECTED" else "○ NOT STREAMING"
+            textSize = 11f; typeface = Typeface.DEFAULT_BOLD
+            setTextColor(if (streaming) Color.rgb(183, 243, 107) else Color.LTGRAY)
+            setPadding(0, dp(8), 0, dp(2))
         }
-        root.addView(tabs)
-        val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; tag = "content" }
-        root.addView(content)
-        val opacityLabel = TextView(this).apply {
-            text = "Panel transparency"; textSize = 11f; setTextColor(Color.LTGRAY); setPadding(0, dp(8), 0, 0)
+        root.addView(streamLine)
+        statusText = streamLine
+        timerText = TextView(this).apply {
+            textSize = 27f; typeface = Typeface.MONOSPACE; setTextColor(Color.WHITE)
+            setPadding(0, dp(2), 0, dp(2))
         }
-        root.addView(opacityLabel)
-        val opacity = SeekBar(this).apply {
-            max = 100; progress = (panelOpacity * 100).toInt()
-            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-                override fun onProgressChanged(seekBar: SeekBar?, value: Int, fromUser: Boolean) {
-                    panelOpacity = value.coerceIn(25, 100) / 100f
-                    root.background = rounded(Color.argb((panelOpacity * 255).toInt(), 18, 23, 32), dp(20).toFloat())
-                }
-                override fun onStartTrackingTouch(seekBar: SeekBar?) {}
-                override fun onStopTrackingTouch(seekBar: SeekBar?) {}
-            })
-        }
-        root.addView(opacity)
-        panel = root
-        val panelWidth = (resources.displayMetrics.widthPixels - dp(32)).coerceAtLeast(dp(240))
-        panelParams = params(panelWidth.coerceAtMost(dp(360)), WindowManager.LayoutParams.WRAP_CONTENT,
-            WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN)
-        panelParams?.x = 16; panelParams?.y = 250
-        windowManager.addView(root, panelParams)
-        buildContent(root)
-    }
-
-    private fun buildContent(root: LinearLayout) {
-        val content = root.findViewWithTag<LinearLayout>("content") ?: return
-        content.removeAllViews()
-        when (currentTab) {
-            "STREAM" -> {
-                streamStatusLabel = TextView(this).apply {
-                    textSize = 13f; typeface = Typeface.DEFAULT_BOLD; setTextColor(Color.rgb(183, 243, 107))
-                    setPadding(0, dp(14), 0, dp(6))
-                }
-                content.addView(streamStatusLabel)
-                val timer = TextView(this).apply {
-                    textSize = 30f; typeface = Typeface.MONOSPACE; setTextColor(Color.WHITE)
-                    setPadding(0, dp(4), 0, dp(4))
-                }
-                content.addView(timer)
-                timerLabel = timer
-                bitrateLabel = TextView(this).apply { textSize = 12f; setTextColor(Color.LTGRAY) }
-                content.addView(bitrateLabel)
-                content.addView(TextView(this).apply {
-                    text = "Timer measures the native encoder connection. YouTube's official live state is not yet synced in this Android build."
-                    textSize = 10f; setTextColor(Color.LTGRAY); setPadding(0, dp(8), 0, dp(8))
-                })
-                if (isStreaming) {
-                    content.addView(actionButton("Stop stream", false) {
-                        startService(Intent(this@FloatingOverlayService, ScreenCaptureService::class.java)
-                            .setAction(ScreenCaptureService.ACTION_STOP))
-                    })
-                }
-                updateStreamLabels()
-            }
-            "CHAT" -> {
-                content.addView(TextView(this).apply {
-                    text = "COMMENT COMPOSER\nDrafts are saved on this device. Live YouTube chat reading/sending is not connected yet."
-                    textSize = 11f; setTextColor(Color.LTGRAY); setPadding(0, dp(10), 0, dp(8))
-                })
-                val input = EditText(this).apply {
-                    hint = "Write a comment…"; textSize = 14f; setTextColor(Color.WHITE); setHintTextColor(Color.GRAY)
-                    minLines = 2; maxLines = 3
-                    setText(getSharedPreferences("stryva_overlay", Context.MODE_PRIVATE).getString("comment_draft", "") ?: "")
-                    background = rounded(Color.argb(90, 255, 255, 255), dp(12).toFloat())
-                    setPadding(dp(10), dp(8), dp(10), dp(8))
-                }
-                content.addView(input)
-                content.addView(actionButton("Save comment draft") {
-                    val value = input.text.toString().trim()
-                    if (value.isNotEmpty()) {
-                        getSharedPreferences("stryva_overlay", Context.MODE_PRIVATE).edit().putString("comment_draft", value).apply()
-                    }
-                })
-            }
-            "TEXT" -> {
-                content.addView(TextView(this).apply {
-                    text = "ON-SCREEN TEXT\nAdd a movable label over your game or other app."
-                    textSize = 11f; setTextColor(Color.LTGRAY); setPadding(0, dp(10), 0, dp(8))
-                })
-                val input = EditText(this).apply {
-                    hint = "Type text to show…"; textSize = 14f; setTextColor(Color.WHITE); setHintTextColor(Color.GRAY)
-                    background = rounded(Color.argb(90, 255, 255, 255), dp(12).toFloat())
-                    setPadding(dp(10), dp(8), dp(10), dp(8))
-                }
-                content.addView(input)
-                content.addView(actionButton("Show text") { showTextOverlay(input.text.toString()) })
-                content.addView(actionButton("Hide text", false) { removeTextOverlay() })
-            }
-            else -> {
-                content.addView(TextView(this).apply {
-                    text = "OVERLAY SETTINGS"; textSize = 12f; typeface = Typeface.DEFAULT_BOLD
-                    setTextColor(Color.rgb(183, 243, 107)); setPadding(0, dp(12), 0, dp(8))
-                })
-                content.addView(TextView(this).apply {
-                    text = "Bubble becomes translucent while the encoder is connected. Drag it anywhere. Use × on the bubble to close floating controls."
-                    textSize = 11f; setTextColor(Color.LTGRAY)
-                })
-                content.addView(actionButton("Hide text overlay", false) { removeTextOverlay() })
-            }
-        }
-    }
-
-    private fun actionButton(label: String, primary: Boolean = true, action: () -> Unit) = Button(this).apply {
-        text = label
-        setTextColor(if (primary) Color.rgb(17, 25, 12) else Color.WHITE)
-        background = rounded(if (primary) Color.rgb(183, 243, 107) else Color.DKGRAY, dp(12).toFloat())
-        setOnClickListener { action() }
-    }
-
-    private fun tabButton(label: String, action: () -> Unit) = Button(this).apply {
-        text = label; textSize = 9f; setTextColor(Color.WHITE)
-        background = rounded(if (currentTab == label) Color.rgb(66, 88, 46) else Color.rgb(43, 54, 67), dp(9).toFloat())
-        setOnClickListener { action() }
-    }
-
-    private fun showTextOverlay(value: String) {
-        val clean = value.trim()
-        if (clean.isEmpty()) return
-        removeTextOverlay()
-        val view = TextView(this).apply {
-            text = clean; textSize = 20f; typeface = Typeface.DEFAULT_BOLD
-            setTextColor(Color.WHITE); setShadowLayer(5f, 1f, 2f, Color.BLACK)
-            setPadding(dp(12), dp(8), dp(12), dp(8))
-            background = rounded(Color.argb(110, 0, 0, 0), dp(12).toFloat())
-        }
-        val lp = params(WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT,
-            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN)
-        lp.x = dp(24); lp.y = dp(110)
-        view.setOnTouchListener(object : View.OnTouchListener {
-            var downX = 0; var downY = 0; var startX = 0; var startY = 0
-            override fun onTouch(v: View, event: MotionEvent): Boolean {
-                when (event.action) {
-                    MotionEvent.ACTION_DOWN -> { downX = event.rawX.toInt(); downY = event.rawY.toInt(); startX = lp.x; startY = lp.y; return true }
-                    MotionEvent.ACTION_MOVE -> {
-                        lp.x = startX + event.rawX.toInt() - downX; lp.y = startY + event.rawY.toInt() - downY
-                        windowManager.updateViewLayout(v, lp); return true
-                    }
-                    MotionEvent.ACTION_UP -> return true
-                }
-                return false
-            }
+        root.addView(timerText)
+        bitrateText = TextView(this).apply { textSize = 11f; setTextColor(Color.LTGRAY) }
+        root.addView(bitrateText)
+        root.addView(sectionLabel("GAME COMMENT BAR"))
+        root.addView(TextView(this).apply {
+            text = "Pinned at the top of your screen. It is touch-through, so game controls underneath remain playable."
+            textSize = 10f; setTextColor(Color.LTGRAY); setPadding(0, dp(3), 0, dp(6))
         })
-        windowManager.addView(view, lp)
-        textPreview = view
+        root.addView(action("Hide comment bar", false) {
+            chatVisible = false
+            removeChatStrip()
+        })
+        root.addView(action("Show comment bar", true) {
+            chatVisible = true
+            if (streaming) showChatStrip()
+        })
+        root.addView(sectionLabel("COMMENT BAR OPACITY"))
+        root.addView(opacitySlider(chatOpacity) { value ->
+            chatOpacity = value
+            getSharedPreferences(PREFS, MODE_PRIVATE).edit().putInt("chat_alpha", (value * 100).toInt()).apply()
+            chatStrip?.background = bg(Color.argb((value * 255).toInt(), 9, 13, 19), dp(18).toFloat())
+        })
+        root.addView(sectionLabel("CONTROL PANEL OPACITY"))
+        root.addView(opacitySlider(panelOpacity) { value ->
+            panelOpacity = value
+            getSharedPreferences(PREFS, MODE_PRIVATE).edit().putInt("panel_alpha", (value * 100).toInt()).apply()
+            root.background = bg(Color.argb((value * 255).toInt(), 15, 20, 28), dp(22).toFloat())
+        })
+        root.addView(action("Stop stream", false) {
+            startService(Intent(this@FloatingOverlayService, ScreenCaptureService::class.java).setAction(ScreenCaptureService.ACTION_STOP))
+        })
+        root.addView(action("Close floating controls", false) { stopSelf() })
+        panel = root
+        val width = (resources.displayMetrics.widthPixels - dp(28)).coerceAtMost(dp(390))
+        panelParams = lp(width, WindowManager.LayoutParams.WRAP_CONTENT,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN)
+        panelParams?.x = dp(14); panelParams?.y = dp(170)
+        wm.addView(root, panelParams)
+        root.alpha = 0f
+        root.scaleX = 0.96f
+        root.scaleY = 0.96f
+        root.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(180).setInterpolator(DecelerateInterpolator()).start()
+        updateStatus()
     }
 
-    private fun removeTextOverlay() {
-        textPreview?.let { runCatching { windowManager.removeView(it) } }
-        textPreview = null
+    private fun rebuildPanel() {
+        val old = panel ?: return
+        val posX = panelParams?.x ?: dp(14)
+        val posY = panelParams?.y ?: dp(170)
+        removePanel()
+        togglePanel()
+        panelParams?.x = posX
+        panelParams?.y = posY
+        panel?.let { runCatching { wm.updateViewLayout(it, panelParams) } }
+    }
+
+    private fun sectionLabel(text: String) = TextView(this).apply {
+        this.text = text; textSize = 9f; letterSpacing = 0.14f
+        typeface = Typeface.DEFAULT_BOLD; setTextColor(Color.rgb(183, 243, 107))
+        setPadding(0, dp(12), 0, dp(4))
+    }
+
+    private fun action(label: String, primary: Boolean, callback: () -> Unit) = TextView(this).apply {
+        text = label; textSize = 12f; gravity = Gravity.CENTER
+        typeface = Typeface.DEFAULT_BOLD
+        setTextColor(if (primary) Color.rgb(15, 22, 10) else Color.WHITE)
+        background = bg(if (primary) Color.rgb(183, 243, 107) else Color.rgb(43, 51, 62), dp(12).toFloat())
+        setPadding(dp(12), dp(11), dp(12), dp(11))
+        setOnClickListener { callback() }
+    }
+
+    private fun opacitySlider(initial: Float, changed: (Float) -> Unit) = SeekBar(this).apply {
+        max = 100
+        progress = (initial * 100).toInt()
+        setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(seekBar: SeekBar?, value: Int, fromUser: Boolean) {
+                if (fromUser) changed(value.coerceIn(20, 100) / 100f)
+            }
+            override fun onStartTrackingTouch(seekBar: SeekBar?) {}
+            override fun onStopTrackingTouch(seekBar: SeekBar?) {}
+        })
     }
 
     private fun removePanel() {
-        panel?.let { runCatching { windowManager.removeView(it) } }
-        panel = null; panelParams = null
+        panel?.let { runCatching { wm.removeView(it) } }
+        panel = null
+        panelParams = null
     }
-
-    private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
 
     override fun onDestroy() {
         handler.removeCallbacksAndMessages(null)
-        try { unregisterReceiver(streamReceiver) } catch (_: Exception) { }
-        removePanel(); removeTextOverlay()
-        bubble?.let { runCatching { windowManager.removeView(it) } }
+        runCatching { unregisterReceiver(receiver) }
+        removePanel()
+        removeChatStrip()
+        bubble?.let { runCatching { wm.removeView(it) } }
         bubble = null
         super.onDestroy()
     }
@@ -434,12 +471,18 @@ class FloatingOverlayService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     companion object {
-        private const val CHANNEL_ID = "stryva_floating_studio"
+        private const val CHANNEL_ID = "stryva_game_overlay"
         private const val NOTIFICATION_ID = 42
+        private const val PREFS = "stryva_overlay"
         const val ACTION_STOP = "com.stryva.app.action.STOP_FLOATING_STUDIO"
         const val ACTION_STREAM_STATE = "com.stryva.app.action.STREAM_STATE"
+        const val ACTION_CHAT_MESSAGE = "com.stryva.app.action.YOUTUBE_CHAT_MESSAGE"
+        const val ACTION_CHAT_CONNECTION = "com.stryva.app.action.YOUTUBE_CHAT_CONNECTION"
         const val EXTRA_STREAMING = "is_streaming"
         const val EXTRA_STARTED_AT = "stream_started_at"
         const val EXTRA_BITRATE = "stream_bitrate"
+        const val EXTRA_AUTHOR = "chat_author"
+        const val EXTRA_MESSAGE = "chat_message"
+        const val EXTRA_CHAT_CONNECTED = "chat_connected"
     }
 }
