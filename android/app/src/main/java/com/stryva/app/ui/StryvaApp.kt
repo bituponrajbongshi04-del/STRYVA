@@ -243,6 +243,12 @@ private fun InfoCard(title: String, body: String) {
 @Composable
 private fun UpdateCard() {
     val context = LocalContext.current
+    var status by remember { mutableStateOf("Updates are checked against official STRYVA GitHub releases.") }
+    var releaseUrl by remember { mutableStateOf("https://github.com/bituponrajbongshi04-del/STRYVA/releases") }
+    var updateAvailable by remember { mutableStateOf(false) }
+    var checking by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+
     Surface(color = Color(0xFF151A23), shape = RoundedCornerShape(18.dp)) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -250,19 +256,75 @@ private fun UpdateCard() {
                 Spacer(Modifier.width(8.dp))
                 Text("App updates", fontWeight = FontWeight.Bold)
             }
-            Text("Check the official STRYVA release page for the newest signed test build and update notes.", color = Color(0xFF9AA3B2), fontSize = 12.sp, lineHeight = 18.sp)
-            OutlinedButton(
+            Text(status, color = Color(0xFF9AA3B2), fontSize = 12.sp, lineHeight = 18.sp)
+            Button(
                 onClick = {
-                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/bituponrajbongshi04-del/STRYVA/releases"))
-                    context.startActivity(intent)
+                    if (!checking) scope.launch {
+                        checking = true
+                        status = "Checking the latest STRYVA beta..."
+                        try {
+                            val result = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                                val connection = java.net.URL("https://api.github.com/repos/bituponrajbongshi04-del/STRYVA/releases?per_page=10").openConnection() as java.net.HttpURLConnection
+                                connection.requestMethod = "GET"
+                                connection.connectTimeout = 8000
+                                connection.readTimeout = 8000
+                                connection.setRequestProperty("Accept", "application/vnd.github+json")
+                                try {
+                                    val json = org.json.JSONArray(connection.inputStream.bufferedReader().use { it.readText() })
+                                    var foundTag = ""
+                                    var foundUrl = "https://github.com/bituponrajbongshi04-del/STRYVA/releases"
+                                    var apkUrl = ""
+                                    for (i in 0 until json.length()) {
+                                        val release = json.getJSONObject(i)
+                                        if (!release.optBoolean("draft", true)) {
+                                            foundTag = release.optString("tag_name")
+                                            foundUrl = release.optString("html_url", foundUrl)
+                                            val assets = release.optJSONArray("assets") ?: org.json.JSONArray()
+                                            for (j in 0 until assets.length()) {
+                                                val asset = assets.getJSONObject(j)
+                                                if (asset.optString("name").endsWith(".apk", true)) apkUrl = asset.optString("browser_download_url")
+                                            }
+                                            break
+                                        }
+                                    }
+                                    Triple(foundTag, foundUrl, apkUrl)
+                                } finally { connection.disconnect() }
+                            }
+                            releaseUrl = if (result.third.isNotBlank()) result.third else result.second
+                            val current = context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "0.0.0"
+                            updateAvailable = result.first.isNotBlank() && result.first.removePrefix("v") != current
+                            status = when {
+                                result.first.isBlank() -> "No official release has been published yet. Your beta build remains installed."
+                                updateAvailable && result.third.isNotBlank() -> "New release ${result.first} is available. Open the APK download, then confirm installation in Android."
+                                updateAvailable -> "Release ${result.first} is available, but its APK asset is not attached yet."
+                                else -> "You are using the latest published release (${result.first})."
+                            }
+                        } catch (_: Exception) {
+                            status = "Could not check updates. Please check your internet connection and try again."
+                        } finally { checking = false }
+                    }
                 },
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(13.dp),
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFFB7F36B))
+                enabled = !checking,
+                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFB7F36B), contentColor = Color(0xFF14200B)),
+                shape = RoundedCornerShape(13.dp)
             ) {
-                Icon(Icons.Rounded.OpenInNew, null)
+                if (checking) CircularProgressIndicator(Modifier.size(17.dp), strokeWidth = 2.dp, color = Color(0xFF14200B))
+                else Icon(Icons.Rounded.Refresh, null)
                 Spacer(Modifier.width(8.dp))
-                Text("Check official updates")
+                Text(if (checking) "Checking..." else "Check for updates")
+            }
+            if (updateAvailable) {
+                OutlinedButton(
+                    onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(releaseUrl))) },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(13.dp),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFFB7F36B))
+                ) {
+                    Icon(Icons.Rounded.Download, null)
+                    Spacer(Modifier.width(8.dp))
+                    Text("Download update")
+                }
             }
         }
     }
