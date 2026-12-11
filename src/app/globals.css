@@ -395,3 +395,29 @@ footer a{
 .channel-identity-note{display:flex;align-items:flex-start;gap:12px;padding:14px 15px;border:1px solid #304b3e;background:linear-gradient(120deg,#172720,#101a18);border-radius:10px;color:#d0ff82}.channel-identity-note>div{min-width:0}.channel-identity-note b{display:block;font-size:11px;color:#edf7e8}.channel-identity-note small{display:block;margin-top:5px;font-size:10px;line-height:1.5;color:#9eaf9f}
 
 .capture-device-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 14px}.capture-device-grid label{min-width:0;display:flex;flex-direction:column;gap:7px}.capture-device-grid label>span{font:8px 'DM Mono';letter-spacing:1px;color:#a6b6a9}.capture-device-grid .text-input{min-width:0;font-size:10px;padding:10px}.capture-device-grid .text-input:disabled{opacity:.65;cursor:not-allowed}.capture-error{margin:10px 0;padding:10px 12px;border:1px solid #75434a;background:#321f27;color:#ffc0c7;border-radius:8px;font-size:10px;line-height:1.5}.capture-disclaimer{font-size:9px;line-height:1.6;color:#85988b;margin:13px 0 0}.recording-download{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:13px;padding:11px 12px;border:1px solid #345044;background:#16251e;border-radius:8px;font-size:10px;color:#b9d9be}.recording-download a{display:inline-flex;align-items:center;gap:5px;color:#d3ff8e;text-decoration:none;white-space:nowrap}.capture-stage{position:relative;overflow:hidden}.capture-video{width:100%;object-fit:cover}.capture-placeholder{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;text-align:center}.capture-placeholder small{max-width:320px}@media(max-width:720px){.capture-device-grid{grid-template-columns:1fr}.studio-grid{grid-template-columns:minmax(0,1fr)}.studio-preview{min-width:0}.preview-actions>*{flex:1 1 auto}.capture-stage{min-height:190px}}
+
+/* Public legal and support pages */
+.legal-shell{min-height:100vh;background:radial-gradient(ellipse at 80% 0%,#25294a55,transparent 38%),#080b13;color:#f3f5fb;padding:0 24px}
+.legal-top{max-width:980px;margin:0 auto;height:76px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #202a3c}
+.legal-top a{color:#aeb7cb;text-decoration:none;font-size:12px}
+.legal-top .legal-brand{font:700 19px 'Space Grotesk';letter-spacing:2px;color:#fff}
+.legal-brand span{color:#929bff}
+.legal-content{max-width:820px;margin:0 auto;padding:58px 0 45px}
+.legal-kicker{font:10px 'DM Mono';letter-spacing:2px;color:#a6adff}
+.legal-content h1{font:600 clamp(34px,6vw,52px)/1.1 'Space Grotesk';letter-spacing:-1.8px;margin:12px 0}
+.legal-lead{font-size:15px;line-height:1.8;color:#b2bdd0;max-width:720px}
+.legal-updated{font:10px 'DM Mono';color:#7e8aa2;margin:22px 0 36px}
+.legal-content h2{font:600 18px 'Space Grotesk';margin:30px 0 10px;color:#eef0ff}
+.legal-content p,.legal-content li{font-size:13px;line-height:1.85;color:#aab5c9}
+.legal-content ul{padding-left:22px}
+.legal-content li{padding:4px 0}
+.legal-content a{color:#aeb5ff;text-decoration:underline;text-underline-offset:3px}
+.legal-links{display:flex;gap:22px;flex-wrap:wrap;border-top:1px solid #202a3c;padding-top:22px;margin-top:40px}
+.legal-links a{font-size:12px}
+.legal-footer{max-width:980px;margin:0 auto;border-top:1px solid #202a3c;padding:20px 0 28px;color:#748199;font:9px 'DM Mono';letter-spacing:1px}
+.support-card{border:1px solid #34365f;background:linear-gradient(130deg,#171b31,#121827);border-radius:15px;padding:24px;margin:28px 0}
+.support-card>span{font:9px 'DM Mono';letter-spacing:1.5px;color:#8893ac}
+.support-card .support-email{display:block;font:600 clamp(18px,4vw,25px) 'Space Grotesk';margin:10px 0;text-decoration:none;overflow-wrap:anywhere}
+.support-card p{max-width:600px}
+.support-card .support-cta{display:inline-flex;margin-top:10px;padding:11px 15px;border-radius:8px;background:#777ff0;color:white;text-decoration:none;font-size:11px;font-weight:700}
+@media(max-width:600px){.legal-shell{padding:0 18px}.legal-content{padding:40px 0 34px}.legal-content p,.legal-content li{font-size:12px}.support-card{padding:18px}}
