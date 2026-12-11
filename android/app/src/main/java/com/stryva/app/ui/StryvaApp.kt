@@ -108,6 +108,7 @@ private fun BrandHeader() {
 private fun HomeScreen(onOpenStudio: () -> Unit, onOpenYouTube: () -> Unit) {
     LazyColumn(Modifier.fillMaxSize().padding(horizontal = 20.dp), contentPadding = PaddingValues(top = 22.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
         item { BrandHeader() }
+        item { UpdateCard() }
         item {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text("YOUR CREATOR SPACE", color = Color(0xFFB7F36B), fontSize = 10.sp, letterSpacing = 2.sp, fontWeight = FontWeight.Bold)
@@ -143,7 +144,6 @@ private fun HomeScreen(onOpenStudio: () -> Unit, onOpenYouTube: () -> Unit) {
                 MiniCard("Creator tools", Icons.Rounded.AutoAwesome, Modifier.weight(1f))
             }
         }
-        item { UpdateCard() }
         item { Text("STRYVA Android • Beta 0.2.0", color = Color(0xFF657080), fontSize = 10.sp) }
     }
 }
@@ -291,7 +291,7 @@ private fun UpdateCard() {
                     var apk = ""
                     for (i in 0 until json.length()) {
                         val item = json.getJSONObject(i)
-                        if (!item.optBoolean("draft", true) && !item.optBoolean("prerelease", false).not()) {
+                        if (!item.optBoolean("draft", true)) {
                             tag = item.optString("tag_name")
                             val assets = item.optJSONArray("assets") ?: org.json.JSONArray()
                             for (j in 0 until assets.length()) {
