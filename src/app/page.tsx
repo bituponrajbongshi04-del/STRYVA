@@ -259,6 +259,9 @@ function CaptureStudio() {
 
   useEffect(() => () => {
     mediaRef.current?.getTracks().forEach(track => track.stop());
+  }, []);
+
+  useEffect(() => () => {
     if (recordingUrl) URL.revokeObjectURL(recordingUrl);
   }, [recordingUrl]);
 
