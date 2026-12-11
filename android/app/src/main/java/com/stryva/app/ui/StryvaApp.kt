@@ -220,11 +220,24 @@ private fun StudioScreen(onStartCapture: (String) -> Unit, onStopCapture: () -> 
 
 @Composable
 private fun YouTubeScreen() {
+    val context = LocalContext.current
     LazyColumn(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         item { BrandHeader() }
         item { Text("YouTube hub", fontSize = 30.sp, fontWeight = FontWeight.ExtraBold) }
-        item { InfoCard("Connect your channel", "Your STRYVA web account already supports YouTube connection. Native account session sync is the next integration step; this screen does not invent a connected status.") }
-        item { Text("Open STRYVA web to manage the secure YouTube connection.", color = Color(0xFF9AA3B2), fontSize = 12.sp) }
+        item { InfoCard("Your YouTube connection", "Manage the connected channel, permissions and live event setup in the STRYVA web workspace. Native Android token sync is not enabled yet, so this app will not display a guessed connected state.") }
+        item {
+            Button(
+                onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://stryva-web.vercel.app"))) },
+                modifier = Modifier.fillMaxWidth().height(54.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFB7F36B), contentColor = Color(0xFF14200B)),
+                shape = RoundedCornerShape(15.dp)
+            ) {
+                Icon(Icons.Rounded.OpenInBrowser, null)
+                Spacer(Modifier.width(8.dp))
+                Text("Open STRYVA YouTube workspace", fontWeight = FontWeight.Bold)
+            }
+        }
+        item { InfoCard("Live chat and official live timer", "YouTube Live Chat API and YouTube's official broadcast state still need native OAuth scopes and secure session sync. The floating timer currently measures the native encoder connection only.") }
     }
 }
 
