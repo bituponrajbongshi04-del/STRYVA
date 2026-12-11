@@ -1,6 +1,7 @@
 name: Android build
 on:
   push:
+    branches: [main]
     paths:
       - "android/**"
       - ".github/workflows/android.yml"
@@ -9,6 +10,9 @@ on:
       - "android/**"
       - ".github/workflows/android.yml"
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   assemble:
@@ -24,3 +28,10 @@ jobs:
           gradle-version: "8.9"
       - name: Build debug APK
         run: gradle -p android assembleDebug
+      - name: Upload test APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: STRYVA-Android-test-${{ github.run_number }}
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
