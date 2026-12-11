@@ -3,7 +3,7 @@
 STRYVA is an independent creator streaming workspace. The goal is to bring channel connections, stream preparation, live operations and creator insights into one premium, reliable experience.
 
 ## Current status
-**Phase 0 — foundation and workspace UI.** The responsive Next.js workspace shell is committed. Authentication, Google/Gmail authorization, YouTube APIs, persistent user data and live media transport are not yet connected. UI status labels intentionally reflect that.
+**Working web foundation.** The responsive creator workspace, Supabase Google identity flow scaffold, authenticated profile API, owner-scoped stream draft CRUD, and browser camera preview/local WebM recording are implemented. Google sign-in still needs a dedicated Google OAuth client configured in Supabase. Gmail, YouTube broadcast management, audience analytics, and live media transport are not yet production-connected. The studio does not fake a live broadcast. UI status labels intentionally reflect that.
 
 ## Stack
 - Next.js App Router + TypeScript + React
@@ -30,11 +30,12 @@ Open http://localhost:3000. Environment values are intentionally blank. Never co
 - Keep media transport separate from the web app runtime.
 
 ## Milestones
-1. Foundation: design system, navigation, responsive creator workspace.
-2. Identity: Supabase schema/RLS, Google sign-in, sessions, account settings.
-3. Integrations: secure YouTube and Gmail consent flows, token lifecycle and disconnect.
-4. Studio: real stream configuration, encoder/device checks, destination lifecycle.
-5. Media: provider selection, ingest, monitoring, reconnect/recovery and real-device QA.
-6. Growth: analytics, scheduling, creator utilities, notifications and admin tools.
+1. Foundation: design system, navigation, responsive creator workspace. (implemented)
+2. Identity: Supabase schema/RLS, Google sign-in route, sessions, profile settings. (code implemented; Google provider configuration pending)
+3. Stream workspace: authenticated draft creation, listing and deletion. (implemented)
+4. Studio: browser camera/microphone preview and local WebM recording. (implemented; local only)
+5. Integrations: secure YouTube and Gmail consent flows, token lifecycle and disconnect. (pending credentials and implementation)
+6. Media: provider selection, ingest, monitoring, reconnect/recovery and Android native capture. (pending provider and Android device QA)
+7. Growth: verified audience analytics, scheduling, creator utilities, notifications and admin tools. (partially implemented)
 
-See [Product Architecture](docs/PRODUCT-ARCHITECTURE.md) and [Release Checklist](docs/RELEASE-CHECKLIST.md).
+See [Product Architecture](docs/PRODUCT-ARCHITECTURE.md), [Google OAuth Setup](docs/GOOGLE-OAUTH-SETUP.md), [Backend Status](docs/STRYVA-BACKEND-STATUS.md), and [Release Checklist](docs/RELEASE-CHECKLIST.md).
