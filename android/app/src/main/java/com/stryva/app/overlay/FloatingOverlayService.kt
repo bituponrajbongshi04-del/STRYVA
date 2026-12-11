@@ -90,6 +90,10 @@ class FloatingOverlayService : Service() {
             @Suppress("DEPRECATION")
             registerReceiver(streamReceiver, filter)
         }
+        val saved = getSharedPreferences("stryva_overlay", Context.MODE_PRIVATE)
+        isStreaming = saved.getBoolean("encoder_connected", false)
+        streamStartedAt = saved.getLong("encoder_started_at", 0L)
+        bitrateKbps = saved.getLong("encoder_bitrate_kbps", 0L)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -111,6 +115,9 @@ class FloatingOverlayService : Service() {
             startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
         } else startForeground(NOTIFICATION_ID, notification)
         showBubble()
+        updateBubbleAppearance()
+        handler.removeCallbacks(timerTick)
+        if (isStreaming) handler.post(timerTick)
         return START_STICKY
     }
 
