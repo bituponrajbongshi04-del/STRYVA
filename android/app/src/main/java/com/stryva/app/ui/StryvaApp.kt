@@ -4,6 +4,14 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.ui.platform.LocalContext
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -84,11 +92,12 @@ private fun BrandHeader() {
             Text("CREATE • CONNECT • GO LIVE", color = Color(0xFF929BAA), fontSize = 9.sp, letterSpacing = 1.3.sp)
         }
         Spacer(Modifier.weight(1f))
+        val pulse = rememberInfiniteTransition(label = "beta-pulse").animateFloat(initialValue = 0.55f, targetValue = 1f, animationSpec = infiniteRepeatable(tween(1100), RepeatMode.Reverse), label = "beta-alpha").value
         Surface(shape = CircleShape, color = Color(0xFF1D2820)) {
             Row(Modifier.padding(horizontal = 10.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(6.dp).clip(CircleShape).background(Color(0xFFB7F36B)))
+                Box(Modifier.size(6.dp).clip(CircleShape).background(Color(0xFFB7F36B).copy(alpha = pulse)))
                 Spacer(Modifier.width(6.dp))
-                Text("BETA", color = Color(0xFFB7F36B), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                Text("BETA 0.2.0", color = Color(0xFFB7F36B), fontSize = 10.sp, fontWeight = FontWeight.Bold)
             }
         }
     }
@@ -133,7 +142,8 @@ private fun HomeScreen(onOpenStudio: () -> Unit, onOpenYouTube: () -> Unit) {
                 MiniCard("Creator tools", Icons.Rounded.AutoAwesome, Modifier.weight(1f))
             }
         }
-        item { Text("STRYVA Android • Early access build", color = Color(0xFF657080), fontSize = 10.sp) }
+        item { UpdateCard() }
+        item { Text("STRYVA Android • Beta 0.2.0", color = Color(0xFF657080), fontSize = 10.sp) }
     }
 }
 
@@ -225,6 +235,35 @@ private fun InfoCard(title: String, body: String) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(title, fontWeight = FontWeight.Bold)
             Text(body, color = Color(0xFF9AA3B2), fontSize = 12.sp, lineHeight = 18.sp)
+        }
+    }
+}
+
+
+@Composable
+private fun UpdateCard() {
+    val context = LocalContext.current
+    Surface(color = Color(0xFF151A23), shape = RoundedCornerShape(18.dp)) {
+        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Rounded.SystemUpdate, null, tint = Color(0xFFB7F36B))
+                Spacer(Modifier.width(8.dp))
+                Text("App updates", fontWeight = FontWeight.Bold)
+            }
+            Text("Check the official STRYVA release page for the newest signed test build and update notes.", color = Color(0xFF9AA3B2), fontSize = 12.sp, lineHeight = 18.sp)
+            OutlinedButton(
+                onClick = {
+                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/bituponrajbongshi04-del/STRYVA/releases"))
+                    context.startActivity(intent)
+                },
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(13.dp),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFFB7F36B))
+            ) {
+                Icon(Icons.Rounded.OpenInNew, null)
+                Spacer(Modifier.width(8.dp))
+                Text("Check official updates")
+            }
         }
     }
 }
