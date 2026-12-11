@@ -55,11 +55,9 @@ async function getAccessToken(supabase: Awaited<ReturnType<typeof getSupabaseSer
 }
 
 async function youtubeRequest(url: string, accessToken: string, init?: RequestInit) {
-  const response = await fetch(url, {
-    ...init,
-    headers: { Authorization: "Bearer " + accessToken, ...(init?.headers ?? {}) },
-    cache: "no-store",
-  });
+  const requestHeaders = new Headers(init?.headers);
+  requestHeaders.set("Authorization", "Bearer " + accessToken);
+  const response = await fetch(url, { ...init, headers: requestHeaders, cache: "no-store" });
   const payload = await response.json().catch(() => ({})) as YouTubeError & Record<string, any>;
   if (!response.ok) {
     const reason = payload.error?.errors?.[0]?.reason;
