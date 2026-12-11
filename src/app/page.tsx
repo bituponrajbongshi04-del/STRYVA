@@ -14,6 +14,7 @@ type Stream = {
   scheduled_for: string | null; created_at: string;
 };
 type Profile = { display_name: string | null; bio: string; avatar_url: string | null };
+type YouTubeConnection = { channelId: string; channelTitle: string; channelHandle: string | null; channelThumbnailUrl: string | null; connectedAt: string; lastSyncedAt: string | null };
 type User = { id: string; email?: string; name?: string | null; avatar?: string | null };
 type Section = "Overview" | "Live studio" | "Stream manager" | "Destinations" | "Analytics" | "Audience" | "Creator tools" | "Schedule" | "Integrations" | "Preferences" | "Help centre";
 
@@ -34,6 +35,7 @@ export default function Home() {
   const [mobile, setMobile] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
+  const [youtubeConnection, setYoutubeConnection] = useState<YouTubeConnection | null>(null);
   const [streams, setStreams] = useState<Stream[]>([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -55,7 +57,7 @@ export default function Home() {
     setError("");
     try {
       const res = await fetch("/api/profile", { cache: "no-store" });
-      if (res.status === 401) { setUser(null); setProfile(null); setStreams([]); return; }
+      if (res.status === 401) { setUser(null); setProfile(null); setYoutubeConnection(null); setStreams([]); return; }
       const data = await readJson(res);
       setUser(data.user);
       setProfile(data.profile);
@@ -63,6 +65,13 @@ export default function Home() {
       setBio(data.profile?.bio ?? "");
       const streamData = await readJson(await fetch("/api/streams", { cache: "no-store" }));
       setStreams(streamData.streams ?? []);
+      try {
+        const connectionResponse = await fetch("/api/integrations/youtube", { cache: "no-store" });
+        if (connectionResponse.ok) {
+          const connectionData = await connectionResponse.json();
+          setYoutubeConnection(connectionData.connection ?? null);
+        } else setYoutubeConnection(null);
+      } catch { setYoutubeConnection(null); }
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not load your workspace.");
     } finally { setLoading(false); }
@@ -73,18 +82,37 @@ export default function Home() {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const authStatus = params.get("auth");
-    const messages: Record<string, string> = {
+    const integrationStatus = params.get("integration");
+    const authMessages: Record<string, string> = {
       google_unavailable: "Google sign-in is not available yet. Check the STRYVA Google provider configuration.",
       google_not_configured: "STRYVA identity settings are missing. Please contact the administrator.",
       callback_error: "Google sign-in could not be completed. Try again after checking the OAuth redirect settings.",
+      signin_required: "Sign in to STRYVA before connecting a destination.",
     };
-    if (authStatus && messages[authStatus]) setError(messages[authStatus]);
-    if (authStatus) {
+    const integrationMessages: Record<string, string> = {
+      youtube_connected: "YouTube channel connected. Its handle has been saved to your private account.",
+      youtube_not_configured: "YouTube connection needs the STRYVA Google OAuth settings. Follow the setup guide.",
+      youtube_cancelled: "YouTube connection was cancelled. No channel was linked.",
+      youtube_state_error: "YouTube authorization could not be verified. Please try connecting again.",
+      youtube_token_exchange_failed: "Google could not complete the YouTube authorization. Check OAuth settings and try again.",
+      youtube_token_missing: "Google did not return an access token. Please reconnect YouTube.",
+      youtube_channel_lookup_failed: "Could not read your YouTube channel. Check that the YouTube Data API is enabled.",
+      youtube_channel_not_found: "No YouTube channel was found on the Google account you authorized.",
+      youtube_save_failed: "Your YouTube channel was found, but STRYVA could not save the connection securely. Check server encryption settings.",
+      youtube_connection_failed: "YouTube connection failed. Check STRYVA's server-side OAuth and encryption settings.",
+      youtube_signin_required: "Your STRYVA session expired. Sign in again before connecting YouTube.",
+    };
+    if (authStatus && authMessages[authStatus]) setError(authMessages[authStatus]);
+    if (integrationStatus === "youtube_connected") setNotice(integrationMessages[integrationStatus]);
+    else if (integrationStatus && integrationMessages[integrationStatus]) setError(integrationMessages[integrationStatus]);
+    if (integrationStatus) void loadWorkspace();
+    if (authStatus || integrationStatus) {
       params.delete("auth");
+      params.delete("integration");
       const query = params.toString();
       window.history.replaceState({}, "", window.location.pathname + (query ? `?${query}` : ""));
     }
-  }, []);
+  }, [loadWorkspace]);
 
   const openCreateStream = () => {
     setEditingStreamId(null); setTitle(""); setDescription(""); setVisibility("public"); setScheduledFor(""); setError(""); setShowCreate(true);
@@ -141,9 +169,21 @@ export default function Home() {
       const { getSupabaseBrowserClient } = await import("@/lib/supabase/client");
       const { error: signOutError } = await getSupabaseBrowserClient().auth.signOut();
       if (signOutError) throw signOutError;
-      setUser(null); setProfile(null); setStreams([]); setActive("Overview"); setNotice("You have signed out.");
+      setUser(null); setProfile(null); setYoutubeConnection(null); setStreams([]); setActive("Overview"); setNotice("You have signed out.");
     } catch (e) { setError(e instanceof Error ? e.message : "Sign out failed."); }
     finally { setBusy(false); }
+  };
+
+  const disconnectYouTube = async () => {
+    if (!window.confirm("Disconnect this YouTube channel from STRYVA?")) return;
+    setBusy(true); setError(""); setNotice("");
+    try {
+      const data = await readJson(await fetch("/api/integrations/youtube", { method: "DELETE" }));
+      setYoutubeConnection(null);
+      setNotice(data.revocationRequested ? "YouTube disconnected and Google access revocation requested." : "YouTube disconnected from STRYVA. If needed, remove its access from your Google Account permissions.");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not disconnect YouTube.");
+    } finally { setBusy(false); }
   };
 
   const stats = useMemo(() => ({
@@ -196,9 +236,9 @@ export default function Home() {
 
         {active === "Stream manager" && <><PageHeading eyebrow="YOUR CONTENT" title="Stream manager" subtitle="Create and manage your saved broadcast drafts." action={<button className="primary-btn" onClick={openCreateStream}><Plus size={16}/> New stream</button>}/>{!user ? <SignInPrompt/> : <><div className="panel stream-panel"><div className="panel-title"><div><h3>Your broadcasts</h3><p>{streams.length} saved stream{streams.length === 1 ? "" : "s"}</p></div><button className="text-btn" onClick={loadWorkspace}><RefreshCw size={14}/> Refresh</button></div>{loading ? <EmptyState text="Loading your streams…"/> : streams.length === 0 ? <EmptyState text="No streams yet. Create your first broadcast draft."/> : <div className="stream-list">{streams.map(stream => <div className="stream-item" key={stream.id}><div className="stream-symbol"><Radio size={19}/></div><div className="stream-details"><b>{stream.title}</b><small>{stream.description || "No description"} · {new Date(stream.created_at).toLocaleDateString()}</small></div><span className="stream-status">{stream.status.toUpperCase()}</span><span className="visibility">{stream.visibility}</span><button className="mini-icon" onClick={() => editStream(stream)} disabled={busy || (stream.status !== "draft" && stream.status !== "scheduled")} title="Edit stream"><Pencil size={15}/></button><button className="mini-icon danger" onClick={() => deleteStream(stream.id)} disabled={busy || (stream.status !== "draft" && stream.status !== "scheduled")} title="Delete draft"><Trash2 size={16}/></button></div>)}</div>}</div></>}</>}
 
-        {active === "Live studio" && <><PageHeading eyebrow="BROADCAST WORKSPACE" title="Live studio" subtitle="Prepare your broadcast before connecting a real media provider."/><div className="studio-grid"><CaptureStudio/><div className="panel"><div className="panel-title"><div><h3>Pre-flight checklist</h3><p>Real readiness checks, not simulated status.</p></div></div><ChecklistItem title="Creator account" detail={user ? "Signed in" : "Sign in to continue"} done={!!user}/><ChecklistItem title="Stream draft" detail={streams.length ? `${streams.length} saved` : "Create a stream first"} done={streams.length > 0}/><ChecklistItem title="Browser camera preview" detail="Try local device capture in the studio" done={false}/><ChecklistItem title="Destination authorization" detail="YouTube OAuth setup pending" done={false}/><ChecklistItem title="Media ingest provider" detail="Provider credentials required for live broadcast" done={false}/><button className="primary-btn full-btn" onClick={() => setActive("Stream manager")}>Manage stream drafts <ArrowUpRight size={15}/></button></div></div></>}
+        {active === "Live studio" && <><PageHeading eyebrow="BROADCAST WORKSPACE" title="Live studio" subtitle="Prepare your broadcast before connecting a real media provider."/><div className="studio-grid"><CaptureStudio/><div className="panel"><div className="panel-title"><div><h3>Pre-flight checklist</h3><p>Real readiness checks, not simulated status.</p></div></div><ChecklistItem title="Creator account" detail={user ? "Signed in" : "Sign in to continue"} done={!!user}/><ChecklistItem title="Stream draft" detail={streams.length ? `${streams.length} saved` : "Create a stream first"} done={streams.length > 0}/><ChecklistItem title="Browser camera preview" detail="Try local device capture in the studio" done={false}/><ChecklistItem title="Destination authorization" detail={youtubeConnection ? (youtubeConnection.channelHandle || youtubeConnection.channelTitle) : "Connect your YouTube channel"} done={!!youtubeConnection}/><ChecklistItem title="Media ingest provider" detail="Provider credentials required for live broadcast" done={false}/><button className="primary-btn full-btn" onClick={() => setActive("Stream manager")}>Manage stream drafts <ArrowUpRight size={15}/></button></div></div></>}
 
-        {(active === "Integrations" || active === "Destinations") && <><PageHeading eyebrow="CONNECTED SERVICES" title={active === "Destinations" ? "Streaming destinations" : "Integrations"} subtitle="Each connection has its own permission and can be revoked independently."/><div className="integration-grid"><IntegrationCard icon={<CircleUserRound size={21}/>} title="Google sign-in" detail="Sign in securely to your STRYVA creator account using Google identity only." status={user ? "Connected" : "Not connected"} action={user ? "Connected" : "Connect Google"} onClick={() => window.location.assign("/auth/google")} disabled={!!user}/><IntegrationCard icon={<Youtube size={21}/>} title="YouTube channel" detail="Channel management, broadcast creation and live chat need separate YouTube consent." status="Not configured" action="Setup required" disabled/><IntegrationCard icon={<Mail size={21}/>} title="Gmail tools" detail="Email sending will require a separate Gmail permission and verified Google OAuth app." status="Not configured" action="Setup required" disabled/><IntegrationCard icon={<Radio size={21}/>} title="Streaming provider" detail="A dedicated RTMP/SRT/WebRTC ingest service is needed for reliable live video." status="Not configured" action="Provider required" disabled/></div><div className="panel security-note"><ShieldCheck size={19}/><div><b>Permission-first by design</b><p>Basic sign-in never requests Gmail or YouTube access. STRYVA does not store provider tokens in browser storage.</p></div></div></>}
+        {(active === "Integrations" || active === "Destinations") && <><PageHeading eyebrow="CONNECTED SERVICES" title={active === "Destinations" ? "Streaming destinations" : "Integrations"} subtitle="Each connection has its own permission and can be revoked independently."/><div className="integration-grid"><IntegrationCard icon={<CircleUserRound size={21}/>} title="Google sign-in" detail="Sign in securely to your STRYVA creator account using Google identity only." status={user ? "Connected" : "Not connected"} action={user ? "Connected" : "Connect Google"} onClick={() => window.location.assign("/auth/google")} disabled={!!user}/><IntegrationCard icon={<Youtube size={21}/>} title="YouTube channel" detail={youtubeConnection ? (youtubeConnection.channelHandle || youtubeConnection.channelTitle || "Your channel is connected.") : "Connect your channel to save its handle automatically and enable destination features."} status={youtubeConnection ? "Connected" : "Not connected"} action={youtubeConnection ? "Disconnect" : "Connect YouTube"} onClick={youtubeConnection ? disconnectYouTube : () => window.location.assign("/api/integrations/youtube/connect")} disabled={busy}/><IntegrationCard icon={<Mail size={21}/>} title="Gmail tools" detail="Email sending will require a separate Gmail permission and verified Google OAuth app." status="Not configured" action="Setup required" disabled/><IntegrationCard icon={<Radio size={21}/>} title="Streaming provider" detail="A dedicated RTMP/SRT/WebRTC ingest service is needed for reliable live video." status="Not configured" action="Provider required" disabled/></div><div className="panel security-note"><ShieldCheck size={19}/><div><b>Permission-first by design</b><p>Basic sign-in never requests Gmail or YouTube access. STRYVA does not store provider tokens in browser storage.</p></div></div></>}
 
         {active === "Analytics" && <><PageHeading eyebrow="PERFORMANCE" title="Creator analytics" subtitle="Your workspace activity, based on records currently stored in STRYVA."/><div className="stat-grid analytics-stats"><div className="stat-card"><span>STREAM DRAFTS</span><b>{stats.total}</b><small>Total saved broadcasts</small></div><div className="stat-card"><span>LIVE BROADCASTS</span><b>{stats.live}</b><small>Confirmed live status</small></div><div className="stat-card"><span>SCHEDULED</span><b>{stats.scheduled}</b><small>Upcoming broadcasts</small></div><div className="stat-card"><span>ENDED</span><b>{streams.filter(s => s.status === "ended").length}</b><small>Completed records</small></div></div><div className="panel"><h3>Audience analytics are coming next</h3><p className="muted-copy">Viewer counts, watch time, chat activity and retention will appear after a real destination is connected and provider analytics are available. We won't fabricate metrics.</p></div></>}
 
@@ -206,11 +246,11 @@ export default function Home() {
 
         {active === "Schedule" && <><PageHeading eyebrow="PLANNING" title="Stream schedule" subtitle="Your upcoming scheduled broadcasts will appear here." action={<button className="primary-btn" onClick={() => { setActive("Stream manager"); openCreateStream(); }}><Plus size={15}/> Plan a stream</button>}/><div className="panel">{streams.filter(s => s.status === "scheduled").length ? streams.filter(s => s.status === "scheduled").map(s => <div className="stream-item" key={s.id}><CalendarDays size={18}/><b>{s.title}</b><span>{s.scheduled_for ? new Date(s.scheduled_for).toLocaleString() : "Time not set"}</span></div>) : <EmptyState text="No scheduled streams yet. Create a stream draft to start planning."/>}</div></>}
 
-        {active === "Preferences" && <><PageHeading eyebrow="PRIVATE ACCOUNT" title="Account settings" subtitle="Your STRYVA profile details are private and visible only to you."/>{!user ? <SignInPrompt/> : <div className="panel profile-form"><label className="field-label">Display name</label><input className="text-input" value={profileName} onChange={e => setProfileName(e.target.value)} maxLength={80} placeholder="Your creator name"/><label className="field-label">YouTube channel identity</label><div className="channel-identity-note"><Youtube size={18}/><div><b>Added automatically when you connect YouTube</b><small>No separate STRYVA username or public profile search is needed.</small></div></div><label className="field-label">Private bio</label><textarea className="text-input" value={bio} onChange={e => setBio(e.target.value)} maxLength={280} rows={4} placeholder="A note about your creator workspace…"/><button className="primary-btn" onClick={saveProfile} disabled={busy}><Check size={15}/> {busy ? "Saving…" : "Save account details"}</button></div>}</>}
+        {active === "Preferences" && <><PageHeading eyebrow="PRIVATE ACCOUNT" title="Account settings" subtitle="Your STRYVA profile details are private and visible only to you."/>{!user ? <SignInPrompt/> : <div className="panel profile-form"><label className="field-label">Display name</label><input className="text-input" value={profileName} onChange={e => setProfileName(e.target.value)} maxLength={80} placeholder="Your creator name"/><label className="field-label">YouTube channel identity</label><div className="channel-identity-note"><Youtube size={18}/><div><b>{youtubeConnection ? youtubeConnection.channelTitle : "Added automatically when you connect YouTube"}</b><small>{youtubeConnection ? (youtubeConnection.channelHandle || "Channel connected. YouTube has not supplied a public handle for this channel.") : "No separate STRYVA username or public profile search is needed."}</small></div></div><label className="field-label">Private bio</label><textarea className="text-input" value={bio} onChange={e => setBio(e.target.value)} maxLength={280} rows={4} placeholder="A note about your creator workspace…"/><button className="primary-btn" onClick={saveProfile} disabled={busy}><Check size={15}/> {busy ? "Saving…" : "Save account details"}</button></div>}</>}
 
         {active === "Audience" && <><PageHeading eyebrow="COMMUNITY" title="Audience" subtitle="Community tools will activate after a live destination is connected."/><div className="panel"><div className="status-visual"><div className="status-ring"><Users size={26}/></div><div><b>Your audience space is ready to connect</b><small>Live chat moderation, audience activity and community insights require a connected YouTube channel.</small></div></div><button className="secondary-btn" onClick={() => setActive("Integrations")}>Open integrations <ArrowUpRight size={14}/></button></div></>}
 
-        {active === "Help centre" && <><PageHeading eyebrow="SUPPORT" title="Help centre" subtitle="Quick answers for getting started with STRYVA."/><div className="panel help-panel"><h3>How do I start?</h3><p>Sign in with Google, create a stream draft, then connect a destination when the YouTube integration is configured.</p><h3>Why can't I go live yet?</h3><p>STRYVA still needs a media ingest provider, authorized destination and device capture testing. The studio intentionally does not show fake live status.</p><h3>Are Gmail and YouTube connected automatically?</h3><p>No. They use separate permissions so you stay in control of each integration.</p><h3>Where is my data stored?</h3><p>Your account profile and stream drafts are stored in your dedicated STRYVA Supabase project with row-level security.</p></div></>}
+        {active === "Help centre" && <><PageHeading eyebrow="SUPPORT" title="Help centre" subtitle="Quick answers for getting started with STRYVA."/><div className="panel help-panel"><h3>How do I start?</h3><p>Sign in with Google, create a stream draft, then connect a destination when the YouTube integration is configured.</p><h3>Why can't I go live yet?</h3><p>STRYVA still needs a media ingest provider, authorized destination and device capture testing. The studio intentionally does not show fake live status.</p><h3>How does YouTube identity work?</h3><p>YouTube is connected with separate permission. After authorization, STRYVA saves the channel title and available handle to your private account. There is no public STRYVA profile search.</p><h3>Where is my data stored?</h3><p>Your account profile and stream drafts are stored in your dedicated STRYVA Supabase project with row-level security.</p></div></>}
       </div>
       <footer><div className="footer-brand">STRYVA <span>·</span> STREAM BEYOND LIMITS</div><span>Made for creators. Built to go further.</span><a href="https://github.com/bituponrajbongshi04-del/STRYVA" target="_blank" rel="noreferrer">View project <ExternalLink size={12}/></a></footer>
     </section>
