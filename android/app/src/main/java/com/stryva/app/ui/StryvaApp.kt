@@ -244,67 +244,133 @@ private fun InfoCard(title: String, body: String) {
 @Composable
 private fun UpdateCard() {
     val context = LocalContext.current
-    var status by remember { mutableStateOf("Updates are checked against official STRYVA GitHub releases.") }
-    var releaseUrl by remember { mutableStateOf("https://github.com/bituponrajbongshi04-del/STRYVA/releases") }
-    var updateAvailable by remember { mutableStateOf(false) }
+    val prefs = remember { context.getSharedPreferences("stryva_updates", android.content.Context.MODE_PRIVATE) }
+    var autoDownload by remember { mutableStateOf(prefs.getBoolean("auto_download", false)) }
+    var status by remember { mutableStateOf("Updates are checked securely against official STRYVA releases.") }
     var checking by remember { mutableStateOf(false) }
+    var downloadId by remember { mutableStateOf(prefs.getLong("download_id", -1L)) }
+    var downloadReady by remember { mutableStateOf(false) }
+    var updateAvailable by remember { mutableStateOf(false) }
+    var latestVersion by remember { mutableStateOf("") }
     val scope = rememberCoroutineScope()
 
+    fun refreshDownloadState() {
+        if (downloadId < 0L) return
+        val manager = context.getSystemService(android.content.Context.DOWNLOAD_SERVICE) as android.app.DownloadManager
+        val cursor = manager.query(android.app.DownloadManager.Query().setFilterById(downloadId))
+        cursor?.use {
+            if (it.moveToFirst()) {
+                when (it.getInt(it.getColumnIndexOrThrow(android.app.DownloadManager.COLUMN_STATUS))) {
+                    android.app.DownloadManager.STATUS_SUCCESSFUL -> {
+                        downloadReady = true
+                        status = "Update $latestVersion downloaded. Open STRYVA and tap Install update when you are ready."
+                    }
+                    android.app.DownloadManager.STATUS_FAILED -> {
+                        downloadReady = false
+                        status = "Update download failed. Check your connection and retry."
+                    }
+                    else -> status = "Update is downloading in the background. You can keep using STRYVA."
+                }
+            }
+        }
+    }
+
+    suspend fun checkAndMaybeDownload() {
+        checking = true
+        status = "Checking the latest STRYVA release..."
+        try {
+            val release = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                val connection = java.net.URL("https://api.github.com/repos/bituponrajbongshi04-del/STRYVA/releases?per_page=10").openConnection() as java.net.HttpURLConnection
+                connection.requestMethod = "GET"
+                connection.connectTimeout = 10000
+                connection.readTimeout = 10000
+                connection.setRequestProperty("Accept", "application/vnd.github+json")
+                try {
+                    val json = org.json.JSONArray(connection.inputStream.bufferedReader().use { it.readText() })
+                    var tag = ""
+                    var apk = ""
+                    for (i in 0 until json.length()) {
+                        val item = json.getJSONObject(i)
+                        if (!item.optBoolean("draft", true) && !item.optBoolean("prerelease", false).not()) {
+                            tag = item.optString("tag_name")
+                            val assets = item.optJSONArray("assets") ?: org.json.JSONArray()
+                            for (j in 0 until assets.length()) {
+                                val asset = assets.getJSONObject(j)
+                                if (asset.optString("name").endsWith(".apk", true)) apk = asset.optString("browser_download_url")
+                            }
+                            if (apk.isNotBlank()) break
+                        }
+                    }
+                    Pair(tag, apk)
+                } finally { connection.disconnect() }
+            }
+            val current = context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "0.0.0"
+            latestVersion = release.first
+            updateAvailable = release.first.isNotBlank() && isNewerVersion(release.first, current) && release.second.isNotBlank()
+            if (!updateAvailable) {
+                status = if (release.first.isBlank()) "No signed public release is available yet. Your current beta remains installed."
+                    else "No newer downloadable release found. Current version: $current."
+            } else if (autoDownload) {
+                val savedTag = prefs.getString("download_tag", "")
+                if (savedTag != release.first || downloadId < 0L) {
+                    val manager = context.getSystemService(android.content.Context.DOWNLOAD_SERVICE) as android.app.DownloadManager
+                    val request = android.app.DownloadManager.Request(Uri.parse(release.second))
+                        .setTitle("STRYVA $latestVersion update")
+                        .setDescription("Downloading update in the background")
+                        .setMimeType("application/vnd.android.package-archive")
+                        .setNotificationVisibility(android.app.DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+                        .setAllowedOverMetered(true)
+                        .setAllowedOverRoaming(false)
+                        .setDestinationInExternalFilesDir(context, android.os.Environment.DIRECTORY_DOWNLOADS, "STRYVA-$latestVersion.apk")
+                    downloadId = manager.enqueue(request)
+                    prefs.edit().putLong("download_id", downloadId).putString("download_tag", release.first).apply()
+                    downloadReady = false
+                    status = "New version $latestVersion found. Download started in the background; installation will wait for your tap."
+                } else {
+                    refreshDownloadState()
+                }
+            } else {
+                status = "New version $latestVersion is available. Enable automatic downloads or download it manually."
+            }
+        } catch (_: Exception) {
+            status = "Could not check updates. Please check your internet connection and retry."
+        } finally { checking = false }
+    }
+
+    LaunchedEffect(Unit) {
+        refreshDownloadState()
+        checkAndMaybeDownload()
+    }
+
     Surface(color = Color(0xFF151A23), shape = RoundedCornerShape(18.dp)) {
-        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Rounded.SystemUpdate, null, tint = Color(0xFFB7F36B))
                 Spacer(Modifier.width(8.dp))
                 Text("App updates", fontWeight = FontWeight.Bold)
+                Spacer(Modifier.weight(1f))
+                Text("BETA", color = Color(0xFFB7F36B), fontSize = 10.sp, fontWeight = FontWeight.Bold)
             }
             Text(status, color = Color(0xFF9AA3B2), fontSize = 12.sp, lineHeight = 18.sp)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("Automatic background downloads", fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                    Text("Only after you enable this permission. Never auto-installs.", color = Color(0xFF8993A3), fontSize = 10.sp)
+                }
+                Switch(
+                    checked = autoDownload,
+                    onCheckedChange = {
+                        autoDownload = it
+                        prefs.edit().putBoolean("auto_download", it).apply()
+                        status = if (it) "Permission saved. STRYVA will check and download future updates in the background; installation always needs your tap."
+                            else "Automatic downloads are off. You can check and download updates manually."
+                        if (it) scope.launch { checkAndMaybeDownload() }
+                    },
+                    colors = SwitchDefaults.colors(checkedThumbColor = Color(0xFF14200B), checkedTrackColor = Color(0xFFB7F36B))
+                )
+            }
             Button(
-                onClick = {
-                    if (!checking) scope.launch {
-                        checking = true
-                        status = "Checking the latest STRYVA beta..."
-                        try {
-                            val result = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                                val connection = java.net.URL("https://api.github.com/repos/bituponrajbongshi04-del/STRYVA/releases?per_page=10").openConnection() as java.net.HttpURLConnection
-                                connection.requestMethod = "GET"
-                                connection.connectTimeout = 8000
-                                connection.readTimeout = 8000
-                                connection.setRequestProperty("Accept", "application/vnd.github+json")
-                                try {
-                                    val json = org.json.JSONArray(connection.inputStream.bufferedReader().use { it.readText() })
-                                    var foundTag = ""
-                                    var foundUrl = "https://github.com/bituponrajbongshi04-del/STRYVA/releases"
-                                    var apkUrl = ""
-                                    for (i in 0 until json.length()) {
-                                        val release = json.getJSONObject(i)
-                                        if (!release.optBoolean("draft", true)) {
-                                            foundTag = release.optString("tag_name")
-                                            foundUrl = release.optString("html_url", foundUrl)
-                                            val assets = release.optJSONArray("assets") ?: org.json.JSONArray()
-                                            for (j in 0 until assets.length()) {
-                                                val asset = assets.getJSONObject(j)
-                                                if (asset.optString("name").endsWith(".apk", true)) apkUrl = asset.optString("browser_download_url")
-                                            }
-                                            break
-                                        }
-                                    }
-                                    Triple(foundTag, foundUrl, apkUrl)
-                                } finally { connection.disconnect() }
-                            }
-                            releaseUrl = if (result.third.isNotBlank()) result.third else result.second
-                            val current = context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "0.0.0"
-                            updateAvailable = result.first.isNotBlank() && isNewerVersion(result.first, current)
-                            status = when {
-                                result.first.isBlank() -> "No official release has been published yet. Your beta build remains installed."
-                                updateAvailable && result.third.isNotBlank() -> "New release ${result.first} is available. Open the APK download, then confirm installation in Android."
-                                updateAvailable -> "Release ${result.first} is available, but its APK asset is not attached yet."
-                                else -> "You are using the latest published release (${result.first})."
-                            }
-                        } catch (_: Exception) {
-                            status = "Could not check updates. Please check your internet connection and try again."
-                        } finally { checking = false }
-                    }
-                },
+                onClick = { if (!checking) scope.launch { checkAndMaybeDownload() } },
                 modifier = Modifier.fillMaxWidth(),
                 enabled = !checking,
                 colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFB7F36B), contentColor = Color(0xFF14200B)),
@@ -315,17 +381,34 @@ private fun UpdateCard() {
                 Spacer(Modifier.width(8.dp))
                 Text(if (checking) "Checking..." else "Check for updates")
             }
-            if (updateAvailable) {
-                OutlinedButton(
-                    onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(releaseUrl))) },
+            if (downloadReady) {
+                Button(
+                    onClick = {
+                        val manager = context.getSystemService(android.content.Context.DOWNLOAD_SERVICE) as android.app.DownloadManager
+                        val apkUri = manager.getUriForDownloadedFile(downloadId)
+                        if (apkUri != null) {
+                            if (android.os.Build.VERSION.SDK_INT >= 26 && !context.packageManager.canRequestPackageInstalls()) {
+                                val settings = Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${context.packageName}"))
+                                context.startActivity(settings)
+                            } else {
+                                val install = Intent(Intent.ACTION_VIEW).setDataAndType(apkUri, "application/vnd.android.package-archive")
+                                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+                                context.startActivity(install)
+                            }
+                        } else {
+                            status = "Downloaded APK could not be opened. Please download the update again."
+                            downloadReady = false
+                        }
+                    },
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(13.dp),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFFB7F36B))
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFB7F36B), contentColor = Color(0xFF14200B)),
+                    shape = RoundedCornerShape(13.dp)
                 ) {
-                    Icon(Icons.Rounded.Download, null)
+                    Icon(Icons.Rounded.InstallMobile, null)
                     Spacer(Modifier.width(8.dp))
-                    Text("Download update")
+                    Text("Install update")
                 }
+                Text("Android will show its installer and ask you to confirm. STRYVA will not install without your approval.", color = Color(0xFF8993A3), fontSize = 10.sp)
             }
         }
     }
