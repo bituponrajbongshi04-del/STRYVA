@@ -14,6 +14,13 @@ import androidx.core.content.ContextCompat
 import com.stryva.app.capture.ScreenCaptureService
 import com.stryva.app.overlay.FloatingOverlayService
 import com.stryva.app.ui.StryvaApp
+import com.stryva.app.updates.UpdateCheckWorker
+import androidx.work.Constraints
+import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.NetworkType
+import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.WorkManager
+import java.util.concurrent.TimeUnit
 import com.stryva.app.ui.theme.StryvaTheme
 
 class MainActivity : ComponentActivity() {
@@ -42,7 +49,18 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        scheduleUpdateChecks()
         setContent { StryvaTheme { StryvaApp(onStartCapture = ::beginCapture, onStopCapture = ::stopCapture, onOpenOverlay = ::openFloatingOverlay) } }
+    }
+
+    private fun scheduleUpdateChecks() {
+        val constraints = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
+        val request = PeriodicWorkRequestBuilder<UpdateCheckWorker>(12, TimeUnit.HOURS)
+            .setConstraints(constraints)
+            .build()
+        WorkManager.getInstance(applicationContext).enqueueUniquePeriodicWork(
+            "stryva-periodic-update-check", ExistingPeriodicWorkPolicy.KEEP, request
+        )
     }
 
     private fun beginCapture(endpoint: String) {
