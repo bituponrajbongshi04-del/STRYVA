@@ -33,5 +33,8 @@ create index if not exists streams_public_status_idx on public.streams(status, v
 alter table public.streams enable row level security;
 grant select, insert, update, delete on public.streams to authenticated;
 grant select on public.streams to anon;
-create policy "Owners manage their streams" on public.streams for all to authenticated using ((select auth.uid()) = owner_id) with check ((select auth.uid()) = owner_id);
-create policy "Public can view public live and ended streams" on public.streams for select to anon, authenticated using (visibility = 'public' and status in ('live','ended'));
+create policy "Owners read their streams" on public.streams for select to authenticated using ((select auth.uid()) = owner_id);
+create policy "Owners create their streams" on public.streams for insert to authenticated with check ((select auth.uid()) = owner_id);
+create policy "Owners update their streams" on public.streams for update to authenticated using ((select auth.uid()) = owner_id) with check ((select auth.uid()) = owner_id);
+create policy "Owners delete their streams" on public.streams for delete to authenticated using ((select auth.uid()) = owner_id);
+create policy "Anonymous visitors view public live streams" on public.streams for select to anon using (visibility = 'public' and status in ('live','ended'));
