@@ -389,3 +389,5 @@ footer a{
   footer a{font-size:8px}
   footer>span{font-size:8px}
 }
+
+.username-feedback.available{color:#8de1ad}.username-feedback.taken,.username-feedback.invalid{color:#ff9292}.username-feedback.checking{color:#a9b8ce}
