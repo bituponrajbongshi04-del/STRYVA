@@ -101,8 +101,7 @@ private fun HomeScreen(onOpenStudio: () -> Unit, onOpenYouTube: () -> Unit) {
         item {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text("YOUR CREATOR SPACE", color = Color(0xFFB7F36B), fontSize = 10.sp, letterSpacing = 2.sp, fontWeight = FontWeight.Bold)
-                Text("Ready when
-you are.", fontSize = 36.sp, lineHeight = 40.sp, fontWeight = FontWeight.ExtraBold)
+                Text("Ready when\\nyou are.", fontSize = 36.sp, lineHeight = 40.sp, fontWeight = FontWeight.ExtraBold)
                 Text("Your studio, channel and creator tools — together.", color = Color(0xFF9AA3B2), fontSize = 13.sp)
             }
         }
@@ -114,8 +113,7 @@ you are.", fontSize = 36.sp, lineHeight = 40.sp, fontWeight = FontWeight.ExtraBo
                         Spacer(Modifier.weight(1f))
                         Icon(Icons.Rounded.GraphicEq, null, tint = Color(0xFFB7F36B))
                     }
-                    Text("Make your next
-stream count.", fontSize = 26.sp, lineHeight = 30.sp, fontWeight = FontWeight.Bold)
+                    Text("Make your next\\nstream count.", fontSize = 26.sp, lineHeight = 30.sp, fontWeight = FontWeight.Bold)
                     Text("Prepare your screen, audio and stream setup.", color = Color(0xFFC2C9D3), fontSize = 12.sp)
                     Button(onClick = onOpenStudio, colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFB7F36B), contentColor = Color(0xFF14200B)), shape = RoundedCornerShape(14.dp)) {
                         Text("Open studio", fontWeight = FontWeight.Bold)
