@@ -17,6 +17,7 @@ export async function GET() {
         web: "ok",
         supabaseClient: supabaseConfigured ? "configured" : "not_configured",
         googleOAuth: "requires_provider_configuration",
+        youtubeOAuth: youtubeOAuthConfigured ? "configured" : "requires_credentials",
         liveMedia: "provider_required",
       },
       timestamp: new Date().toISOString(),
