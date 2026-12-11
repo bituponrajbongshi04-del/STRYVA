@@ -55,7 +55,6 @@ class ScreenCaptureService : Service(), ConnectChecker {
         }
         if (endpoint.isBlank() || (!endpoint.startsWith("rtmps://") && !endpoint.startsWith("rtmp://")) || code == 0 || data == null) {
             publishStreamState(false)
-            publishStreamState(false)
             updateNotification("Stream not started. Check the destination URL and screen permission.")
             stopSelf()
             return START_NOT_STICKY
