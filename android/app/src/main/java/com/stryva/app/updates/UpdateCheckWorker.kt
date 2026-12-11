@@ -89,7 +89,7 @@ class UpdateCheckWorker(appContext: Context, params: WorkerParameters) : Corouti
     }
 
     private fun isNewer(remote: String, local: String): Boolean {
-        fun parts(value: String) = value.removePrefix("v").split(".").map { it.takeWhile(Char::isDigit).toIntOrNull() ?: 0 }
+        fun parts(value: String) = value.removePrefix("v").split(".").map { it.takeWhile { it.isDigit() }.toIntOrNull() ?: 0 }
         val a = parts(remote)
         val b = parts(local)
         for (i in 0 until maxOf(a.size, b.size)) {
