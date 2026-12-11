@@ -46,7 +46,8 @@ class FloatingOverlayService : Service() {
     private var currentTab = "STREAM"
     private var textPreview: TextView? = null
     private var statusLabel: TextView? = null
-    private var bubbleTimerLabel: TextView? = null\n    private var timerLabel: TextView? = null
+    private var bubbleTimerLabel: TextView? = null
+    private var timerLabel: TextView? = null
     private var streamStatusLabel: TextView? = null
     private var bitrateLabel: TextView? = null
     private var isStreaming = false
@@ -82,8 +83,12 @@ class FloatingOverlayService : Service() {
             )
         }
         val filter = IntentFilter(ACTION_STREAM_STATE)
-        if (Build.VERSION.SDK_INT >= 33) registerReceiver(streamReceiver, filter, RECEIVER_NOT_EXPORTED)
-        else @Suppress("DEPRECATION") registerReceiver(streamReceiver, filter)
+        if (Build.VERSION.SDK_INT >= 33) {
+            registerReceiver(streamReceiver, filter, RECEIVER_NOT_EXPORTED)
+        } else {
+            @Suppress("DEPRECATION")
+            registerReceiver(streamReceiver, filter)
+        }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -162,13 +167,13 @@ class FloatingOverlayService : Service() {
             setShadowLayer(3f, 0f, 1f, Color.BLACK)
         }
         root.addView(statusLabel, LinearLayout.LayoutParams(dp(74), dp(16)))
-        timerLabel = TextView(this).apply {
+        bubbleTimerLabel = TextView(this).apply {
             textSize = 9f
             gravity = Gravity.CENTER
             setTextColor(Color.WHITE)
             setShadowLayer(3f, 0f, 1f, Color.BLACK)
         }
-        bubbleTimerLabel = TextView(this).apply {\n            textSize = 9f\n            gravity = Gravity.CENTER\n            setTextColor(Color.WHITE)\n            setShadowLayer(3f, 0f, 1f, Color.BLACK)\n        }\n        root.addView(bubbleTimerLabel, LinearLayout.LayoutParams(dp(74), dp(14)))
+        root.addView(bubbleTimerLabel, LinearLayout.LayoutParams(dp(74), dp(14)))
         val lp = params(dp(78), dp(92), WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN)
         bubbleParams = lp
         root.setOnTouchListener(object : View.OnTouchListener {
@@ -204,8 +209,9 @@ class FloatingOverlayService : Service() {
     private fun updateBubbleAppearance() {
         bubble?.alpha = if (isStreaming) 0.42f else 1f
         statusLabel?.text = if (isStreaming) "● ENCODER ON" else "STRYVA"
+        bubbleTimerLabel?.text = if (isStreaming) formatElapsed() else "Tap to open"
         statusLabel?.setTextColor(if (isStreaming) Color.rgb(183, 243, 107) else Color.WHITE)
-        timerLabel?.text = if (isStreaming) formatElapsed() else "Tap to open"
+        bubbleTimerLabel?.text = if (isStreaming) formatElapsed() else "Tap to open"
     }
 
     private fun formatElapsed(): String {
