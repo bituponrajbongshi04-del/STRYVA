@@ -11,9 +11,11 @@ STRYVA uses Supabase Auth for the web identity session. Basic sign-in requests o
 5. Add this authorized JavaScript origin:
    - `https://stryva-web.vercel.app`
    - `http://localhost:3000` (local development only)
-6. Add this exact authorized redirect URI:
-   - `https://voexmordxiodjlqjlbjc.supabase.co/auth/v1/callback`
-7. Copy the Client ID and Client Secret. Treat the secret as confidential.
+6. Add these exact authorized redirect URIs:
+   - `https://voexmordxiodjlqjlbjc.supabase.co/auth/v1/callback` (Supabase sign-in)
+   - `https://stryva-web.vercel.app/api/integrations/youtube/callback` (separate YouTube channel consent)
+7. In Google Cloud, enable **YouTube Data API v3** for this project.
+8. Copy the Client ID and Client Secret. Treat the secret as confidential.
 
 ## 2. Enable Google in Supabase
 
@@ -32,7 +34,18 @@ Open [STRYVA Supabase URL configuration](https://supabase.com/dashboard/project/
 
 Do not add a broad wildcard for all Vercel deployments to production unless there is a clear need.
 
-## 4. Test
+## 4. Configure the server-side YouTube connection
+
+In Vercel → `stryva-web` → Settings → Environment Variables, add these for Production:
+
+- `STRYVA_SITE_URL` = `https://stryva-web.vercel.app`
+- `GOOGLE_CLIENT_ID` = the same Web OAuth Client ID used in Supabase
+- `GOOGLE_CLIENT_SECRET` = the same Web OAuth Client Secret (server-side only)
+- `YOUTUBE_TOKEN_ENCRYPTION_KEY` = a fresh 32-byte hex key generated securely, for example with `openssl rand -hex 32`
+
+Never put the encryption key or client secret in a `NEXT_PUBLIC_*` variable or commit them to GitHub. After saving the variables, redeploy `stryva-web`.
+
+## 5. Test
 
 1. Open the STRYVA deployment.
 2. Choose **Sign in**.
@@ -40,11 +53,14 @@ Do not add a broad wildcard for all Vercel deployments to production unless ther
 4. Confirm the browser returns to STRYVA and the creator profile appears.
 5. Create a stream draft, refresh the page, and confirm it remains in your account.
 6. Sign out and confirm the private stream list is no longer visible.
+7. In Integrations, connect YouTube and approve the requested read-only channel permission.
+8. Confirm the channel title and available `@handle` appear in Account settings, then disconnect and confirm the connection is removed.
 
 ## Permission boundaries
 
 - Basic sign-in uses `openid email profile` only.
 - Gmail sending and YouTube channel/live features must use separate consent flows.
+- The current YouTube connection requests read-only channel access to retrieve the authorized channel identity. Live broadcast controls require an additional, explicit scope expansion before those controls are enabled.
 - Never paste a Google Client Secret into chat, GitHub source files, a `NEXT_PUBLIC_*` variable, or browser storage.
 - Keep OAuth secrets in the server-side provider configuration or Vercel encrypted environment variables.
 - Google may require OAuth consent-screen verification before public launch. While in Testing, only configured test users can sign in.
