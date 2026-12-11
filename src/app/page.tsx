@@ -233,21 +233,59 @@ function CaptureStudio() {
   const mediaRef = useRef<MediaStream | null>(null);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<BlobPart[]>([]);
+  const recordingUrlRef = useRef("");
   const [capturing, setCapturing] = useState(false);
   const [recording, setRecording] = useState(false);
   const [muted, setMuted] = useState(false);
   const [captureError, setCaptureError] = useState("");
   const [recordingUrl, setRecordingUrl] = useState("");
   const [recordingName, setRecordingName] = useState("");
+  const [cameraDevices, setCameraDevices] = useState<MediaDeviceInfo[]>([]);
+  const [microphoneDevices, setMicrophoneDevices] = useState<MediaDeviceInfo[]>([]);
+  const [cameraId, setCameraId] = useState("");
+  const [microphoneId, setMicrophoneId] = useState("");
+
+  const refreshDevices = useCallback(async () => {
+    if (!navigator.mediaDevices?.enumerateDevices) return;
+    try {
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      setCameraDevices(devices.filter(device => device.kind === "videoinput"));
+      setMicrophoneDevices(devices.filter(device => device.kind === "audioinput"));
+    } catch {
+      setCaptureError("Could not list connected camera and microphone devices.");
+    }
+  }, []);
+
+  useEffect(() => {
+    const onDeviceChange = () => { void refreshDevices(); };
+    navigator.mediaDevices?.addEventListener?.("devicechange", onDeviceChange);
+    return () => navigator.mediaDevices?.removeEventListener?.("devicechange", onDeviceChange);
+  }, [refreshDevices]);
 
   const startCapture = async () => {
     setCaptureError("");
     try {
       if (!navigator.mediaDevices?.getUserMedia) throw new Error("Camera capture requires HTTPS and a browser that supports media devices.");
-      const media = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: "user" }, audio: true });
+      const video: MediaTrackConstraints = { width: { ideal: 1280 }, height: { ideal: 720 }, ...(cameraId ? { deviceId: { exact: cameraId } } : { facingMode: "user" }) };
+      const audio: MediaTrackConstraints | boolean = microphoneId ? { deviceId: { exact: microphoneId } } : true;
+      const media = await navigator.mediaDevices.getUserMedia({ video, audio });
       mediaRef.current = media;
-      if (videoRef.current) videoRef.current.srcObject = media;
+      if (videoRef.current) {
+        videoRef.current.srcObject = media;
+        await videoRef.current.play().catch(() => undefined);
+      }
+      media.getTracks().forEach(track => track.addEventListener("ended", () => {
+        if (mediaRef.current !== media) return;
+        setCaptureError("A camera or microphone was disconnected. Check the device and start capture again.");
+        if (recorderRef.current?.state === "recording") recorderRef.current.stop();
+        media.getTracks().forEach(item => item.stop());
+        mediaRef.current = null;
+        if (videoRef.current) videoRef.current.srcObject = null;
+        setCapturing(false);
+        setRecording(false);
+      }, { once: true }));
       setCapturing(true);
+      await refreshDevices();
     } catch (e) {
       setCaptureError(e instanceof Error ? e.message : "Could not access your camera or microphone. Check browser permissions.");
     }
@@ -258,7 +296,9 @@ function CaptureStudio() {
     mediaRef.current?.getTracks().forEach(track => track.stop());
     mediaRef.current = null;
     if (videoRef.current) videoRef.current.srcObject = null;
-    setCapturing(false); setRecording(false); setMuted(false);
+    setCapturing(false);
+    setRecording(false);
+    setMuted(false);
   };
 
   const toggleMute = () => {
@@ -278,12 +318,20 @@ function CaptureStudio() {
       recorder.ondataavailable = event => { if (event.data.size) chunksRef.current.push(event.data); };
       recorder.onstop = () => {
         const blob = new Blob(chunksRef.current, { type: recorder.mimeType || "video/webm" });
-        if (recordingUrl) URL.revokeObjectURL(recordingUrl);
-        setRecordingUrl(URL.createObjectURL(blob));
+        if (recordingUrlRef.current) URL.revokeObjectURL(recordingUrlRef.current);
+        const url = URL.createObjectURL(blob);
+        recordingUrlRef.current = url;
+        setRecordingUrl(url);
         setRecordingName(`stryva-recording-${new Date().toISOString().replace(/[:.]/g, "-")}.webm`);
       };
-      recorder.start(1000); recorderRef.current = recorder; setRecording(true); setCaptureError("");
-    } catch (e) { setCaptureError(e instanceof Error ? e.message : "Recording could not start."); }
+      recorder.onerror = () => setCaptureError("The browser stopped the recording unexpectedly. Try again.");
+      recorder.start(1000);
+      recorderRef.current = recorder;
+      setRecording(true);
+      setCaptureError("");
+    } catch (e) {
+      setCaptureError(e instanceof Error ? e.message : "Recording could not start.");
+    }
   };
 
   const stopRecording = () => {
@@ -293,20 +341,22 @@ function CaptureStudio() {
 
   useEffect(() => () => {
     mediaRef.current?.getTracks().forEach(track => track.stop());
+    if (recorderRef.current?.state === "recording") recorderRef.current.stop();
+    if (recordingUrlRef.current) URL.revokeObjectURL(recordingUrlRef.current);
   }, []);
-
-  useEffect(() => () => {
-    if (recordingUrl) URL.revokeObjectURL(recordingUrl);
-  }, [recordingUrl]);
 
   return <div className="panel studio-preview">
     <div className="preview-top"><span><span className="live-dot"/> LOCAL DEVICE PREVIEW</span><span className="status-pill">{recording ? "RECORDING" : capturing ? "CAPTURE ACTIVE" : "STANDBY"}</span></div>
     <div className="capture-stage">
       <video ref={videoRef} autoPlay muted playsInline className={capturing ? "capture-video visible" : "capture-video"}/>
-      {!capturing && <div className="capture-placeholder"><div className="preview-orb"><AudioLines size={38}/></div><b>Your studio is standing by</b><small>Start a local camera and microphone preview. Nothing is broadcast or uploaded.</small></div>}
+      {!capturing && <div className="capture-placeholder"><div className="preview-orb"><AudioLines size={38}/></div><b>Your studio is standing by</b><small>Choose your devices, then start a local camera and microphone preview. Nothing is broadcast or uploaded.</small></div>}
       {recording && <span className="recording-indicator"><i/> REC</span>}
     </div>
-    {captureError && <div className="capture-error">{captureError}</div>}
+    <div className="capture-device-grid">
+      <label><span>CAMERA</span><select className="text-input" value={cameraId} onChange={e => setCameraId(e.target.value)} disabled={capturing}><option value="">Default camera</option>{cameraDevices.map(device => <option key={device.deviceId} value={device.deviceId}>{device.label || "Camera"}</option>)}</select></label>
+      <label><span>MICROPHONE</span><select className="text-input" value={microphoneId} onChange={e => setMicrophoneId(e.target.value)} disabled={capturing}><option value="">Default microphone</option>{microphoneDevices.map(device => <option key={device.deviceId} value={device.deviceId}>{device.label || "Microphone"}</option>)}</select></label>
+    </div>
+    {captureError && <div className="capture-error" role="alert">{captureError}</div>}
     <div className="preview-actions">
       {!capturing ? <button className="primary-btn" onClick={startCapture}><Video size={15}/> Start camera & mic</button> : <>
         <button className="secondary-btn" onClick={toggleMute}><AudioLines size={15}/> {muted ? "Unmute mic" : "Mute mic"}</button>
