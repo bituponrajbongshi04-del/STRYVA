@@ -21,6 +21,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -34,7 +36,7 @@ import kotlinx.coroutines.launch
 private enum class Tab(val label: String) { Home("Home"), Studio("Studio"), YouTube("YouTube"), Tools("Tools"), Profile("Profile") }
 
 @Composable
-fun StryvaApp(onStartCapture: () -> Unit, onOpenOverlay: () -> Unit) {
+fun StryvaApp(onStartCapture: (String) -> Unit, onStopCapture: () -> Unit, onOpenOverlay: () -> Unit) {
     var selected by remember { mutableStateOf(Tab.Home) }
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -73,7 +75,7 @@ fun StryvaApp(onStartCapture: () -> Unit, onOpenOverlay: () -> Unit) {
         ) { tab ->
             when (tab) {
                 Tab.Home -> HomeScreen(onOpenStudio = { selected = Tab.Studio }, onOpenYouTube = { selected = Tab.YouTube })
-                Tab.Studio -> StudioScreen(onStartCapture, onOpenOverlay)
+                Tab.Studio -> StudioScreen(onStartCapture, onStopCapture, onOpenOverlay)
                 Tab.YouTube -> YouTubeScreen()
                 Tab.Tools -> ToolsScreen(onOpenOverlay)
                 Tab.Profile -> ProfileScreen()
@@ -149,31 +151,71 @@ private fun HomeScreen(onOpenStudio: () -> Unit, onOpenYouTube: () -> Unit) {
 }
 
 @Composable
-private fun StudioScreen(onStartCapture: () -> Unit, onOpenOverlay: () -> Unit) {
+private fun StudioScreen(onStartCapture: (String) -> Unit, onStopCapture: () -> Unit, onOpenOverlay: () -> Unit) {
+    var destinationUrl by rememberSaveable { mutableStateOf("") }
+    var destinationError by remember { mutableStateOf("") }
     LazyColumn(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
         item { BrandHeader() }
         item { Text("Live Studio", fontSize = 30.sp, fontWeight = FontWeight.ExtraBold) }
-        item { Text("Prepare your mobile stream setup.", color = Color(0xFF9AA3B2), fontSize = 13.sp) }
+        item { Text("Stream your Android screen and microphone to an RTMP/RTMPS destination.", color = Color(0xFF9AA3B2), fontSize = 13.sp) }
         item {
-            Box(Modifier.fillMaxWidth().height(210.dp).clip(RoundedCornerShape(24.dp)).background(Color(0xFF171C26)), contentAlignment = Alignment.Center) {
+            Box(Modifier.fillMaxWidth().height(190.dp).clip(RoundedCornerShape(24.dp)).background(Color(0xFF171C26)), contentAlignment = Alignment.Center) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Icon(Icons.Rounded.ScreenShare, null, tint = Color(0xFFB7F36B), modifier = Modifier.size(42.dp))
-                    Text("Screen capture preview", fontWeight = FontWeight.Bold)
-                    Text("Android will ask permission before capture.", color = Color(0xFF9AA3B2), fontSize = 11.sp)
+                    Text("Screen broadcast capture", fontWeight = FontWeight.Bold)
+                    Text("Android asks permission before sharing your screen.", color = Color(0xFF9AA3B2), fontSize = 11.sp)
                 }
             }
         }
         item {
-            Button(onClick = onStartCapture, modifier = Modifier.fillMaxWidth().height(54.dp), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFB7F36B), contentColor = Color(0xFF14200B)), shape = RoundedCornerShape(16.dp)) {
-                Icon(Icons.Rounded.ScreenShare, null); Spacer(Modifier.width(10.dp)); Text("Request screen capture", fontWeight = FontWeight.Bold)
+            Text("STREAM DESTINATION", color = Color(0xFFB7F36B), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp)
+            OutlinedTextField(
+                value = destinationUrl,
+                onValueChange = { destinationUrl = it; destinationError = "" },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+                label = { Text("RTMPS / RTMP URL + stream key") },
+                placeholder = { Text("rtmps://…/your-stream-key") },
+                visualTransformation = PasswordVisualTransformation(),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = Color(0xFFB7F36B),
+                    unfocusedBorderColor = Color(0xFF3A4351),
+                    focusedLabelColor = Color(0xFFB7F36B),
+                    cursorColor = Color(0xFFB7F36B)
+                )
+            )
+            Text("The destination URL contains a private stream key. It stays in app memory and is not saved to your profile.", color = Color(0xFF929BAA), fontSize = 11.sp, lineHeight = 16.sp)
+            if (destinationError.isNotBlank()) Text(destinationError, color = Color(0xFFFF7777), fontSize = 12.sp)
+        }
+        item {
+            Button(
+                onClick = {
+                    val cleaned = destinationUrl.trim()
+                    if (!cleaned.startsWith("rtmps://") && !cleaned.startsWith("rtmp://")) {
+                        destinationError = "Paste a complete RTMPS or RTMP destination URL, including the stream key."
+                    } else {
+                        destinationError = ""
+                        onStartCapture(cleaned)
+                    }
+                },
+                modifier = Modifier.fillMaxWidth().height(54.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFB7F36B), contentColor = Color(0xFF14200B)),
+                shape = RoundedCornerShape(16.dp)
+            ) {
+                Icon(Icons.Rounded.Podcasts, null); Spacer(Modifier.width(10.dp)); Text("Start screen stream", fontWeight = FontWeight.Bold)
             }
         }
         item {
-            Button(onClick = onOpenOverlay, modifier = Modifier.fillMaxWidth().height(54.dp), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF26351A), contentColor = Color(0xFFB7F36B)), shape = RoundedCornerShape(16.dp)) {
+            OutlinedButton(onClick = onStopCapture, modifier = Modifier.fillMaxWidth().height(50.dp), shape = RoundedCornerShape(16.dp)) {
+                Icon(Icons.Rounded.StopCircle, null); Spacer(Modifier.width(8.dp)); Text("Stop stream")
+            }
+        }
+        item {
+            Button(onClick = onOpenOverlay, modifier = Modifier.fillMaxWidth().height(54.dp), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF26351A), contentColor = Color(0xFFB7F36B), shape = RoundedCornerShape(16.dp))) {
                 Icon(Icons.Rounded.PictureInPictureAlt, null); Spacer(Modifier.width(10.dp)); Text("Enable floating studio bubble", fontWeight = FontWeight.Bold)
             }
         }
-        item { InfoCard("Capture foundation", "Screen capture permission is available. Encoding and YouTube broadcast are not enabled in this build.") }
+        item { InfoCard("Native encoder", "STRYVA now uses a native Android screen encoder and RTMP/RTMPS transport. YouTube event creation and live-chat sync still require the separate secure YouTube Live connection.") }
     }
 }
 
