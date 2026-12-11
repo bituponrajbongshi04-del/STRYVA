@@ -9,7 +9,7 @@ STRYVA uses Supabase Auth for the web identity session. Basic sign-in requests o
 3. Configure the Google Auth Platform consent screen and add the account(s) you will use for testing as test users while the app is in Testing.
 4. Create an OAuth Client ID with application type **Web application**.
 5. Add this authorized JavaScript origin:
-   - `https://stryva-web-ai-team-4d39.vercel.app`
+   - `https://stryva-web.vercel.app`
    - `http://localhost:3000` (local development only)
 6. Add this exact authorized redirect URI:
    - `https://voexmordxiodjlqjlbjc.supabase.co/auth/v1/callback`
@@ -26,8 +26,8 @@ STRYVA uses Supabase Auth for the web identity session. Basic sign-in requests o
 
 Open [STRYVA Supabase URL configuration](https://supabase.com/dashboard/project/voexmordxiodjlqjlbjc/auth/url-configuration).
 
-- Site URL: `https://stryva-web-ai-team-4d39.vercel.app`
-- Add Redirect URL: `https://stryva-web-ai-team-4d39.vercel.app/auth/callback`
+- Site URL: `https://stryva-web.vercel.app`
+- Add Redirect URL: `https://stryva-web.vercel.app/auth/callback`
 - For local testing, also add `http://localhost:3000/auth/callback`.
 
 Do not add a broad wildcard for all Vercel deployments to production unless there is a clear need.
