@@ -313,7 +313,7 @@ function CaptureStudio() {
       let media: MediaStream;
       if (mode === "screen") {
         if (!navigator.mediaDevices.getDisplayMedia) throw new Error("Screen sharing is not supported by this browser. Try a recent desktop browser.");
-        displayStream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { ideal: 30, max: 60 } }, audio: true });
+        displayStream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { ideal: 30, max: 60 } }, audio: false });
         const microphone = await navigator.mediaDevices.getUserMedia({ video: false, audio });
         media = new MediaStream([...displayStream.getVideoTracks(), ...displayStream.getAudioTracks(), ...microphone.getAudioTracks()]);
       } else {
@@ -418,6 +418,6 @@ function CaptureStudio() {
       </>}
     </div>
     {recordingUrl && <div className="recording-download"><span>Local recording ready</span><a href={recordingUrl} download={recordingName}>Download WebM <ArrowUpRight size={13}/></a></div>}
-    <p className="capture-disclaimer">Local preview and recording only — live broadcasting requires a configured media ingest provider.</p>
+    <p className="capture-disclaimer">{captureMode === "screen" ? "Screen capture records your selected display and microphone. System audio capture is not included." : "Local preview and recording only — live broadcasting requires a configured media ingest provider."}</p>
   </div>;
 }
