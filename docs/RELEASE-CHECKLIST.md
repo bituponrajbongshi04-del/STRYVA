@@ -2,29 +2,34 @@
 
 ## Foundation
 - [x] Independent GitHub repository and initial Next.js workspace shell
-- [x] Responsive navigation and creator dashboard visual system
+- [x] Responsive creator dashboard and mobile navigation
+- [x] Signature motion, reduced-motion support and mobile layout containment
 - [x] Architecture and release-gate documentation
 - [ ] CI build/typecheck workflow and automated tests
-- [ ] Preview deployment verified
+- [ ] Latest production deployment verified
 
 ## Identity and data
-- [ ] Supabase project provisioned
-- [x] Workspace/profile schema and Row Level Security reviewed
-- [x] Creator profile read policy restricted to the signed-in owner
+- [x] Supabase project provisioned
+- [x] Profile Row Level Security restricted to the signed-in owner
+- [x] Private no-store profile and stream API responses
 - [ ] Google sign-in tested with separate user accounts
 - [ ] Session expiry, logout and account deletion paths tested
 
 ## Integrations
-- [ ] Google OAuth consent screen and authorized domains configured
-- [ ] Gmail scope requested only when user enables Gmail features
-- [x] Server-side YouTube OAuth flow and encrypted token storage implemented
-- [ ] YouTube channel connection and disconnect tested with a real Google account
+- [x] Server-side YouTube OAuth authorization-code + PKCE flow implemented
 - [x] AES-256-GCM token encryption at rest implemented
+- [x] YouTube connection status and disconnect endpoint implemented
+- [ ] Google OAuth client, consent screen and YouTube Data API configured
+- [ ] YouTube channel connection and disconnect tested with a real Google account
 - [ ] Refresh-token rotation and provider revocation tested
+- [ ] Gmail integration implemented and tested
 
 ## Streaming
-- [ ] Media provider selected and security reviewed
+- [x] Browser camera/microphone preview and device selection
+- [x] Browser screen capture and local WebM recording
+- [ ] Live media provider selected and security reviewed
 - [ ] Real ingest and playback validated
+- [ ] YouTube broadcast management and chat tested
 - [ ] Android screen capture, audio, orientation and foreground service tested
 - [ ] Network loss/reconnect and stream-state reconciliation tested
 - [ ] Real device and bandwidth matrix passed
