@@ -13,10 +13,10 @@ import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import com.pedro.common.ConnectChecker
 import com.pedro.encoder.input.sources.audio.MicrophoneSource
+import com.pedro.encoder.input.sources.audio.MixAudioSource
 import com.pedro.encoder.input.sources.video.NoVideoSource
 import com.pedro.encoder.input.sources.video.ScreenSource
 import com.pedro.library.generic.GenericStream
-import com.stryva.app.MainActivity
 
 /**
  * Native screen-to-RTMP(S) stream service.
@@ -74,6 +74,9 @@ class ScreenCaptureService : Service(), ConnectChecker {
             }
             encoder.getGlInterface().setForceRender(true, 30)
             encoder.changeVideoSource(ScreenSource(applicationContext, projection!!))
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                encoder.changeAudioSource(MixAudioSource(projection!!))
+            }
             stream = encoder
             updateNotification("Connecting to your streaming destination…")
             encoder.startStream(endpoint)
