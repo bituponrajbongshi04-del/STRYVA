@@ -24,7 +24,7 @@ export async function GET() {
 
     let accessToken = connection.encrypted_access_token ? decryptSecret(connection.encrypted_access_token) : "";
     const expiresAt = connection.access_token_expires_at ? new Date(connection.access_token_expires_at).getTime() : 0;
-    if (!accessToken || expiresAt <= Date.now() + 90000) {
+    if (!accessToken || !Number.isFinite(expiresAt) || expiresAt <= Date.now() + 90000) {
       if (!connection.encrypted_refresh_token || !process.env.GOOGLE_CLIENT_ID || !process.env.GOOGLE_CLIENT_SECRET) {
         return json({ error: "Reconnect YouTube to refresh channel access." }, 409);
       }
