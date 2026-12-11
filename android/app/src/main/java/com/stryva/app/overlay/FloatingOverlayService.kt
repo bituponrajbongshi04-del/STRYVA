@@ -209,7 +209,6 @@ class FloatingOverlayService : Service() {
     private fun updateBubbleAppearance() {
         bubble?.alpha = if (isStreaming) 0.42f else 1f
         statusLabel?.text = if (isStreaming) "● ENCODER ON" else "STRYVA"
-        bubbleTimerLabel?.text = if (isStreaming) formatElapsed() else "Tap to open"
         statusLabel?.setTextColor(if (isStreaming) Color.rgb(183, 243, 107) else Color.WHITE)
         bubbleTimerLabel?.text = if (isStreaming) formatElapsed() else "Tap to open"
     }
@@ -224,6 +223,7 @@ class FloatingOverlayService : Service() {
         timerLabel?.text = if (isStreaming) formatElapsed() else "Tap to open"
         bitrateLabel?.text = if (isStreaming && bitrateKbps > 0) "$bitrateKbps kbps" else "Bitrate unavailable"
         statusLabel?.text = if (isStreaming) "● ENCODER ON" else "STRYVA"
+        bubbleTimerLabel?.text = if (isStreaming) formatElapsed() else "Tap to open"
     }
 
     private fun togglePanel() {
