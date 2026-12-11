@@ -55,6 +55,7 @@ class ScreenCaptureService : Service(), ConnectChecker {
         }
         if (endpoint.isBlank() || (!endpoint.startsWith("rtmps://") && !endpoint.startsWith("rtmp://")) || code == 0 || data == null) {
             publishStreamState(false)
+            publishStreamState(false)
             updateNotification("Stream not started. Check the destination URL and screen permission.")
             stopSelf()
             return START_NOT_STICKY
@@ -134,6 +135,9 @@ class ScreenCaptureService : Service(), ConnectChecker {
     }
 
     private fun stopStreaming() {
+        publishStreamState(false)
+        connectedAt = 0L
+        currentBitrate = 0L
         try { stream?.stopStream() } catch (_: Exception) { }
         try { stream?.release() } catch (_: Exception) { }
         stream = null
@@ -154,14 +158,38 @@ class ScreenCaptureService : Service(), ConnectChecker {
 
     override fun onBind(intent: Intent?): IBinder? = null
 
-    override fun onConnectionStarted(url: String) = updateNotification("Connecting to the streaming destination…")
-    override fun onConnectionSuccess() = updateNotification("Encoder connected. YouTube may still need you to start the broadcast.")
+    private fun publishStreamState(connected: Boolean) {
+        val update = Intent(com.stryva.app.overlay.FloatingOverlayService.ACTION_STREAM_STATE).setPackage(packageName)
+            .putExtra(com.stryva.app.overlay.FloatingOverlayService.EXTRA_STREAMING, connected)
+            .putExtra(com.stryva.app.overlay.FloatingOverlayService.EXTRA_STARTED_AT, connectedAt)
+            .putExtra(com.stryva.app.overlay.FloatingOverlayService.EXTRA_BITRATE, currentBitrate)
+        sendBroadcast(update)
+    }
+
+    override fun onConnectionStarted(url: String) {
+        connectedAt = 0L
+        publishStreamState(false)
+        updateNotification("Connecting to the streaming destination…")
+    }
+    override fun onConnectionSuccess() {
+        connectedAt = System.currentTimeMillis()
+        publishStreamState(true)
+        updateNotification("Encoder connected. YouTube may still need you to start the broadcast.")
+    }
     override fun onConnectionFailed(reason: String) {
         updateNotification("Connection failed. Check your network and destination settings.")
         stopStreaming()
     }
-    override fun onNewBitrate(bitrate: Long) = updateNotification("Live encoder connected · " + (bitrate / 1000) + " kbps")
-    override fun onDisconnect() = updateNotification("Stream disconnected.")
+    override fun onNewBitrate(bitrate: Long) {
+        currentBitrate = bitrate / 1000
+        publishStreamState(connectedAt > 0L)
+        updateNotification("Live encoder connected · " + currentBitrate + " kbps")
+    }
+    override fun onDisconnect() {
+        publishStreamState(false)
+        connectedAt = 0L
+        updateNotification("Stream disconnected.")
+    }
     override fun onAuthError() {
         updateNotification("Destination rejected the stream key. Check it and try again.")
         stopStreaming()
