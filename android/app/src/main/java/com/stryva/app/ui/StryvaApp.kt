@@ -21,7 +21,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -152,7 +151,7 @@ private fun HomeScreen(onOpenStudio: () -> Unit, onOpenYouTube: () -> Unit) {
 
 @Composable
 private fun StudioScreen(onStartCapture: (String) -> Unit, onStopCapture: () -> Unit, onOpenOverlay: () -> Unit) {
-    var destinationUrl by rememberSaveable { mutableStateOf("") }
+    var destinationUrl by remember { mutableStateOf("") }
     var destinationError by remember { mutableStateOf("") }
     LazyColumn(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
         item { BrandHeader() }
