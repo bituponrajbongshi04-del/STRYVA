@@ -25,6 +25,8 @@ import com.pedro.library.generic.GenericStream
 class ScreenCaptureService : Service(), ConnectChecker {
     private var projection: MediaProjection? = null
     private var stream: GenericStream? = null
+    private var connectedAt = 0L
+    private var currentBitrate = 0L
     private lateinit var notificationManager: NotificationManager
 
     override fun onCreate() {
@@ -52,6 +54,7 @@ class ScreenCaptureService : Service(), ConnectChecker {
             @Suppress("DEPRECATION") intent?.getParcelableExtra(EXTRA_RESULT_DATA)
         }
         if (endpoint.isBlank() || (!endpoint.startsWith("rtmps://") && !endpoint.startsWith("rtmp://")) || code == 0 || data == null) {
+            publishStreamState(false)
             updateNotification("Stream not started. Check the destination URL and screen permission.")
             stopSelf()
             return START_NOT_STICKY
