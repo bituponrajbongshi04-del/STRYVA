@@ -4,6 +4,11 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -25,6 +30,10 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -68,7 +77,7 @@ fun StryvaApp(onStartCapture: (String) -> Unit, onStopCapture: () -> Unit, onOpe
     ) { padding ->
         AnimatedContent(
             targetState = selected,
-            transitionSpec = { fadeIn() togetherWith fadeOut() },
+            transitionSpec = { (slideInHorizontally { it / 8 } + fadeIn(tween(220))) togetherWith (slideOutHorizontally { -it / 12 } + fadeOut(tween(160))) },
             label = "stryva-tab-transition",
             modifier = Modifier.padding(padding)
         ) { tab ->
@@ -85,21 +94,23 @@ fun StryvaApp(onStartCapture: (String) -> Unit, onStopCapture: () -> Unit, onOpe
 
 @Composable
 private fun BrandHeader() {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Box(Modifier.size(42.dp).clip(RoundedCornerShape(14.dp)).background(Brush.linearGradient(listOf(Color(0xFFB7F36B), Color(0xFF58CBB5)))), contentAlignment = Alignment.Center) {
-            Text("S", color = Color(0xFF10170A), fontWeight = FontWeight.Black, fontSize = 25.sp)
+    val pulse = rememberInfiniteTransition(label = "brand-pulse")
+        .animateFloat(0.72f, 1f, infiniteRepeatable(tween(1250), RepeatMode.Reverse), label = "brand-glow").value
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(11.dp)) {
+        Box(Modifier.size(46.dp).shadow(12.dp, RoundedCornerShape(16.dp)).clip(RoundedCornerShape(16.dp))
+            .background(Brush.linearGradient(listOf(Color(0xFFCBFF7A), Color(0xFF65D8C3), Color(0xFF3D9EAA)))), contentAlignment = Alignment.Center) {
+            Text("S", color = Color(0xFF10170A), fontWeight = FontWeight.Black, fontSize = 28.sp)
         }
         Column {
-            Text("STRYVA", fontWeight = FontWeight.Black, letterSpacing = 2.sp, fontSize = 20.sp)
-            Text("CREATE • CONNECT • GO LIVE", color = Color(0xFF929BAA), fontSize = 9.sp, letterSpacing = 1.3.sp)
+            Text("STRYVA", fontWeight = FontWeight.Black, letterSpacing = 2.4.sp, fontSize = 19.sp)
+            Text("YOUR LIVE CREATOR OS", color = Color(0xFF8793A4), fontSize = 8.sp, letterSpacing = 1.7.sp)
         }
         Spacer(Modifier.weight(1f))
-        val pulse = rememberInfiniteTransition(label = "beta-pulse").animateFloat(initialValue = 0.55f, targetValue = 1f, animationSpec = infiniteRepeatable(tween(1100), RepeatMode.Reverse), label = "beta-alpha").value
-        Surface(shape = CircleShape, color = Color(0xFF1D2820)) {
+        Surface(shape = CircleShape, color = Color(0xFF1D2A20)) {
             Row(Modifier.padding(horizontal = 10.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(6.dp).clip(CircleShape).background(Color(0xFFB7F36B).copy(alpha = pulse)))
                 Spacer(Modifier.width(6.dp))
-                Text("BETA 0.3.1", color = Color(0xFFB7F36B), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                Text("BETA 0.3.1", color = Color(0xFFB7F36B), fontSize = 9.sp, fontWeight = FontWeight.Bold)
             }
         }
     }
@@ -107,45 +118,62 @@ private fun BrandHeader() {
 
 @Composable
 private fun HomeScreen(onOpenStudio: () -> Unit, onOpenYouTube: () -> Unit) {
-    LazyColumn(Modifier.fillMaxSize().padding(horizontal = 20.dp), contentPadding = PaddingValues(top = 22.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
+    val transition = rememberInfiniteTransition(label = "hero-motion")
+    val glow = transition.animateFloat(0.35f, 0.78f, infiniteRepeatable(tween(1800), RepeatMode.Reverse), label = "hero-glow").value
+    LazyColumn(Modifier.fillMaxSize().background(Color(0xFF090D13)).padding(horizontal = 19.dp),
+        contentPadding = PaddingValues(top = 20.dp, bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(19.dp)) {
         item { BrandHeader() }
         item { UpdateCard() }
         item {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("YOUR CREATOR SPACE", color = Color(0xFFB7F36B), fontSize = 10.sp, letterSpacing = 2.sp, fontWeight = FontWeight.Bold)
-                Text("Ready when\\nyou are.", fontSize = 36.sp, lineHeight = 40.sp, fontWeight = FontWeight.ExtraBold)
-                Text("Your studio, channel and creator tools — together.", color = Color(0xFF9AA3B2), fontSize = 13.sp)
+                Text("YOUR CREATOR SPACE", color = Color(0xFFB7F36B), fontSize = 9.sp, letterSpacing = 2.2.sp, fontWeight = FontWeight.Bold)
+                Text("Make every\nsecond live.", fontSize = 38.sp, lineHeight = 40.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-1.1).sp)
+                Text("A focused studio for streaming, chat and your audience.", color = Color(0xFF9AA5B4), fontSize = 12.sp, lineHeight = 18.sp)
             }
         }
         item {
-            Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(Brush.linearGradient(listOf(Color(0xFF25351C), Color(0xFF142A2B), Color(0xFF171D2A)))).padding(20.dp)) {
+            Box(Modifier.fillMaxWidth().shadow(18.dp, RoundedCornerShape(28.dp)).clip(RoundedCornerShape(28.dp))
+                .background(Brush.linearGradient(listOf(Color(0xFF273D24), Color(0xFF163039), Color(0xFF171D2D)))).padding(20.dp)) {
+                Box(Modifier.align(Alignment.TopEnd).size(120.dp).clip(CircleShape).background(Color(0xFFB7F36B).copy(alpha = glow * 0.10f)))
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("LIVE STUDIO", color = Color(0xFFB7F36B), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+                        Surface(color = Color(0xFFB7F36B).copy(alpha = 0.13f), shape = CircleShape) {
+                            Text("  CREATOR STUDIO  ", Modifier.padding(vertical = 7.dp), color = Color(0xFFB7F36B), fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                        }
                         Spacer(Modifier.weight(1f))
-                        Icon(Icons.Rounded.GraphicEq, null, tint = Color(0xFFB7F36B))
+                        Icon(Icons.Rounded.GraphicEq, null, tint = Color(0xFFB7F36B), modifier = Modifier.size(26.dp))
                     }
-                    Text("Make your next\\nstream count.", fontSize = 26.sp, lineHeight = 30.sp, fontWeight = FontWeight.Bold)
-                    Text("Prepare your screen, audio and stream setup.", color = Color(0xFFC2C9D3), fontSize = 12.sp)
-                    Button(onClick = onOpenStudio, colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFB7F36B), contentColor = Color(0xFF14200B)), shape = RoundedCornerShape(14.dp)) {
-                        Text("Open studio", fontWeight = FontWeight.Bold)
-                        Spacer(Modifier.width(8.dp)); Icon(Icons.Rounded.ArrowForward, null)
+                    Text("Your game.\nYour audience.\nYour moment.", fontSize = 26.sp, lineHeight = 29.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("Start a screen stream and keep live comments visible while you play.", color = Color(0xFFD0D8D2), fontSize = 11.sp, lineHeight = 17.sp)
+                    Button(onClick = onOpenStudio, modifier = Modifier.fillMaxWidth().height(51.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFB7F36B), contentColor = Color(0xFF14200B)), shape = RoundedCornerShape(15.dp)) {
+                        Icon(Icons.Rounded.PlayArrow, null); Spacer(Modifier.width(7.dp)); Text("Open live studio", fontWeight = FontWeight.ExtraBold)
+                        Spacer(Modifier.weight(1f)); Icon(Icons.Rounded.ArrowForward, null)
                     }
                 }
             }
         }
-        item { SectionTitle("YOUR CONNECTIONS") }
+        item { SectionTitle("YOUR WORKSPACE") }
         item {
-            ConnectionCard("YouTube", "Connect your channel to STRYVA", Icons.Rounded.PlayCircle, onOpenYouTube)
-        }
-        item { SectionTitle("CREATOR WORKSPACE") }
-        item {
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                MiniCard("Stream manager", Icons.Rounded.VideoLibrary, Modifier.weight(1f))
-                MiniCard("Creator tools", Icons.Rounded.AutoAwesome, Modifier.weight(1f))
+            Row(horizontalArrangement = Arrangement.spacedBy(11.dp)) {
+                DashboardTile("YouTube", "Channel & live setup", Icons.Rounded.PlayCircle, Modifier.weight(1f), onOpenYouTube)
+                DashboardTile("Game overlay", "Live chat on top", Icons.Rounded.ChatBubble, Modifier.weight(1f), onOpenStudio)
             }
         }
-        item { Text("STRYVA Android • Beta 0.3.1", color = Color(0xFF657080), fontSize = 10.sp) }
+        item {
+            Surface(color = Color(0xFF111823), shape = RoundedCornerShape(20.dp)) {
+                Row(Modifier.fillMaxWidth().padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Rounded.Security, null, tint = Color(0xFFB7F36B), modifier = Modifier.size(23.dp))
+                    Spacer(Modifier.width(11.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text("Private creator workspace", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Text("Your channel connection stays under your control.", fontSize = 10.sp, color = Color(0xFF8F9BAC))
+                    }
+                    Icon(Icons.Rounded.ChevronRight, null, tint = Color(0xFF667486))
+                }
+            }
+        }
+        item { Text("STRYVA ANDROID  •  BETA 0.3.1", color = Color(0xFF586575), fontSize = 9.sp, letterSpacing = 1.3.sp) }
     }
 }
 
@@ -153,68 +181,96 @@ private fun HomeScreen(onOpenStudio: () -> Unit, onOpenYouTube: () -> Unit) {
 private fun StudioScreen(onStartCapture: (String) -> Unit, onStopCapture: () -> Unit, onOpenOverlay: () -> Unit) {
     var destinationUrl by remember { mutableStateOf("") }
     var destinationError by remember { mutableStateOf("") }
-    LazyColumn(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
+    var showKey by remember { mutableStateOf(false) }
+    var quality by remember { mutableStateOf("720p") }
+    var fps by remember { mutableStateOf("30 FPS") }
+    LazyColumn(Modifier.fillMaxSize().background(Color(0xFF090D13)).padding(horizontal = 19.dp),
+        contentPadding = PaddingValues(top = 20.dp, bottom = 30.dp), verticalArrangement = Arrangement.spacedBy(15.dp)) {
         item { BrandHeader() }
-        item { Text("Live Studio", fontSize = 30.sp, fontWeight = FontWeight.ExtraBold) }
-        item { Text("Stream your Android screen and microphone to an RTMP/RTMPS destination.", color = Color(0xFF9AA3B2), fontSize = 13.sp) }
         item {
-            Box(Modifier.fillMaxWidth().height(190.dp).clip(RoundedCornerShape(24.dp)).background(Color(0xFF171C26)), contentAlignment = Alignment.Center) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Icon(Icons.Rounded.ScreenShare, null, tint = Color(0xFFB7F36B), modifier = Modifier.size(42.dp))
-                    Text("Screen broadcast capture", fontWeight = FontWeight.Bold)
-                    Text("Android asks permission before sharing your screen.", color = Color(0xFF9AA3B2), fontSize = 11.sp)
+            Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                Text("BROADCAST CONTROL", color = Color(0xFFB7F36B), fontSize = 9.sp, letterSpacing = 2.sp, fontWeight = FontWeight.Bold)
+                Text("Live Studio", fontSize = 32.sp, fontWeight = FontWeight.ExtraBold)
+                Text("Configure your stream, then launch your game overlay.", color = Color(0xFF95A1B0), fontSize = 12.sp)
+            }
+        }
+        item {
+            Surface(Modifier.fillMaxWidth(), color = Color(0xFF141C26), shape = RoundedCornerShape(23.dp),
+                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF2A3542))) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.size(42.dp).clip(RoundedCornerShape(13.dp)).background(Color(0xFF253A28)), contentAlignment = Alignment.Center) {
+                            Icon(Icons.Rounded.ScreenShare, null, tint = Color(0xFFB7F36B), modifier = Modifier.size(22.dp))
+                        }
+                        Spacer(Modifier.width(11.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text("SCREEN BROADCAST", fontSize = 10.sp, color = Color(0xFFB7F36B), fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                            Text("Android screen + audio capture", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        }
+                        Surface(color = Color(0xFF1F3023), shape = CircleShape) {
+                            Text("READY", Modifier.padding(horizontal = 9.dp, vertical = 6.dp), color = Color(0xFFB7F36B), fontSize = 8.sp, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                    Text("Choose a profile", color = Color(0xFF8F9BAC), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf("720p", "1080p").forEach { option ->
+                            FilterChip(selected = quality == option, onClick = { quality = option }, label = { Text(option) },
+                                colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Color(0xFFB7F36B), selectedLabelColor = Color(0xFF14200B)))
+                        }
+                        Spacer(Modifier.weight(1f))
+                        listOf("30 FPS", "60 FPS").forEach { option ->
+                            FilterChip(selected = fps == option, onClick = { fps = option }, label = { Text(option) },
+                                colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Color(0xFFB7F36B), selectedLabelColor = Color(0xFF14200B)))
+                        }
+                    }
+                    Text("Profile selection is a visual preset in this beta; encoder currently uses 720p/30 FPS defaults.", color = Color(0xFF758394), fontSize = 9.sp, lineHeight = 14.sp)
                 }
             }
         }
         item {
-            Text("STREAM DESTINATION", color = Color(0xFFB7F36B), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp)
-            OutlinedTextField(
-                value = destinationUrl,
-                onValueChange = { destinationUrl = it; destinationError = "" },
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
-                label = { Text("RTMPS / RTMP URL + stream key") },
-                placeholder = { Text("rtmps://…/your-stream-key") },
-                visualTransformation = PasswordVisualTransformation(),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = Color(0xFFB7F36B),
-                    unfocusedBorderColor = Color(0xFF3A4351),
-                    focusedLabelColor = Color(0xFFB7F36B),
-                    cursorColor = Color(0xFFB7F36B)
-                )
-            )
-            Text("The destination URL contains a private stream key. It stays in app memory and is not saved to your profile.", color = Color(0xFF929BAA), fontSize = 11.sp, lineHeight = 16.sp)
-            if (destinationError.isNotBlank()) Text(destinationError, color = Color(0xFFFF7777), fontSize = 12.sp)
-        }
-        item {
-            Button(
-                onClick = {
-                    val cleaned = destinationUrl.trim()
-                    if (!cleaned.startsWith("rtmps://") && !cleaned.startsWith("rtmp://")) {
-                        destinationError = "Paste a complete RTMPS or RTMP destination URL, including the stream key."
-                    } else {
-                        destinationError = ""
-                        onStartCapture(cleaned)
+            Surface(color = Color(0xFF141C26), shape = RoundedCornerShape(22.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF2A3542))) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text("STREAM DESTINATION", color = Color(0xFFB7F36B), fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+                    Text("Paste the RTMPS URL and stream key created in your STRYVA YouTube workspace.", color = Color(0xFF9AA5B4), fontSize = 11.sp, lineHeight = 16.sp)
+                    OutlinedTextField(value = destinationUrl, onValueChange = { destinationUrl = it; destinationError = "" },
+                        modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("RTMPS destination + stream key") },
+                        placeholder = { Text("rtmps://…") },
+                        visualTransformation = if (showKey) androidx.compose.ui.text.input.VisualTransformation.None else PasswordVisualTransformation(),
+                        trailingIcon = { IconButton(onClick = { showKey = !showKey }) {
+                            Icon(if (showKey) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility, null, tint = Color(0xFF9AA5B4))
+                        } },
+                        colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Color(0xFFB7F36B), unfocusedBorderColor = Color(0xFF394554), focusedLabelColor = Color(0xFFB7F36B), cursorColor = Color(0xFFB7F36B)))
+                    if (destinationError.isNotBlank()) Text(destinationError, color = Color(0xFFFF7B83), fontSize = 11.sp)
+                    Button(onClick = {
+                        val cleaned = destinationUrl.trim()
+                        if (!cleaned.startsWith("rtmps://") && !cleaned.startsWith("rtmp://")) destinationError = "Paste the complete RTMPS/RTMP URL, including the stream key."
+                        else { destinationError = ""; onStartCapture(cleaned) }
+                    }, modifier = Modifier.fillMaxWidth().height(52.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFB7F36B), contentColor = Color(0xFF14200B)), shape = RoundedCornerShape(15.dp)) {
+                        Icon(Icons.Rounded.Podcasts, null); Spacer(Modifier.width(8.dp)); Text("Start screen stream", fontWeight = FontWeight.ExtraBold)
                     }
-                },
-                modifier = Modifier.fillMaxWidth().height(54.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFB7F36B), contentColor = Color(0xFF14200B)),
-                shape = RoundedCornerShape(16.dp)
-            ) {
-                Icon(Icons.Rounded.Podcasts, null); Spacer(Modifier.width(10.dp)); Text("Start screen stream", fontWeight = FontWeight.Bold)
+                    OutlinedButton(onClick = onStopCapture, modifier = Modifier.fillMaxWidth().height(47.dp), shape = RoundedCornerShape(14.dp)) {
+                        Icon(Icons.Rounded.StopCircle, null); Spacer(Modifier.width(7.dp)); Text("Stop stream")
+                    }
+                }
             }
         }
         item {
-            OutlinedButton(onClick = onStopCapture, modifier = Modifier.fillMaxWidth().height(50.dp), shape = RoundedCornerShape(16.dp)) {
-                Icon(Icons.Rounded.StopCircle, null); Spacer(Modifier.width(8.dp)); Text("Stop stream")
+            Surface(color = Color(0xFF18251E), shape = RoundedCornerShape(21.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF334B36))) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Rounded.ChatBubble, null, tint = Color(0xFFB7F36B))
+                        Spacer(Modifier.width(8.dp)); Text("GAME COMMENT OVERLAY", fontWeight = FontWeight.ExtraBold, fontSize = 11.sp, color = Color(0xFFB7F36B))
+                    }
+                    Text("Viewer comments appear in a slim transparent bar at the top. The bar is touch-through, so your game controls remain usable.", fontSize = 11.sp, color = Color(0xFFB8C6BA), lineHeight = 17.sp)
+                    Button(onClick = onOpenOverlay, modifier = Modifier.fillMaxWidth().height(49.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFB7F36B), contentColor = Color(0xFF14200B)), shape = RoundedCornerShape(14.dp)) {
+                        Icon(Icons.Rounded.Widgets, null); Spacer(Modifier.width(8.dp)); Text("Preview overlay controls", fontWeight = FontWeight.Bold)
+                    }
+                }
             }
         }
-        item {
-            Button(onClick = onOpenOverlay, modifier = Modifier.fillMaxWidth().height(54.dp), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF26351A), contentColor = Color(0xFFB7F36B)), shape = RoundedCornerShape(16.dp)) {
-                Icon(Icons.Rounded.PictureInPictureAlt, null); Spacer(Modifier.width(10.dp)); Text("Enable floating studio bubble", fontWeight = FontWeight.Bold)
-            }
-        }
-        item { InfoCard("Native encoder", "STRYVA now uses a native Android screen encoder and RTMP/RTMPS transport. YouTube event creation and live-chat sync still require the separate secure YouTube Live connection.") }
+        item { InfoCard("YouTube chat connection", "Android still needs secure native session pairing to receive authenticated YouTube Live Chat messages. The overlay will not invent comments or claim chat is connected.") }
     }
 }
 
@@ -243,17 +299,24 @@ private fun YouTubeScreen() {
 
 @Composable
 private fun ToolsScreen(onOpenOverlay: () -> Unit) {
-    LazyColumn(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    LazyColumn(Modifier.fillMaxSize().background(Color(0xFF090D13)).padding(horizontal = 19.dp),
+        contentPadding = PaddingValues(top = 20.dp, bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(15.dp)) {
         item { BrandHeader() }
-        item { Text("Creator tools", fontSize = 30.sp, fontWeight = FontWeight.ExtraBold) }
-        item { InfoCard("Stream checklist", "Check your channel, connection, audio, orientation and network before starting.") }
-        item { InfoCard("Stream presets", "Portrait and landscape presets are planned for the next build.") }
         item {
-            Button(onClick = onOpenOverlay, modifier = Modifier.fillMaxWidth().height(52.dp), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFB7F36B), contentColor = Color(0xFF14200B)), shape = RoundedCornerShape(14.dp)) {
-                Icon(Icons.Rounded.Widgets, null); Spacer(Modifier.width(8.dp)); Text("Launch floating controls", fontWeight = FontWeight.Bold)
+            Text("CREATOR TOOLKIT", color = Color(0xFFB7F36B), fontSize = 9.sp, letterSpacing = 2.sp, fontWeight = FontWeight.Bold)
+            Text("Tools & overlays", fontSize = 30.sp, fontWeight = FontWeight.ExtraBold)
+            Text("Keep the controls you need close while you play.", color = Color(0xFF95A1B0), fontSize = 12.sp)
+        }
+        item { InfoCard("Transparent live comments", "A pinned top-of-screen comment bar with adjustable opacity. It does not intercept touch input, so gameplay stays responsive.") }
+        item { InfoCard("Movable STRYVA controls", "A compact logo bubble opens the studio panel. The close control is separate from drag handling.") }
+        item { InfoCard("Text overlay", "Place a custom text label over your stream. You can move or hide it without stopping the encoder.") }
+        item {
+            Button(onClick = onOpenOverlay, modifier = Modifier.fillMaxWidth().height(53.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFB7F36B), contentColor = Color(0xFF14200B)), shape = RoundedCornerShape(15.dp)) {
+                Icon(Icons.Rounded.Widgets, null); Spacer(Modifier.width(8.dp)); Text("Open floating controls", fontWeight = FontWeight.ExtraBold)
             }
         }
-        item { InfoCard("Floating controls", "Move the S bubble anywhere. Open the translucent CHAT or TEXT panel, adjust opacity, save comment drafts and place text over other apps. YouTube comment delivery requires the Live Chat API connection.") }
+        item { InfoCard("Automatic updates", "Enable background APK downloads in the update panel. Android always asks you to confirm installation.") }
     }
 }
 
@@ -264,6 +327,18 @@ private fun ProfileScreen() {
         item { Text("Your workspace", fontSize = 30.sp, fontWeight = FontWeight.ExtraBold) }
         item { InfoCard("Private by default", "Your STRYVA profile and workspace remain private to your signed-in account.") }
         item { InfoCard("Account sync", "Native sign-in and secure session sync will be connected in the next integration milestone.") }
+    }
+}
+
+@Composable
+private fun DashboardTile(title: String, subtitle: String, icon: androidx.compose.ui.graphics.vector.ImageVector, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Surface(onClick = onClick, modifier = modifier, color = Color(0xFF151D28), shape = RoundedCornerShape(19.dp),
+        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF283443))) {
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Icon(icon, null, tint = Color(0xFFB7F36B), modifier = Modifier.size(25.dp))
+            Text(title, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+            Text(subtitle, color = Color(0xFF8F9BAC), fontSize = 9.sp)
+        }
     }
 }
 
