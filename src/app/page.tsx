@@ -223,7 +223,7 @@ export default function Home() {
 
   const copyLiveDestination = async () => {
     if (!liveSession) return;
-    const fullUrl = liveSession.ingest.url.replace(/\\/$/, "") + "/" + liveSession.ingest.streamName;
+    const fullUrl = liveSession.ingest.url.replace(/\/$/, "") + "/" + liveSession.ingest.streamName;
     try { await navigator.clipboard.writeText(fullUrl); setNotice("RTMPS destination copied. Keep the stream key private."); }
     catch { setError("Clipboard access is unavailable. Do not share the stream key publicly."); }
   };
