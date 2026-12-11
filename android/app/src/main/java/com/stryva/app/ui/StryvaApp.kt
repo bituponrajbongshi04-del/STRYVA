@@ -29,6 +29,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.launch
 
 private enum class Tab(val label: String) { Home("Home"), Studio("Studio"), YouTube("YouTube"), Tools("Tools"), Profile("Profile") }
 
@@ -292,7 +293,7 @@ private fun UpdateCard() {
                             }
                             releaseUrl = if (result.third.isNotBlank()) result.third else result.second
                             val current = context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "0.0.0"
-                            updateAvailable = result.first.isNotBlank() && result.first.removePrefix("v") != current
+                            updateAvailable = result.first.isNotBlank() && isNewerVersion(result.first, current)
                             status = when {
                                 result.first.isBlank() -> "No official release has been published yet. Your beta build remains installed."
                                 updateAvailable && result.third.isNotBlank() -> "New release ${result.first} is available. Open the APK download, then confirm installation in Android."
@@ -328,4 +329,18 @@ private fun UpdateCard() {
             }
         }
     }
+}
+
+
+private fun isNewerVersion(latest: String, current: String): Boolean {
+    fun parts(value: String): List<Int> = value.removePrefix("v").substringBefore("-")
+        .split(".").map { it.toIntOrNull() ?: 0 }
+    val a = parts(latest)
+    val b = parts(current)
+    for (i in 0 until maxOf(a.size, b.size)) {
+        val left = a.getOrElse(i) { 0 }
+        val right = b.getOrElse(i) { 0 }
+        if (left != right) return left > right
+    }
+    return false
 }
