@@ -96,6 +96,7 @@ export default function Home() {
       youtube_state_error: "YouTube authorization could not be verified. Please try connecting again.",
       youtube_token_exchange_failed: "Google could not complete the YouTube authorization. Check OAuth settings and try again.",
       youtube_token_missing: "Google did not return an access token. Please reconnect YouTube.",
+      youtube_refresh_token_missing: "Google did not issue a refresh token. Remove STRYVA from your Google Account permissions, then connect YouTube again.",
       youtube_channel_lookup_failed: "Could not read your YouTube channel. Check that the YouTube Data API is enabled.",
       youtube_channel_not_found: "No YouTube channel was found on the Google account you authorized.",
       youtube_save_failed: "Your YouTube channel was found, but STRYVA could not save the connection securely. Check server encryption settings.",
