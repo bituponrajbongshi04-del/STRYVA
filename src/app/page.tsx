@@ -71,6 +71,22 @@ export default function Home() {
 
   useEffect(() => { void loadWorkspace(); }, [loadWorkspace]);
 
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const authStatus = params.get("auth");
+    const messages: Record<string, string> = {
+      google_unavailable: "Google sign-in is not available yet. Check the STRYVA Google provider configuration.",
+      google_not_configured: "STRYVA identity settings are missing. Please contact the administrator.",
+      callback_error: "Google sign-in could not be completed. Try again after checking the OAuth redirect settings.",
+    };
+    if (authStatus && messages[authStatus]) setError(messages[authStatus]);
+    if (authStatus) {
+      params.delete("auth");
+      const query = params.toString();
+      window.history.replaceState({}, "", window.location.pathname + (query ? `?${query}` : ""));
+    }
+  }, []);
+
   const createStream = async () => {
     if (title.trim().length < 3) { setError("Add a stream title with at least 3 characters."); return; }
     setBusy(true); setError(""); setNotice("");
