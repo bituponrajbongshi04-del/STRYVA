@@ -31,7 +31,7 @@ export async function GET() {
 export async function POST(request: NextRequest) {
   try {
     const { supabase, user } = await signedIn();
-    if (!user) return NextResponse.json({ error: "Sign in required." }, { status: 401 });
+    if (!user) return privateJson({ error: "Sign in required." }, { status: 401 });
     const body = await request.json();
     const title = typeof body.title === "string" ? body.title.trim().slice(0, 120) : "";
     const description = typeof body.description === "string" ? body.description.trim().slice(0, 2000) : "";
@@ -50,7 +50,7 @@ export async function POST(request: NextRequest) {
 export async function PATCH(request: NextRequest) {
   try {
     const { supabase, user } = await signedIn();
-    if (!user) return NextResponse.json({ error: "Sign in required." }, { status: 401 });
+    if (!user) return privateJson({ error: "Sign in required." }, { status: 401 });
     const body = await request.json();
     const id = typeof body.id === "string" ? body.id : "";
     const title = typeof body.title === "string" ? body.title.trim().slice(0, 120) : "";
@@ -59,21 +59,21 @@ export async function PATCH(request: NextRequest) {
     const hasSchedule = Object.prototype.hasOwnProperty.call(body, "scheduled_for");
     const scheduledFor = typeof body.scheduled_for === "string" && body.scheduled_for ? new Date(body.scheduled_for) : null;
     if (!id || title.length < 3) return privateJson({ error: "A valid stream and title are required." }, 400);
-    if (hasSchedule && scheduledFor && (Number.isNaN(scheduledFor.getTime()) || scheduledFor.getTime() <= Date.now())) return NextResponse.json({ error: "Choose a valid future date and time." }, { status: 400 });
+    if (hasSchedule && scheduledFor && (Number.isNaN(scheduledFor.getTime()) || scheduledFor.getTime() <= Date.now())) return privateJson({ error: "Choose a valid future date and time." }, { status: 400 });
     const update = { title, description, visibility, ...(hasSchedule ? { scheduled_for: scheduledFor?.toISOString() ?? null, status: scheduledFor ? "scheduled" : "draft" } : {}), updated_at: new Date().toISOString() };
     const { data, error } = await supabase.from("streams").update(update).eq("id", id).eq("owner_id", user.id).in("status", ["draft", "scheduled"]).select("id,title,description,status,visibility,scheduled_for,started_at,ended_at,created_at,updated_at").maybeSingle();
     if (error) return privateJson({ error: "Could not update stream." }, 500);
     if (!data) return privateJson({ error: "Stream not found, or it is no longer editable." }, 404);
     return privateJson({ stream: data });
   } catch {
-    return NextResponse.json({ error: "Invalid stream request." }, { status: 400 });
+    return privateJson({ error: "Invalid stream request." }, { status: 400 });
   }
 }
 
 export async function DELETE(request: NextRequest) {
   try {
     const { supabase, user } = await signedIn();
-    if (!user) return NextResponse.json({ error: "Sign in required." }, { status: 401 });
+    if (!user) return privateJson({ error: "Sign in required." }, { status: 401 });
     const id = request.nextUrl.searchParams.get("id");
     if (!id) return privateJson({ error: "Stream ID is required." }, 400);
     const { data, error } = await supabase.from("streams").delete().eq("id", id).eq("owner_id", user.id).in("status", ["draft", "scheduled"]).select("id").maybeSingle();
