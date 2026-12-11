@@ -276,6 +276,7 @@ function CaptureStudio() {
   const chunksRef = useRef<BlobPart[]>([]);
   const recordingUrlRef = useRef("");
   const [capturing, setCapturing] = useState(false);
+  const [captureMode, setCaptureMode] = useState<"camera" | "screen">("camera");
   const [recording, setRecording] = useState(false);
   const [muted, setMuted] = useState(false);
   const [captureError, setCaptureError] = useState("");
@@ -303,14 +304,24 @@ function CaptureStudio() {
     return () => navigator.mediaDevices?.removeEventListener?.("devicechange", onDeviceChange);
   }, [refreshDevices]);
 
-  const startCapture = async () => {
+  const startCapture = async (mode: "camera" | "screen" = "camera") => {
     setCaptureError("");
+    let displayStream: MediaStream | null = null;
     try {
-      if (!navigator.mediaDevices?.getUserMedia) throw new Error("Camera capture requires HTTPS and a browser that supports media devices.");
-      const video: MediaTrackConstraints = { width: { ideal: 1280 }, height: { ideal: 720 }, ...(cameraId ? { deviceId: { exact: cameraId } } : { facingMode: "user" }) };
+      if (!navigator.mediaDevices?.getUserMedia) throw new Error("Device capture requires HTTPS and a browser that supports media devices.");
       const audio: MediaTrackConstraints | boolean = microphoneId ? { deviceId: { exact: microphoneId } } : true;
-      const media = await navigator.mediaDevices.getUserMedia({ video, audio });
+      let media: MediaStream;
+      if (mode === "screen") {
+        if (!navigator.mediaDevices.getDisplayMedia) throw new Error("Screen sharing is not supported by this browser. Try a recent desktop browser.");
+        displayStream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { ideal: 30, max: 60 } }, audio: true });
+        const microphone = await navigator.mediaDevices.getUserMedia({ video: false, audio });
+        media = new MediaStream([...displayStream.getVideoTracks(), ...displayStream.getAudioTracks(), ...microphone.getAudioTracks()]);
+      } else {
+        const video: MediaTrackConstraints = { width: { ideal: 1280 }, height: { ideal: 720 }, ...(cameraId ? { deviceId: { exact: cameraId } } : { facingMode: "user" }) };
+        media = await navigator.mediaDevices.getUserMedia({ video, audio });
+      }
       mediaRef.current = media;
+      setCaptureMode(mode);
       if (videoRef.current) {
         videoRef.current.srcObject = media;
         await videoRef.current.play().catch(() => undefined);
@@ -328,7 +339,8 @@ function CaptureStudio() {
       setCapturing(true);
       await refreshDevices();
     } catch (e) {
-      setCaptureError(e instanceof Error ? e.message : "Could not access your camera or microphone. Check browser permissions.");
+      displayStream?.getTracks().forEach(track => track.stop());
+      setCaptureError(e instanceof Error ? e.message : "Could not access your camera, microphone or screen. Check browser permissions.");
     }
   };
 
@@ -387,10 +399,10 @@ function CaptureStudio() {
   }, []);
 
   return <div className="panel studio-preview">
-    <div className="preview-top"><span><span className="live-dot"/> LOCAL DEVICE PREVIEW</span><span className="status-pill">{recording ? "RECORDING" : capturing ? "CAPTURE ACTIVE" : "STANDBY"}</span></div>
+    <div className="preview-top"><span><span className="live-dot"/> LOCAL DEVICE PREVIEW</span><span className="status-pill">{recording ? "RECORDING" : capturing ? (captureMode === "screen" ? "SCREEN SHARING" : "CAMERA PREVIEW") : "STANDBY"}</span></div>
     <div className="capture-stage">
       <video ref={videoRef} autoPlay muted playsInline className={capturing ? "capture-video visible" : "capture-video"}/>
-      {!capturing && <div className="capture-placeholder"><div className="preview-orb"><AudioLines size={38}/></div><b>Your studio is standing by</b><small>Choose your devices, then start a local camera and microphone preview. Nothing is broadcast or uploaded.</small></div>}
+      {!capturing && <div className="capture-placeholder"><div className="preview-orb"><AudioLines size={38}/></div><b>Your studio is standing by</b><small>Choose a camera preview or share a screen. Capture stays on this device and is never broadcast or uploaded.</small></div>}
       {recording && <span className="recording-indicator"><i/> REC</span>}
     </div>
     <div className="capture-device-grid">
@@ -399,7 +411,7 @@ function CaptureStudio() {
     </div>
     {captureError && <div className="capture-error" role="alert">{captureError}</div>}
     <div className="preview-actions">
-      {!capturing ? <button className="primary-btn" onClick={startCapture}><Video size={15}/> Start camera & mic</button> : <>
+      {!capturing ? <><button className="primary-btn" onClick={() => startCapture("camera")}><Video size={15}/> Camera preview</button><button className="secondary-btn" onClick={() => startCapture("screen")}><MonitorPlay size={15}/> Share screen</button></> : <>
         <button className="secondary-btn" onClick={toggleMute}><AudioLines size={15}/> {muted ? "Unmute mic" : "Mute mic"}</button>
         {!recording ? <button className="secondary-btn" onClick={startRecording}><Radio size={15}/> Record locally</button> : <button className="secondary-btn stop-record" onClick={stopRecording}>Stop recording</button>}
         <button className="secondary-btn" onClick={stopCapture}>Stop capture</button>
