@@ -76,6 +76,6 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun startFloatingOverlay() {
-        startService(Intent(this, FloatingOverlayService::class.java))
+        ContextCompat.startForegroundService(this, Intent(this, FloatingOverlayService::class.java))
     }
 }
