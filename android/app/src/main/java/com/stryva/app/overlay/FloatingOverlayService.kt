@@ -53,6 +53,8 @@ class FloatingOverlayService : Service() {
     private var bitrateText: TextView? = null
     private var panelOpacity = 0.78f
     private var chatOpacity = 0.72f
+    private var chatTopDp = 44
+    private var chatFontSp = 12f
     private var streaming = false
     private var encoderStartedAt = 0L
     private var bitrate = 0L
@@ -127,6 +129,8 @@ class FloatingOverlayService : Service() {
         bitrate = prefs.getLong("encoder_bitrate_kbps", 0L)
         panelOpacity = prefs.getInt("panel_alpha", 78) / 100f
         chatOpacity = prefs.getInt("chat_alpha", 72) / 100f
+        chatTopDp = prefs.getInt("chat_top_dp", 44).coerceIn(24, 180)
+        chatFontSp = prefs.getInt("chat_font_sp", 12).toFloat().coerceIn(10f, 18f)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -259,7 +263,7 @@ class FloatingOverlayService : Service() {
         ).apply {
             gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
             x = dp(8)
-            y = dp(44)
+            y = dp(chatTopDp)
         }
         wm.addView(root, chatStripParams)
         chatStrip = root
@@ -274,7 +278,7 @@ class FloatingOverlayService : Service() {
         if (comments.isEmpty()) {
             rows.addView(TextView(this).apply {
                 text = if (chatConnected) "Waiting for the next live message…" else "Connect YouTube Live Chat to show real viewer comments here."
-                textSize = 11f; setTextColor(Color.LTGRAY); setPadding(0, dp(7), 0, dp(2))
+                textSize = chatFontSp; setTextColor(Color.LTGRAY); setPadding(0, dp(7), 0, dp(2))
             })
             return
         }
@@ -392,6 +396,19 @@ class FloatingOverlayService : Service() {
             getSharedPreferences(PREFS, MODE_PRIVATE).edit().putInt("chat_alpha", (value * 100).toInt()).apply()
             chatStrip?.background = bg(Color.argb((value * 255).toInt(), 9, 13, 19), dp(18).toFloat())
         })
+        root.addView(sectionLabel("TOP POSITION"))
+        root.addView(rangeSlider(chatTopDp.toFloat(), 24f, 180f) { value ->
+            chatTopDp = value.toInt()
+            getSharedPreferences(PREFS, MODE_PRIVATE).edit().putInt("chat_top_dp", chatTopDp).apply()
+            chatStripParams?.y = dp(chatTopDp)
+            chatStrip?.let { runCatching { wm.updateViewLayout(it, chatStripParams) } }
+        })
+        root.addView(sectionLabel("COMMENT TEXT SIZE"))
+        root.addView(rangeSlider(chatFontSp, 10f, 18f) { value ->
+            chatFontSp = value
+            getSharedPreferences(PREFS, MODE_PRIVATE).edit().putInt("chat_font_sp", value.toInt()).apply()
+            renderComments()
+        })
         root.addView(sectionLabel("CONTROL PANEL OPACITY"))
         root.addView(opacitySlider(panelOpacity) { value ->
             panelOpacity = value
@@ -447,6 +464,18 @@ class FloatingOverlayService : Service() {
         setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(seekBar: SeekBar?, value: Int, fromUser: Boolean) {
                 if (fromUser) changed(value.coerceIn(20, 100) / 100f)
+            }
+            override fun onStartTrackingTouch(seekBar: SeekBar?) {}
+            override fun onStopTrackingTouch(seekBar: SeekBar?) {}
+        })
+    }
+
+    private fun rangeSlider(initial: Float, minimum: Float, maximum: Float, changed: (Float) -> Unit) = SeekBar(this).apply {
+        max = (maximum - minimum).toInt()
+        progress = (initial - minimum).toInt().coerceIn(0, max)
+        setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(seekBar: SeekBar?, value: Int, fromUser: Boolean) {
+                if (fromUser) changed(minimum + value)
             }
             override fun onStartTrackingTouch(seekBar: SeekBar?) {}
             override fun onStopTrackingTouch(seekBar: SeekBar?) {}
