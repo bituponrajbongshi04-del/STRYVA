@@ -15,7 +15,9 @@ export async function GET() {
       environment: process.env.VERCEL_ENV ?? process.env.NODE_ENV ?? "unknown",
       checks: {
         web: "ok",
-        identityProvider: supabaseConfigured ? "configured" : "not_configured",
+        supabaseClient: supabaseConfigured ? "configured" : "not_configured",
+        googleOAuth: "requires_provider_configuration",
+        liveMedia: "provider_required",
       },
       timestamp: new Date().toISOString(),
     },
