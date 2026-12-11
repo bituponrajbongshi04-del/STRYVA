@@ -1,0 +1,40 @@
+import { createHash, randomBytes } from "node:crypto";
+import { NextResponse, type NextRequest } from "next/server";
+import { getSupabaseServerClient } from "@/lib/supabase/server";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+export async function GET(request: NextRequest) {
+  const supabase = await getSupabaseServerClient();
+  const { data: { user }, error } = await supabase.auth.getUser();
+  const siteUrl = process.env.STRYVA_SITE_URL || new URL(request.url).origin;
+  if (error || !user) return NextResponse.redirect(new URL("/?auth=signin_required", siteUrl));
+
+  const clientId = process.env.GOOGLE_CLIENT_ID;
+  if (!clientId) return NextResponse.redirect(new URL("/?integration=youtube_not_configured", siteUrl));
+
+  const state = randomBytes(32).toString("base64url");
+  const verifier = randomBytes(32).toString("base64url");
+  const challenge = createHash("sha256").update(verifier).digest("base64url");
+  const redirectUri = new URL("/api/integrations/youtube/callback", siteUrl).toString();
+  const authorization = new URL("https://accounts.google.com/o/oauth2/v2/auth");
+  authorization.search = new URLSearchParams({
+    client_id: clientId,
+    redirect_uri: redirectUri,
+    response_type: "code",
+    scope: "https://www.googleapis.com/auth/youtube.readonly",
+    access_type: "offline",
+    include_granted_scopes: "true",
+    prompt: "consent",
+    state,
+    code_challenge: challenge,
+    code_challenge_method: "S256",
+  }).toString();
+
+  const response = NextResponse.redirect(authorization);
+  const cookieOptions = { httpOnly: true, secure: siteUrl.startsWith("https://"), sameSite: "lax" as const, path: "/api/integrations/youtube", maxAge: 600 };
+  response.cookies.set("stryva_yt_state", state, cookieOptions);
+  response.cookies.set("stryva_yt_verifier", verifier, cookieOptions);
+  return response;
+}
