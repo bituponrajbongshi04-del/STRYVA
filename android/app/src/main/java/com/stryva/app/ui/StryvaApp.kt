@@ -168,7 +168,11 @@ private fun StudioScreen(onStartCapture: () -> Unit, onOpenOverlay: () -> Unit) 
                 Icon(Icons.Rounded.ScreenShare, null); Spacer(Modifier.width(10.dp)); Text("Request screen capture", fontWeight = FontWeight.Bold)
             }
         }
-        item {\n            Button(onClick = onOpenOverlay, modifier = Modifier.fillMaxWidth().height(54.dp), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF26351A), contentColor = Color(0xFFB7F36B)), shape = RoundedCornerShape(16.dp)) {\n                Icon(Icons.Rounded.PictureInPictureAlt, null); Spacer(Modifier.width(10.dp)); Text("Enable floating studio bubble", fontWeight = FontWeight.Bold)\n            }\n        }\n        item { InfoCard("Capture foundation", "Screen capture permission is available. Encoding and YouTube broadcast are not enabled in this build.") }
+        item {
+            Button(onClick = onOpenOverlay, modifier = Modifier.fillMaxWidth().height(54.dp), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF26351A), contentColor = Color(0xFFB7F36B)), shape = RoundedCornerShape(16.dp)) {
+                Icon(Icons.Rounded.PictureInPictureAlt, null); Spacer(Modifier.width(10.dp)); Text("Enable floating studio bubble", fontWeight = FontWeight.Bold)
+            }
+        }\n        item { InfoCard("Capture foundation", "Screen capture permission is available. Encoding and YouTube broadcast are not enabled in this build.") }
     }
 }
 
@@ -189,7 +193,11 @@ private fun ToolsScreen(onOpenOverlay: () -> Unit) {
         item { Text("Creator tools", fontSize = 30.sp, fontWeight = FontWeight.ExtraBold) }
         item { InfoCard("Stream checklist", "Check your channel, connection, audio, orientation and network before starting.") }
         item { InfoCard("Stream presets", "Portrait and landscape presets are planned for the next build.") }
-        item {\n            Button(onClick = onOpenOverlay, modifier = Modifier.fillMaxWidth().height(52.dp), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFB7F36B), contentColor = Color(0xFF14200B)), shape = RoundedCornerShape(14.dp)) {\n                Icon(Icons.Rounded.Widgets, null); Spacer(Modifier.width(8.dp)); Text("Launch floating controls", fontWeight = FontWeight.Bold)\n            }\n        }\n        item { InfoCard("Floating controls", "Move the S bubble anywhere. Open the translucent CHAT or TEXT panel, adjust opacity, save comment drafts and place text over other apps. YouTube comment delivery requires the Live Chat API connection.") }
+        item {
+            Button(onClick = onOpenOverlay, modifier = Modifier.fillMaxWidth().height(52.dp), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFB7F36B), contentColor = Color(0xFF14200B)), shape = RoundedCornerShape(14.dp)) {
+                Icon(Icons.Rounded.Widgets, null); Spacer(Modifier.width(8.dp)); Text("Launch floating controls", fontWeight = FontWeight.Bold)
+            }
+        }\n        item { InfoCard("Floating controls", "Move the S bubble anywhere. Open the translucent CHAT or TEXT panel, adjust opacity, save comment drafts and place text over other apps. YouTube comment delivery requires the Live Chat API connection.") }
     }
 }
 
