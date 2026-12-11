@@ -16,6 +16,7 @@ type Stream = {
 type Profile = { display_name: string | null; bio: string; avatar_url: string | null };
 type YouTubeConnection = { channelId: string; channelTitle: string; channelHandle: string | null; channelThumbnailUrl: string | null; connectedAt: string; lastSyncedAt: string | null; liveEnabled: boolean };
 type YouTubeAnalytics = { views: number; subscribers: number | null; subscribersHidden: boolean; videos: number };
+type YouTubeLiveSession = { broadcastId: string; streamId: string; title: string; visibility: string; watchUrl: string; ingest: { protocol: string; url: string; streamName: string }; status: string; note: string };
 type User = { id: string; email?: string; name?: string | null; avatar?: string | null };
 type Section = "Overview" | "Live studio" | "Stream manager" | "Destinations" | "Analytics" | "Audience" | "Creator tools" | "Schedule" | "Integrations" | "Preferences" | "Help centre";
 
@@ -53,6 +54,10 @@ export default function Home() {
   const [generated, setGenerated] = useState("");
   const [profileName, setProfileName] = useState("");
   const [bio, setBio] = useState("");
+  const [liveTitle, setLiveTitle] = useState("STRYVA Live");
+  const [liveVisibility, setLiveVisibility] = useState("unlisted");
+  const [liveSession, setLiveSession] = useState<YouTubeLiveSession | null>(null);
+  const [creatingLive, setCreatingLive] = useState(false);
 
   const loadWorkspace = useCallback(async () => {
     setLoading(true);
@@ -198,6 +203,31 @@ export default function Home() {
     } finally { setBusy(false); }
   };
 
+  const createYouTubeLiveSession = async () => {
+    if (!user) { setError("Sign in to STRYVA before creating a YouTube broadcast."); return; }
+    if (!youtubeConnection?.liveEnabled) { setError("Enable YouTube Live permission in Integrations first."); return; }
+    if (liveTitle.trim().length < 3) { setError("Add a stream title with at least 3 characters."); return; }
+    setCreatingLive(true); setError(""); setNotice(""); setLiveSession(null);
+    try {
+      const data = await readJson(await fetch("/api/integrations/youtube/live-sessions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title: liveTitle.trim(), visibility: liveVisibility, resolution: "720p", frameRate: "30fps" }),
+      }));
+      setLiveSession(data as YouTubeLiveSession);
+      setNotice("YouTube event created. Copy the secure RTMPS destination into the STRYVA Android app.");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not create the YouTube live event.");
+    } finally { setCreatingLive(false); }
+  };
+
+  const copyLiveDestination = async () => {
+    if (!liveSession) return;
+    const fullUrl = liveSession.ingest.url.replace(/\\/$/, "") + "/" + liveSession.ingest.streamName;
+    try { await navigator.clipboard.writeText(fullUrl); setNotice("RTMPS destination copied. Keep the stream key private."); }
+    catch { setError("Clipboard access is unavailable. Do not share the stream key publicly."); }
+  };
+
   const stats = useMemo(() => ({
     total: streams.length,
     drafts: streams.filter((s) => s.status === "draft").length,
@@ -248,7 +278,7 @@ export default function Home() {
 
         {active === "Stream manager" && <><PageHeading eyebrow="YOUR CONTENT" title="Stream manager" subtitle="Create and manage your saved broadcast drafts." action={<button className="primary-btn" onClick={openCreateStream}><Plus size={16}/> New stream</button>}/>{!user ? <SignInPrompt/> : <><div className="panel stream-panel"><div className="panel-title"><div><h3>Your broadcasts</h3><p>{streams.length} saved stream{streams.length === 1 ? "" : "s"}</p></div><button className="text-btn" onClick={loadWorkspace}><RefreshCw size={14}/> Refresh</button></div>{loading ? <EmptyState text="Loading your streams…"/> : streams.length === 0 ? <EmptyState text="No streams yet. Create your first broadcast draft."/> : <div className="stream-list">{streams.map(stream => <div className="stream-item" key={stream.id}><div className="stream-symbol"><Radio size={19}/></div><div className="stream-details"><b>{stream.title}</b><small>{stream.description || "No description"} · {new Date(stream.created_at).toLocaleDateString()}</small></div><span className="stream-status">{stream.status.toUpperCase()}</span><span className="visibility">{stream.visibility}</span><button className="mini-icon" onClick={() => editStream(stream)} disabled={busy || (stream.status !== "draft" && stream.status !== "scheduled")} title="Edit stream"><Pencil size={15}/></button><button className="mini-icon danger" onClick={() => deleteStream(stream.id)} disabled={busy || (stream.status !== "draft" && stream.status !== "scheduled")} title="Delete draft"><Trash2 size={16}/></button></div>)}</div>}</div></>}</>}
 
-        {active === "Live studio" && <><PageHeading eyebrow="BROADCAST WORKSPACE" title="Live studio" subtitle="Prepare your broadcast before connecting a real media provider."/><div className="studio-grid"><CaptureStudio/><div className="panel"><div className="panel-title"><div><h3>Pre-flight checklist</h3><p>Real readiness checks, not simulated status.</p></div></div><ChecklistItem title="Creator account" detail={user ? "Signed in" : "Sign in to continue"} done={!!user}/><ChecklistItem title="Stream draft" detail={streams.length ? `${streams.length} saved` : "Create a stream first"} done={streams.length > 0}/><ChecklistItem title="Browser camera preview" detail="Try local device capture in the studio" done={false}/><ChecklistItem title="Destination authorization" detail={youtubeConnection ? (youtubeConnection.channelHandle || youtubeConnection.channelTitle) : "Connect your YouTube channel"} done={!!youtubeConnection}/><ChecklistItem title="Media ingest provider" detail="Provider credentials required for live broadcast" done={false}/><button className="primary-btn full-btn" onClick={() => setActive("Stream manager")}>Manage stream drafts <ArrowUpRight size={15}/></button></div></div></>}
+        {active === "Live studio" && <><PageHeading eyebrow="BROADCAST WORKSPACE" title="Live studio" subtitle="Prepare your broadcast and create a real YouTube event."/><div className="studio-grid"><CaptureStudio/><div className="panel"><div className="panel-title"><div><h3>Pre-flight checklist</h3><p>Real readiness checks, not simulated status.</p></div></div><ChecklistItem title="Creator account" detail={user ? "Signed in" : "Sign in to continue"} done={!!user}/><ChecklistItem title="Stream draft" detail={streams.length ? streams.length + " saved" : "Create a stream first"} done={streams.length > 0}/><ChecklistItem title="Browser camera preview" detail="Local device capture only" done={false}/><ChecklistItem title="YouTube channel" detail={youtubeConnection ? (youtubeConnection.channelHandle || youtubeConnection.channelTitle) : "Connect your YouTube channel"} done={!!youtubeConnection}/><ChecklistItem title="YouTube Live permission" detail={youtubeConnection?.liveEnabled ? "Live event creation enabled" : "Enable separately in Integrations"} done={!!youtubeConnection?.liveEnabled}/><button className="primary-btn full-btn" onClick={() => setActive("Stream manager")}>Manage stream drafts <ArrowUpRight size={15}/></button></div></div><div className="panel live-session-panel"><div className="panel-title"><div><h3>Create a YouTube live event</h3><p>Creates a real YouTube broadcast and private RTMPS destination for your encoder.</p></div><span className={youtubeConnection?.liveEnabled ? "connected-pill" : "pending-pill"}>{youtubeConnection?.liveEnabled ? "LIVE PERMISSION ON" : "PERMISSION NEEDED"}</span></div><label className="field-label">Broadcast title</label><input className="text-input" value={liveTitle} onChange={e => setLiveTitle(e.target.value)} maxLength={100} placeholder="Your stream title"/><label className="field-label">Visibility</label><select className="text-input" value={liveVisibility} onChange={e => setLiveVisibility(e.target.value)}><option value="unlisted">Unlisted (recommended for testing)</option><option value="private">Private</option><option value="public">Public</option></select><button className="primary-btn" onClick={createYouTubeLiveSession} disabled={creatingLive || !user || !youtubeConnection?.liveEnabled}>{creatingLive ? "Creating YouTube event…" : "Create YouTube live event"} <ArrowUpRight size={15}/></button>{liveSession && <div className="generated-copy"><b>{liveSession.title} · {liveSession.visibility}</b><p>{liveSession.note}</p><button className="secondary-btn" onClick={copyLiveDestination}><Copy size={14}/> Copy full {liveSession.ingest.protocol} destination</button><a href={liveSession.watchUrl} target="_blank" rel="noreferrer">Open YouTube event <ArrowUpRight size={13}/></a><small>Stream key is only held in this page session. Copy it now and never share it. STRYVA does not save the key to your profile.</small></div>}</div></>}
 
         {(active === "Integrations" || active === "Destinations") && <><PageHeading eyebrow="CONNECTED SERVICES" title={active === "Destinations" ? "Streaming destinations" : "Integrations"} subtitle="Each connection has its own permission and can be revoked independently."/><div className="integration-grid"><IntegrationCard icon={<CircleUserRound size={21}/>} title="Google sign-in" detail="Sign in securely to your STRYVA creator account using Google identity only." status={user ? "Connected" : "Not connected"} action={user ? "Connected" : "Connect Google"} onClick={() => window.location.assign("/auth/google")} disabled={!!user}/><IntegrationCard icon={<Youtube size={21}/>} title="YouTube channel" detail={youtubeConnection ? (youtubeConnection.channelHandle || youtubeConnection.channelTitle || "Your channel is connected.") : "Connect your channel to save its handle automatically and enable destination features."} status={youtubeConnection ? "Connected" : "Not connected"} action={youtubeConnection ? "Disconnect" : "Connect YouTube"} onClick={youtubeConnection ? disconnectYouTube : () => window.location.assign("/api/integrations/youtube/connect")} disabled={busy}/><IntegrationCard icon={<Radio size={21}/>} title="YouTube Live control" detail={youtubeConnection?.liveEnabled ? "Live broadcast permission is enabled. Broadcast creation can now be requested securely." : youtubeConnection ? "Optional expanded permission. Google will show a separate consent screen before STRYVA can create or manage live events." : "Connect your YouTube channel first, then enable Live control separately."} status={youtubeConnection?.liveEnabled ? "Connected" : youtubeConnection ? "Permission needed" : "Not connected"} action={youtubeConnection?.liveEnabled ? "Permission enabled" : youtubeConnection ? "Enable YouTube Live" : "Connect YouTube first"} onClick={youtubeConnection ? () => window.location.assign("/api/integrations/youtube/connect?mode=live") : undefined} disabled={busy || !youtubeConnection}/><IntegrationCard icon={<Mail size={21}/>} title="Gmail tools" detail="Email sending will require a separate Gmail permission and verified Google OAuth app." status="Not configured" action="Setup required" disabled/><IntegrationCard icon={<Radio size={21}/>} title="Streaming provider" detail="A dedicated RTMP/SRT/WebRTC ingest service is needed for reliable live video." status="Not configured" action="Provider required" disabled/></div><div className="panel security-note"><ShieldCheck size={19}/><div><b>Permission-first by design</b><p>Basic sign-in never requests Gmail or YouTube access. YouTube Live management is a separate optional Google consent. STRYVA does not store provider tokens in browser storage.</p></div></div></>}
 
