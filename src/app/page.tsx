@@ -1,5 +1,194 @@
 "use client";
-import { useState } from "react";
-import { Activity, ArrowUpRight, AudioLines, BarChart3, Bell, Bolt, CalendarDays, ChevronDown, CircleHelp, Clapperboard, ExternalLink, Gauge, LayoutDashboard, LifeBuoy, Link2, Menu, MonitorPlay, Radio, Search, Settings2, ShieldCheck, Sparkles, Users, Video, Youtube, X } from "lucide-react";
-const nav = [{label:"WORKSPACE",items:[["Overview",LayoutDashboard],["Live studio",Clapperboard],["Stream manager",Radio],["Destinations",MonitorPlay]]},{label:"GROW",items:[["Analytics",BarChart3],["Audience",Users],["Creator tools",Sparkles],["Schedule",CalendarDays]]},{label:"SETTINGS",items:[["Integrations",Link2],["Preferences",Settings2],["Help centre",LifeBuoy]]}] as const;
-export default function Home(){const [active,setActive]=useState("Overview");const [mobile,setMobile]=useState(false);return <main className="shell"><aside className={mobile?"sidebar open":"sidebar"}><div className="brand"><div className="brand-mark">S<span>.</span></div><div><b>STRYVA</b><small>CREATOR NETWORK</small></div><button className="mobile-close" onClick={()=>setMobile(false)}><X size={18}/></button></div><div className="workspace-switch"><div className="avatar">IZ</div><div><b>My workspace</b><small>Creator account</small></div><ChevronDown size={15}/></div><nav>{nav.map(group=><section key={group.label}><p className="nav-label">{group.label}</p>{group.items.map(([label,Icon])=><button key={label} onClick={()=>{setActive(label);setMobile(false)}} className={active===label?"nav-item selected":"nav-item"}><Icon size={17}/><span>{label}</span>{label==="Live studio"&&<i className="tiny-dot"/>}</button>)}</section>)}</nav><div className="sidebar-bottom"><div className="plan-card"><div className="plan-icon"><Sparkles size={16}/></div><b>Your creator space</b><p>Connect your channels to unlock your streaming workspace.</p><button onClick={()=>setActive("Integrations")}>Set up integrations <ArrowUpRight size={14}/></button></div><button className="nav-item"><CircleHelp size={17}/>Help & support</button><div className="profile"><div className="avatar profile-avatar">IZ</div><div><b>Creator profile</b><small>Free workspace</small></div><Settings2 size={17}/></div></div></aside><section className="main"><header className="topbar"><button className="menu-btn" onClick={()=>setMobile(true)}><Menu/></button><div className="crumb">Workspace <span>/</span> <b>{active}</b></div><div className="top-actions"><button className="icon-btn"><Search size={18}/></button><button className="icon-btn notification"><Bell size={18}/><i/></button><div className="top-avatar">IZ</div></div></header><div className="content"><div className="welcome-row"><div><div className="eyebrow"><span className="pulse"/> CREATOR WORKSPACE <span className="eyebrow-line"/></div><h1>{active==="Overview"?"Your next stream starts here.":active}</h1><p className="subtitle">Everything you need to create, connect and go live — in one place.</p></div><button className="primary-btn" onClick={()=>setActive("Live studio")}><Radio size={16}/> Open live studio <ArrowUpRight size={16}/></button></div><div className="hero"><div className="hero-copy"><div className="hero-tag"><Sparkles size={14}/> THE CREATOR CONTROL ROOM</div><h2>Make every moment<br/><em>count.</em></h2><p>One focused workspace for your streams, channels and creator growth. Your audience is waiting.</p><button className="hero-btn" onClick={()=>setActive("Integrations")}>Set up your workspace <ArrowUpRight size={16}/></button><div className="hero-foot"><ShieldCheck size={14}/> Your channels. Your control. Always.</div></div><div className="hero-art"><div className="orbit orbit-one"/><div className="orbit orbit-two"/><div className="orb-core"><AudioLines size={46}/></div><div className="float-card live-card"><span className="live-dot"/> READY WHEN YOU ARE</div><div className="float-card signal-card"><Activity size={15}/> CREATOR SIGNAL <b>—</b></div><div className="art-caption">STRYVA / 001</div></div></div><div className="section-heading"><div><h3>Your workspace</h3><p>Pick up where your next stream begins.</p></div><button className="text-btn" onClick={()=>setActive("Integrations")}>View setup <ArrowUpRight size={15}/></button></div><div className="quick-grid"><button className="quick-card" onClick={()=>setActive("Live studio")}><div className="quick-icon purple"><Video size={20}/></div><div><b>Live studio</b><p>Prepare your scene and stream settings.</p></div><ArrowUpRight className="card-arrow" size={17}/></button><button className="quick-card" onClick={()=>setActive("Destinations")}><div className="quick-icon red"><Youtube size={20}/></div><div><b>Channel connections</b><p>Connect a destination when you're ready.</p></div><ArrowUpRight className="card-arrow" size={17}/></button><button className="quick-card" onClick={()=>setActive("Creator tools")}><div className="quick-icon blue"><Bolt size={20}/></div><div><b>Creator toolkit</b><p>Explore tools built around your workflow.</p></div><ArrowUpRight className="card-arrow" size={17}/></button></div><div className="lower-grid"><div className="panel setup-panel"><div className="panel-title"><div><h3>Workspace setup</h3><p>A few essentials before your first broadcast.</p></div><span className="status-pill">INCOMPLETE</span></div><div className="setup-row"><div className="setup-number">01</div><div><b>Connect your Google account</b><small>Sign-in and channel permissions are managed separately.</small></div><button onClick={()=>setActive("Integrations")}>Configure <ArrowUpRight size={14}/></button></div><div className="setup-row"><div className="setup-number">02</div><div><b>Connect a streaming destination</b><small>Choose where your audience will watch.</small></div><button onClick={()=>setActive("Destinations")}>Configure <ArrowUpRight size={14}/></button></div><div className="setup-row"><div className="setup-number">03</div><div><b>Test your stream health</b><small>Check audio, video and network readiness.</small></div><button onClick={()=>setActive("Live studio")}>Open studio <ArrowUpRight size={14}/></button></div></div><div className="panel status-panel"><div className="panel-title"><div><h3>System status</h3><p>Platform readiness at a glance.</p></div><span className="status-live"><i/> PRE-LAUNCH</span></div><div className="status-visual"><div className="status-ring"><Gauge size={28}/></div><div><b>Workspace initialized</b><small>Core interface is ready. Live services need configuration.</small></div></div><div className="status-line"><span>Web workspace</span><b className="green">READY</b></div><div className="status-line"><span>Authentication</span><b className="muted">NOT CONNECTED</b></div><div className="status-line"><span>Streaming services</span><b className="muted">NOT CONNECTED</b></div></div></div><footer><div className="footer-brand">STRYVA <span>·</span> STREAM BEYOND LIMITS</div><span>Independent creator infrastructure. Built with intention.</span><a href="https://github.com/bituponrajbongshi04-del/STRYVA" target="_blank" rel="noreferrer">View project <ExternalLink size={12}/></a></footer></div></section></main>}
+
+import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  Activity, ArrowUpRight, AudioLines, BarChart3, Bell, Bolt, CalendarDays,
+  Check, ChevronDown, CircleHelp, Clapperboard, ExternalLink, Gauge, LayoutDashboard,
+  LifeBuoy, Link2, LogOut, Menu, MonitorPlay, Plus, Radio, Search, Settings2,
+  ShieldCheck, Sparkles, Trash2, Users, Video, Youtube, X, RefreshCw, Copy,
+  CircleUserRound, LockKeyhole, Mail, WandSparkles, Clock3, Eye, EyeOff
+} from "lucide-react";
+
+type Stream = {
+  id: string; title: string; description: string; status: string; visibility: string;
+  scheduled_for: string | null; created_at: string;
+};
+type Profile = { username: string | null; display_name: string | null; bio: string; avatar_url: string | null };
+type User = { id: string; email?: string; name?: string | null; avatar?: string | null };
+type Section = "Overview" | "Live studio" | "Stream manager" | "Destinations" | "Analytics" | "Audience" | "Creator tools" | "Schedule" | "Integrations" | "Preferences" | "Help centre";
+
+const nav = [
+  { label: "WORKSPACE", items: [["Overview", LayoutDashboard], ["Live studio", Clapperboard], ["Stream manager", Radio], ["Destinations", MonitorPlay]] },
+  { label: "GROW", items: [["Analytics", BarChart3], ["Audience", Users], ["Creator tools", Sparkles], ["Schedule", CalendarDays]] },
+  { label: "SETTINGS", items: [["Integrations", Link2], ["Preferences", Settings2], ["Help centre", LifeBuoy]] },
+] as const;
+
+async function readJson(response: Response) {
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || "Something went wrong. Please try again.");
+  return data;
+}
+
+export default function Home() {
+  const [active, setActive] = useState<Section>("Overview");
+  const [mobile, setMobile] = useState(false);
+  const [user, setUser] = useState<User | null>(null);
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [streams, setStreams] = useState<Stream[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState("");
+  const [error, setError] = useState("");
+  const [showCreate, setShowCreate] = useState(false);
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [visibility, setVisibility] = useState("public");
+  const [toolTopic, setToolTopic] = useState("");
+  const [generated, setGenerated] = useState("");
+  const [profileName, setProfileName] = useState("");
+  const [username, setUsername] = useState("");
+  const [bio, setBio] = useState("");
+
+  const loadWorkspace = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const res = await fetch("/api/profile", { cache: "no-store" });
+      if (res.status === 401) { setUser(null); setProfile(null); setStreams([]); return; }
+      const data = await readJson(res);
+      setUser(data.user);
+      setProfile(data.profile);
+      setProfileName(data.profile?.display_name ?? data.user?.name ?? "");
+      setUsername(data.profile?.username ?? "");
+      setBio(data.profile?.bio ?? "");
+      const streamData = await readJson(await fetch("/api/streams", { cache: "no-store" }));
+      setStreams(streamData.streams ?? []);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not load your workspace.");
+    } finally { setLoading(false); }
+  }, []);
+
+  useEffect(() => { void loadWorkspace(); }, [loadWorkspace]);
+
+  const createStream = async () => {
+    if (title.trim().length < 3) { setError("Add a stream title with at least 3 characters."); return; }
+    setBusy(true); setError(""); setNotice("");
+    try {
+      const data = await readJson(await fetch("/api/streams", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title, description, visibility }) }));
+      setStreams((items) => [data.stream, ...items]);
+      setTitle(""); setDescription(""); setVisibility("public"); setShowCreate(false);
+      setNotice("Stream draft created and saved to your account.");
+    } catch (e) { setError(e instanceof Error ? e.message : "Could not create stream."); }
+    finally { setBusy(false); }
+  };
+
+  const deleteStream = async (id: string) => {
+    if (!window.confirm("Delete this stream draft? This cannot be undone.")) return;
+    setBusy(true); setError(""); setNotice("");
+    try {
+      await readJson(await fetch("/api/streams?id=" + encodeURIComponent(id), { method: "DELETE" }));
+      setStreams((items) => items.filter((stream) => stream.id !== id));
+      setNotice("Stream draft deleted.");
+    } catch (e) { setError(e instanceof Error ? e.message : "Could not delete stream."); }
+    finally { setBusy(false); }
+  };
+
+  const saveProfile = async () => {
+    setBusy(true); setError(""); setNotice("");
+    try {
+      const data = await readJson(await fetch("/api/profile", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ username, display_name: profileName, bio }) }));
+      setProfile(data.profile); setNotice("Creator profile saved.");
+    } catch (e) { setError(e instanceof Error ? e.message : "Could not save profile."); }
+    finally { setBusy(false); }
+  };
+
+  const signOut = async () => {
+    setBusy(true);
+    try {
+      const { getSupabaseBrowserClient } = await import("@/lib/supabase/client");
+      const { error: signOutError } = await getSupabaseBrowserClient().auth.signOut();
+      if (signOutError) throw signOutError;
+      setUser(null); setProfile(null); setStreams([]); setActive("Overview"); setNotice("You have signed out.");
+    } catch (e) { setError(e instanceof Error ? e.message : "Sign out failed."); }
+    finally { setBusy(false); }
+  };
+
+  const stats = useMemo(() => ({
+    total: streams.length,
+    drafts: streams.filter((s) => s.status === "draft").length,
+    scheduled: streams.filter((s) => s.status === "scheduled").length,
+    live: streams.filter((s) => s.status === "live").length,
+  }), [streams]);
+
+  const generateCreatorCopy = () => {
+    const subject = toolTopic.trim() || "my next live stream";
+    setGenerated(`Join me for ${subject}! We're going live on STRYVA. Bring your questions, say hello in chat, and be part of the moment. Follow the channel so you don't miss the next stream.\n\n#LiveStream #STRYVA #CreatorCommunity`);
+  };
+
+  const copyGenerated = async () => {
+    try { await navigator.clipboard.writeText(generated); setNotice("Creator copy copied to clipboard."); }
+    catch { setError("Clipboard access is unavailable in this browser."); }
+  };
+
+  const displayName = profile?.display_name || user?.name || user?.email?.split("@")[0] || "Creator";
+  const initials = displayName.slice(0, 2).toUpperCase();
+
+  return <main className="shell">
+    <aside className={mobile ? "sidebar open" : "sidebar"}>
+      <div className="brand"><div className="brand-mark">S<span>.</span></div><div><b>STRYVA</b><small>CREATOR NETWORK</small></div><button className="mobile-close" onClick={() => setMobile(false)}><X size={18}/></button></div>
+      <div className="workspace-switch"><div className="avatar">{initials}</div><div><b>{user ? displayName : "My workspace"}</b><small>{user ? "Signed-in creator" : "Preview workspace"}</small></div><ChevronDown size={15}/></div>
+      <nav>{nav.map(group => <section key={group.label}><p className="nav-label">{group.label}</p>{group.items.map(([label, Icon]) => <button key={label} onClick={() => { setActive(label as Section); setMobile(false); setError(""); }} className={active === label ? "nav-item selected" : "nav-item"}><Icon size={17}/><span>{label}</span>{label === "Live studio" && <i className="tiny-dot"/>}</button>)}</section>)}</nav>
+      <div className="sidebar-bottom">
+        <div className="plan-card"><div className="plan-icon"><Sparkles size={16}/></div><b>Your creator space</b><p>Connect your channels and build your streaming workflow.</p><button onClick={() => setActive("Integrations")}>Set up integrations <ArrowUpRight size={14}/></button></div>
+        <button className="nav-item" onClick={() => setActive("Help centre")}><CircleHelp size={17}/>Help & support</button>
+        <div className="profile"><div className="avatar profile-avatar">{initials}</div><div><b>{user ? displayName : "Guest creator"}</b><small>{user ? user.email : "Sign in to save work"}</small></div>{user ? <button className="mini-icon" onClick={signOut} title="Sign out"><LogOut size={16}/></button> : <button className="mini-icon" onClick={() => window.location.assign("/auth/google")} title="Sign in"><ArrowUpRight size={16}/></button>}</div>
+      </div>
+    </aside>
+
+    <section className="main">
+      <header className="topbar"><button className="menu-btn" onClick={() => setMobile(true)}><Menu/></button><div className="crumb">Workspace <span>/</span> <b>{active}</b></div><div className="top-actions"><button className="icon-btn" onClick={() => setActive("Stream manager")} title="Find streams"><Search size={18}/></button><button className="icon-btn" onClick={() => setNotice("You're all caught up.")} title="Notifications"><Bell size={18}/></button>{user ? <button className="top-avatar" onClick={() => setActive("Preferences")}>{initials}</button> : <button className="signin-top" onClick={() => window.location.assign("/auth/google")}>Sign in <ArrowUpRight size={13}/></button>}</div></header>
+      <div className="content">
+        {error && <div className="notice error"><X size={15}/>{error}<button onClick={() => setError("")}><X size={14}/></button></div>}
+        {notice && <div className="notice success"><Check size={15}/>{notice}<button onClick={() => setNotice("")}><X size={14}/></button></div>}
+        {active === "Overview" && <>
+          <div className="welcome-row"><div><div className="eyebrow"><span className="pulse"/> CREATOR WORKSPACE <span className="eyebrow-line"/></div><h1>{user ? `Welcome back, ${displayName.split(" ")[0]}.` : "Your next stream starts here."}</h1><p className="subtitle">Everything you need to create, connect and go live — in one place.</p></div><button className="primary-btn" onClick={() => setActive("Live studio")}><Radio size={16}/> Open live studio <ArrowUpRight size={16}/></button></div>
+          <div className="hero"><div className="hero-copy"><div className="hero-tag"><Sparkles size={14}/> THE CREATOR CONTROL ROOM</div><h2>Make every moment<br/><em>count.</em></h2><p>One focused workspace for your streams, channels and creator growth. Your audience is waiting.</p><button className="hero-btn" onClick={() => setActive(user ? "Stream manager" : "Integrations")}>{user ? "Manage your streams" : "Connect your account"} <ArrowUpRight size={16}/></button><div className="hero-foot"><ShieldCheck size={14}/> Your channels. Your control. Always.</div></div><div className="hero-art"><div className="orbit orbit-one"/><div className="orbit orbit-two"/><div className="orb-core"><AudioLines size={46}/></div><div className="float-card live-card"><span className="live-dot"/> READY WHEN YOU ARE</div><div className="float-card signal-card"><Activity size={15}/> CREATOR SIGNAL <b>—</b></div><div className="art-caption">STRYVA / 001</div></div></div>
+          <div className="stat-grid"><div className="stat-card"><span>YOUR STREAMS</span><b>{loading ? "—" : stats.total}</b><small>Saved in your workspace</small></div><div className="stat-card"><span>DRAFTS</span><b>{loading ? "—" : stats.drafts}</b><small>Ready for preparation</small></div><div className="stat-card"><span>SCHEDULED</span><b>{loading ? "—" : stats.scheduled}</b><small>Upcoming broadcasts</small></div><div className="stat-card"><span>LIVE NOW</span><b>{loading ? "—" : stats.live}</b><small>Provider-confirmed status only</small></div></div>
+          <div className="section-heading"><div><h3>Your workspace</h3><p>Pick up where your next stream begins.</p></div><button className="text-btn" onClick={() => setActive("Integrations")}>View setup <ArrowUpRight size={15}/></button></div>
+          <div className="quick-grid"><button className="quick-card" onClick={() => setActive("Live studio")}><div className="quick-icon purple"><Video size={20}/></div><div><b>Live studio</b><p>Prepare your scene and stream settings.</p></div><ArrowUpRight className="card-arrow" size={17}/></button><button className="quick-card" onClick={() => setActive("Destinations")}><div className="quick-icon red"><Youtube size={20}/></div><div><b>Channel connections</b><p>Connect where your audience watches.</p></div><ArrowUpRight className="card-arrow" size={17}/></button><button className="quick-card" onClick={() => setActive("Creator tools")}><div className="quick-icon blue"><Bolt size={20}/></div><div><b>Creator toolkit</b><p>Practical tools for your workflow.</p></div><ArrowUpRight className="card-arrow" size={17}/></button></div>
+          <div className="lower-grid"><div className="panel setup-panel"><div className="panel-title"><div><h3>Workspace setup</h3><p>A few essentials before your first broadcast.</p></div><span className="status-pill">{user ? "ACCOUNT CONNECTED" : "SIGN IN FIRST"}</span></div><div className="setup-row"><div className="setup-number">01</div><div><b>Connect your Google account</b><small>Basic identity sign-in. Gmail and YouTube require separate permission.</small></div><button onClick={() => setActive("Integrations")}>Configure <ArrowUpRight size={14}/></button></div><div className="setup-row"><div className="setup-number">02</div><div><b>Create your first stream</b><small>Save a stream draft to your private workspace.</small></div><button onClick={() => setActive("Stream manager")}>Create <ArrowUpRight size={14}/></button></div><div className="setup-row"><div className="setup-number">03</div><div><b>Review broadcast readiness</b><small>Real device and provider checks are still required.</small></div><button onClick={() => setActive("Live studio")}>Open studio <ArrowUpRight size={14}/></button></div></div>
+          <div className="panel status-panel"><div className="panel-title"><div><h3>System status</h3><p>Platform readiness at a glance.</p></div><span className="status-live"><i/> PRE-LAUNCH</span></div><div className="status-visual"><div className="status-ring"><Gauge size={28}/></div><div><b>{loading ? "Checking workspace…" : "Workspace initialized"}</b><small>{user ? "Your account session is active." : "Sign in to unlock saved creator tools."}</small></div></div><div className="status-line"><span>Web workspace</span><b className="green">READY</b></div><div className="status-line"><span>Identity session</span><b className={user ? "green" : "muted"}>{user ? "CONNECTED" : "GUEST"}</b></div><div className="status-line"><span>Live media transport</span><b className="muted">NOT CONFIGURED</b></div></div></div>
+        </>}
+
+        {active === "Stream manager" && <><PageHeading eyebrow="YOUR CONTENT" title="Stream manager" subtitle="Create and manage your saved broadcast drafts." action={<button className="primary-btn" onClick={() => setShowCreate(true)}><Plus size={16}/> New stream</button>}/>{!user ? <SignInPrompt/> : <><div className="panel stream-panel"><div className="panel-title"><div><h3>Your broadcasts</h3><p>{streams.length} saved stream{streams.length === 1 ? "" : "s"}</p></div><button className="text-btn" onClick={loadWorkspace}><RefreshCw size={14}/> Refresh</button></div>{loading ? <EmptyState text="Loading your streams…"/> : streams.length === 0 ? <EmptyState text="No streams yet. Create your first broadcast draft."/> : <div className="stream-list">{streams.map(stream => <div className="stream-item" key={stream.id}><div className="stream-symbol"><Radio size={19}/></div><div className="stream-details"><b>{stream.title}</b><small>{stream.description || "No description"} · {new Date(stream.created_at).toLocaleDateString()}</small></div><span className="stream-status">{stream.status.toUpperCase()}</span><span className="visibility">{stream.visibility}</span><button className="mini-icon danger" onClick={() => deleteStream(stream.id)} disabled={busy} title="Delete draft"><Trash2 size={16}/></button></div>)}</div>}</div></>}</>}
+
+        {active === "Live studio" && <><PageHeading eyebrow="BROADCAST WORKSPACE" title="Live studio" subtitle="Prepare your broadcast before connecting a real media provider."/><div className="studio-grid"><div className="panel studio-preview"><div className="preview-top"><span><span className="live-dot"/> STUDIO PREVIEW</span><span className="status-pill">NOT BROADCASTING</span></div><div className="preview-stage"><div className="preview-orb"><AudioLines size={38}/></div><b>Your studio is standing by</b><small>Camera and microphone capture will be enabled in the Android/web capture build.</small></div><div className="preview-actions"><button className="secondary-btn" disabled><Video size={15}/> Camera unavailable</button><button className="secondary-btn" disabled><AudioLines size={15}/> Mic unavailable</button></div></div><div className="panel"><div className="panel-title"><div><h3>Pre-flight checklist</h3><p>Real readiness checks, not simulated status.</p></div></div><ChecklistItem title="Creator account" detail={user ? "Signed in" : "Sign in to continue"} done={!!user}/><ChecklistItem title="Stream draft" detail={streams.length ? `${streams.length} saved` : "Create a stream first"} done={streams.length > 0}/><ChecklistItem title="Destination authorization" detail="YouTube OAuth setup pending" done={false}/><ChecklistItem title="Media ingest provider" detail="Provider credentials required" done={false}/><ChecklistItem title="Device capture test" detail="Requires browser permission and Android device QA" done={false}/><button className="primary-btn full-btn" onClick={() => setActive("Stream manager")}>Manage stream drafts <ArrowUpRight size={15}/></button></div></div></>}
+
+        {(active === "Integrations" || active === "Destinations") && <><PageHeading eyebrow="CONNECTED SERVICES" title={active === "Destinations" ? "Streaming destinations" : "Integrations"} subtitle="Each connection has its own permission and can be revoked independently."/><div className="integration-grid"><IntegrationCard icon={<CircleUserRound size={21}/>} title="Google sign-in" detail="Sign in securely to your STRYVA creator account using Google identity only." status={user ? "Connected" : "Not connected"} action={user ? "Connected" : "Connect Google"} onClick={() => window.location.assign("/auth/google")} disabled={!!user}/><IntegrationCard icon={<Youtube size={21}/>} title="YouTube channel" detail="Channel management, broadcast creation and live chat need separate YouTube consent." status="Not configured" action="Setup required" disabled/><IntegrationCard icon={<Mail size={21}/>} title="Gmail tools" detail="Email sending will require a separate Gmail permission and verified Google OAuth app." status="Not configured" action="Setup required" disabled/><IntegrationCard icon={<Radio size={21}/>} title="Streaming provider" detail="A dedicated RTMP/SRT/WebRTC ingest service is needed for reliable live video." status="Not configured" action="Provider required" disabled/></div><div className="panel security-note"><ShieldCheck size={19}/><div><b>Permission-first by design</b><p>Basic sign-in never requests Gmail or YouTube access. STRYVA does not store provider tokens in browser storage.</p></div></div></>}
+
+        {active === "Analytics" && <><PageHeading eyebrow="PERFORMANCE" title="Creator analytics" subtitle="Your workspace activity, based on records currently stored in STRYVA."/><div className="stat-grid analytics-stats"><div className="stat-card"><span>STREAM DRAFTS</span><b>{stats.total}</b><small>Total saved broadcasts</small></div><div className="stat-card"><span>LIVE BROADCASTS</span><b>{stats.live}</b><small>Confirmed live status</small></div><div className="stat-card"><span>SCHEDULED</span><b>{stats.scheduled}</b><small>Upcoming broadcasts</small></div><div className="stat-card"><span>ENDED</span><b>{streams.filter(s => s.status === "ended").length}</b><small>Completed records</small></div></div><div className="panel"><h3>Audience analytics are coming next</h3><p className="muted-copy">Viewer counts, watch time, chat activity and retention will appear after a real destination is connected and provider analytics are available. We won't fabricate metrics.</p></div></>}
+
+        {active === "Creator tools" && <><PageHeading eyebrow="CREATOR TOOLKIT" title="Creator tools" subtitle="Small practical utilities for planning and publishing your streams."/><div className="panel tool-panel"><div className="tool-heading"><div className="quick-icon purple"><WandSparkles size={20}/></div><div><h3>Stream announcement writer</h3><p>Generate a reusable announcement draft from your topic. Edit before publishing.</p></div></div><label className="field-label">What is your stream about?</label><input className="text-input" value={toolTopic} onChange={e => setToolTopic(e.target.value)} placeholder="e.g. Late-night gaming, Q&A, music production…"/><button className="primary-btn" onClick={generateCreatorCopy}><Sparkles size={15}/> Generate announcement</button>{generated && <div className="generated-copy"><pre>{generated}</pre><button className="secondary-btn" onClick={copyGenerated}><Copy size={14}/> Copy text</button></div>}</div><div className="panel tool-panel"><div className="tool-heading"><div className="quick-icon blue"><Clock3 size={20}/></div><div><h3>Stream checklist</h3><p>A quick pre-publish reminder.</p></div></div><p className="muted-copy">Check your title, thumbnail, audience settings, destination permissions, audio levels, internet stability and moderation plan before going live.</p></div></>}
+
+        {active === "Schedule" && <><PageHeading eyebrow="PLANNING" title="Stream schedule" subtitle="Your upcoming scheduled broadcasts will appear here." action={<button className="primary-btn" onClick={() => { setActive("Stream manager"); setShowCreate(true); }}><Plus size={15}/> Plan a stream</button>}/><div className="panel">{streams.filter(s => s.status === "scheduled").length ? streams.filter(s => s.status === "scheduled").map(s => <div className="stream-item" key={s.id}><CalendarDays size={18}/><b>{s.title}</b><span>{s.scheduled_for ? new Date(s.scheduled_for).toLocaleString() : "Time not set"}</span></div>) : <EmptyState text="No scheduled streams yet. Create a stream draft to start planning."/>}</div></>}
+
+        {active === "Preferences" && <><PageHeading eyebrow="ACCOUNT" title="Creator profile" subtitle="Manage the public-facing details of your STRYVA identity."/>{!user ? <SignInPrompt/> : <div className="panel profile-form"><label className="field-label">Display name</label><input className="text-input" value={profileName} onChange={e => setProfileName(e.target.value)} maxLength={80} placeholder="Your creator name"/><label className="field-label">Unique username</label><input className="text-input" value={username} onChange={e => setUsername(e.target.value)} maxLength={24} placeholder="creator_handle"/><small className="field-help">3–24 characters: letters, numbers and underscores.</small><label className="field-label">Bio</label><textarea className="text-input" value={bio} onChange={e => setBio(e.target.value)} maxLength={280} rows={4} placeholder="Tell your audience what you create…"/><button className="primary-btn" onClick={saveProfile} disabled={busy}><Check size={15}/> Save profile</button></div>}</>}
+
+        {active === "Audience" && <><PageHeading eyebrow="COMMUNITY" title="Audience" subtitle="Community tools will activate after a live destination is connected."/><div className="panel"><div className="status-visual"><div className="status-ring"><Users size={26}/></div><div><b>Your audience space is ready to connect</b><small>Live chat moderation, audience activity and community insights require a connected YouTube channel.</small></div></div><button className="secondary-btn" onClick={() => setActive("Integrations")}>Open integrations <ArrowUpRight size={14}/></button></div></>}
+
+        {active === "Help centre" && <><PageHeading eyebrow="SUPPORT" title="Help centre" subtitle="Quick answers for getting started with STRYVA."/><div className="panel help-panel"><h3>How do I start?</h3><p>Sign in with Google, create a stream draft, then connect a destination when the YouTube integration is configured.</p><h3>Why can't I go live yet?</h3><p>STRYVA still needs a media ingest provider, authorized destination and device capture testing. The studio intentionally does not show fake live status.</p><h3>Are Gmail and YouTube connected automatically?</h3><p>No. They use separate permissions so you stay in control of each integration.</p><h3>Where is my data stored?</h3><p>Your account profile and stream drafts are stored in your dedicated STRYVA Supabase project with row-level security.</p></div></>}
+      </div>
+      <footer><div className="footer-brand">STRYVA <span>·</span> STREAM BEYOND LIMITS</div><span>Independent creator infrastructure. Built with intention.</span><a href="https://github.com/bituponrajbongshi04-del/STRYVA" target="_blank" rel="noreferrer">View project <ExternalLink size={12}/></a></footer>
+    </section>
+
+    {showCreate && <div className="modal-backdrop" onClick={() => setShowCreate(false)}><div className="modal" onClick={e => e.stopPropagation()}><div className="modal-head"><div><span className="eyebrow">NEW BROADCAST</span><h2>Create stream draft</h2></div><button className="mini-icon" onClick={() => setShowCreate(false)}><X size={18}/></button></div><label className="field-label">Stream title</label><input className="text-input" value={title} onChange={e => setTitle(e.target.value)} placeholder="Give your stream a clear title" maxLength={120}/><label className="field-label">Description</label><textarea className="text-input" value={description} onChange={e => setDescription(e.target.value)} rows={4} placeholder="What will your audience see?"/><label className="field-label">Visibility</label><select className="text-input" value={visibility} onChange={e => setVisibility(e.target.value)}><option value="public">Public</option><option value="unlisted">Unlisted</option><option value="private">Private</option></select><div className="modal-actions"><button className="secondary-btn" onClick={() => setShowCreate(false)}>Cancel</button><button className="primary-btn" onClick={createStream} disabled={busy || !user}>{busy ? "Saving…" : "Save draft"} <ArrowUpRight size={15}/></button></div></div></div>}
+  </main>;
+}
+
+function PageHeading({ eyebrow, title, subtitle, action }: { eyebrow: string; title: string; subtitle: string; action?: React.ReactNode }) {
+  return <div className="page-heading"><div><div className="eyebrow"><span className="pulse"/> {eyebrow}</div><h1>{title}</h1><p className="subtitle">{subtitle}</p></div>{action}</div>;
+}
+function EmptyState({ text }: { text: string }) { return <div className="empty-state"><Radio size={24}/><p>{text}</p></div>; }
+function SignInPrompt() { return <div className="panel sign-in-prompt"><LockKeyhole size={26}/><h3>Sign in to continue</h3><p>Your streams and creator profile are private to your account.</p><button className="primary-btn" onClick={() => window.location.assign("/auth/google")}>Continue with Google <ArrowUpRight size={15}/></button></div>; }
+function ChecklistItem({ title, detail, done }: { title: string; detail: string; done: boolean }) { return <div className="checklist-item"><div className={done ? "check-circle done" : "check-circle"}>{done ? <Check size={13}/> : <span/>}</div><div><b>{title}</b><small>{detail}</small></div><span className={done ? "green" : "muted"}>{done ? "READY" : "PENDING"}</span></div>; }
+function IntegrationCard({ icon, title, detail, status, action, onClick, disabled }: { icon: React.ReactNode; title: string; detail: string; status: string; action: string; onClick?: () => void; disabled?: boolean }) { return <div className="panel integration-card"><div className="integration-icon">{icon}</div><div className="integration-title"><h3>{title}</h3><span className={status === "Connected" ? "connected-pill" : "pending-pill"}>{status}</span></div><p>{detail}</p><button className="secondary-btn" onClick={onClick} disabled={disabled}>{action} {disabled ? <Check size={14}/> : <ArrowUpRight size={14}/>}</button></div>; }
