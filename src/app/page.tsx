@@ -15,6 +15,7 @@ type Stream = {
 };
 type Profile = { display_name: string | null; bio: string; avatar_url: string | null };
 type YouTubeConnection = { channelId: string; channelTitle: string; channelHandle: string | null; channelThumbnailUrl: string | null; connectedAt: string; lastSyncedAt: string | null };
+type YouTubeAnalytics = { views: number; subscribers: number | null; subscribersHidden: boolean; videos: number };
 type User = { id: string; email?: string; name?: string | null; avatar?: string | null };
 type Section = "Overview" | "Live studio" | "Stream manager" | "Destinations" | "Analytics" | "Audience" | "Creator tools" | "Schedule" | "Integrations" | "Preferences" | "Help centre";
 
@@ -36,6 +37,7 @@ export default function Home() {
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [youtubeConnection, setYoutubeConnection] = useState<YouTubeConnection | null>(null);
+  const [youtubeAnalytics, setYoutubeAnalytics] = useState<YouTubeAnalytics | null>(null);
   const [streams, setStreams] = useState<Stream[]>([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -57,7 +59,7 @@ export default function Home() {
     setError("");
     try {
       const res = await fetch("/api/profile", { cache: "no-store" });
-      if (res.status === 401) { setUser(null); setProfile(null); setYoutubeConnection(null); setStreams([]); return; }
+      if (res.status === 401) { setUser(null); setProfile(null); setYoutubeConnection(null); setYoutubeAnalytics(null); setStreams([]); return; }
       const data = await readJson(res);
       setUser(data.user);
       setProfile(data.profile);
@@ -69,9 +71,17 @@ export default function Home() {
         const connectionResponse = await fetch("/api/integrations/youtube", { cache: "no-store" });
         if (connectionResponse.ok) {
           const connectionData = await connectionResponse.json();
-          setYoutubeConnection(connectionData.connection ?? null);
-        } else setYoutubeConnection(null);
-      } catch { setYoutubeConnection(null); }
+          const connection = connectionData.connection ?? null;
+          setYoutubeConnection(connection);
+          if (connection) {
+            const analyticsResponse = await fetch("/api/integrations/youtube/analytics", { cache: "no-store" });
+            if (analyticsResponse.ok) {
+              const analyticsData = await analyticsResponse.json();
+              setYoutubeAnalytics(analyticsData.stats ?? null);
+            } else setYoutubeAnalytics(null);
+          } else setYoutubeAnalytics(null);
+        } else { setYoutubeConnection(null); setYoutubeAnalytics(null); }
+      } catch { setYoutubeConnection(null); setYoutubeAnalytics(null); }
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not load your workspace.");
     } finally { setLoading(false); }
@@ -170,7 +180,7 @@ export default function Home() {
       const { getSupabaseBrowserClient } = await import("@/lib/supabase/client");
       const { error: signOutError } = await getSupabaseBrowserClient().auth.signOut();
       if (signOutError) throw signOutError;
-      setUser(null); setProfile(null); setYoutubeConnection(null); setStreams([]); setActive("Overview"); setNotice("You have signed out.");
+      setUser(null); setProfile(null); setYoutubeConnection(null); setYoutubeAnalytics(null); setStreams([]); setActive("Overview"); setNotice("You have signed out.");
     } catch (e) { setError(e instanceof Error ? e.message : "Sign out failed."); }
     finally { setBusy(false); }
   };
@@ -180,7 +190,7 @@ export default function Home() {
     setBusy(true); setError(""); setNotice("");
     try {
       const data = await readJson(await fetch("/api/integrations/youtube", { method: "DELETE" }));
-      setYoutubeConnection(null);
+      setYoutubeConnection(null); setYoutubeAnalytics(null);
       setNotice(data.revocationRequested ? "YouTube disconnected and Google access revocation requested." : "YouTube disconnected from STRYVA. If needed, remove its access from your Google Account permissions.");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not disconnect YouTube.");
@@ -241,7 +251,7 @@ export default function Home() {
 
         {(active === "Integrations" || active === "Destinations") && <><PageHeading eyebrow="CONNECTED SERVICES" title={active === "Destinations" ? "Streaming destinations" : "Integrations"} subtitle="Each connection has its own permission and can be revoked independently."/><div className="integration-grid"><IntegrationCard icon={<CircleUserRound size={21}/>} title="Google sign-in" detail="Sign in securely to your STRYVA creator account using Google identity only." status={user ? "Connected" : "Not connected"} action={user ? "Connected" : "Connect Google"} onClick={() => window.location.assign("/auth/google")} disabled={!!user}/><IntegrationCard icon={<Youtube size={21}/>} title="YouTube channel" detail={youtubeConnection ? (youtubeConnection.channelHandle || youtubeConnection.channelTitle || "Your channel is connected.") : "Connect your channel to save its handle automatically and enable destination features."} status={youtubeConnection ? "Connected" : "Not connected"} action={youtubeConnection ? "Disconnect" : "Connect YouTube"} onClick={youtubeConnection ? disconnectYouTube : () => window.location.assign("/api/integrations/youtube/connect")} disabled={busy}/><IntegrationCard icon={<Mail size={21}/>} title="Gmail tools" detail="Email sending will require a separate Gmail permission and verified Google OAuth app." status="Not configured" action="Setup required" disabled/><IntegrationCard icon={<Radio size={21}/>} title="Streaming provider" detail="A dedicated RTMP/SRT/WebRTC ingest service is needed for reliable live video." status="Not configured" action="Provider required" disabled/></div><div className="panel security-note"><ShieldCheck size={19}/><div><b>Permission-first by design</b><p>Basic sign-in never requests Gmail or YouTube access. STRYVA does not store provider tokens in browser storage.</p></div></div></>}
 
-        {active === "Analytics" && <><PageHeading eyebrow="PERFORMANCE" title="Creator analytics" subtitle="Your workspace activity, based on records currently stored in STRYVA."/><div className="stat-grid analytics-stats"><div className="stat-card"><span>STREAM DRAFTS</span><b>{stats.total}</b><small>Total saved broadcasts</small></div><div className="stat-card"><span>LIVE BROADCASTS</span><b>{stats.live}</b><small>Confirmed live status</small></div><div className="stat-card"><span>SCHEDULED</span><b>{stats.scheduled}</b><small>Upcoming broadcasts</small></div><div className="stat-card"><span>ENDED</span><b>{streams.filter(s => s.status === "ended").length}</b><small>Completed records</small></div></div><div className="panel"><h3>Audience analytics are coming next</h3><p className="muted-copy">Viewer counts, watch time, chat activity and retention will appear after a real destination is connected and provider analytics are available. We won't fabricate metrics.</p></div></>}
+        {active === "Analytics" && <><PageHeading eyebrow="PERFORMANCE" title="Creator analytics" subtitle="Workspace activity and channel totals from connected services."/><div className="stat-grid analytics-stats"><div className="stat-card"><span>STREAM DRAFTS</span><b>{stats.total}</b><small>Total saved broadcasts</small></div><div className="stat-card"><span>LIVE BROADCASTS</span><b>{stats.live}</b><small>Confirmed live status</small></div><div className="stat-card"><span>SCHEDULED</span><b>{stats.scheduled}</b><small>Upcoming broadcasts</small></div><div className="stat-card"><span>ENDED</span><b>{streams.filter(s => s.status === "ended").length}</b><small>Completed records</small></div></div>{youtubeConnection ? <div className="panel"><div className="panel-title"><div><h3>{youtubeConnection.channelTitle} · Channel totals</h3><p>{youtubeConnection.channelHandle || "Connected YouTube channel"} · Retrieved from YouTube Data API</p></div><button className="text-btn" onClick={loadWorkspace}><RefreshCw size={14}/> Refresh</button></div>{youtubeAnalytics ? <div className="stat-grid channel-stat-grid"><div className="stat-card"><span>CHANNEL VIEWS</span><b>{new Intl.NumberFormat().format(youtubeAnalytics.views)}</b><small>Lifetime channel views</small></div><div className="stat-card"><span>SUBSCRIBERS</span><b>{youtubeAnalytics.subscribersHidden ? "Hidden" : new Intl.NumberFormat().format(youtubeAnalytics.subscribers ?? 0)}</b><small>{youtubeAnalytics.subscribersHidden ? "Hidden by channel owner" : "Current public total"}</small></div><div className="stat-card"><span>VIDEOS</span><b>{new Intl.NumberFormat().format(youtubeAnalytics.videos)}</b><small>Published channel videos</small></div></div> : <EmptyState text="Channel totals are unavailable. Reconnect YouTube if access has expired."/>}</div> : <div className="panel"><h3>Connect YouTube to add channel totals</h3><p className="muted-copy">Your channel views, subscriber count and video count will appear here after you authorize your channel. Viewer activity and watch-time analytics are not available in this read-only connection.</p><button className="secondary-btn" onClick={() => setActive("Integrations")}>Open integrations <ArrowUpRight size={14}/></button></div>}<div className="panel"><h3>Live audience analytics are still pending</h3><p className="muted-copy">Concurrent viewers, watch time, chat activity and retention need a live broadcast integration and the appropriate YouTube permissions. STRYVA will only display provider-confirmed numbers.</p></div></>}
 
         {active === "Creator tools" && <><PageHeading eyebrow="CREATOR TOOLKIT" title="Creator tools" subtitle="Small practical utilities for planning and publishing your streams."/><div className="panel tool-panel"><div className="tool-heading"><div className="quick-icon purple"><WandSparkles size={20}/></div><div><h3>Stream announcement writer</h3><p>Generate a reusable announcement draft from your topic. Edit before publishing.</p></div></div><label className="field-label">What is your stream about?</label><input className="text-input" value={toolTopic} onChange={e => setToolTopic(e.target.value)} placeholder="e.g. Late-night gaming, Q&A, music production…"/><button className="primary-btn" onClick={generateCreatorCopy}><Sparkles size={15}/> Generate announcement</button>{generated && <div className="generated-copy"><pre>{generated}</pre><button className="secondary-btn" onClick={copyGenerated}><Copy size={14}/> Copy text</button></div>}</div><div className="panel tool-panel"><div className="tool-heading"><div className="quick-icon blue"><Clock3 size={20}/></div><div><h3>Stream checklist</h3><p>A quick pre-publish reminder.</p></div></div><p className="muted-copy">Check your title, thumbnail, audience settings, destination permissions, audio levels, internet stability and moderation plan before going live.</p></div></>}
 
