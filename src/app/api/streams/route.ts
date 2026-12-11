@@ -27,8 +27,10 @@ export async function POST(request: NextRequest) {
     const title = typeof body.title === "string" ? body.title.trim().slice(0, 120) : "";
     const description = typeof body.description === "string" ? body.description.trim().slice(0, 2000) : "";
     const visibility = ["public", "unlisted", "private"].includes(body.visibility) ? body.visibility : "public";
+    const scheduledFor = typeof body.scheduled_for === "string" && body.scheduled_for ? new Date(body.scheduled_for) : null;
     if (title.length < 3) return NextResponse.json({ error: "Stream title must be at least 3 characters." }, { status: 400 });
-    const { data, error } = await supabase.from("streams").insert({ owner_id: user.id, title, description, visibility, status: "draft" }).select("id,title,description,status,visibility,scheduled_for,started_at,ended_at,created_at,updated_at").single();
+    if (scheduledFor && (Number.isNaN(scheduledFor.getTime()) || scheduledFor.getTime() <= Date.now())) return NextResponse.json({ error: "Choose a valid future date and time." }, { status: 400 });
+    const { data, error } = await supabase.from("streams").insert({ owner_id: user.id, title, description, visibility, scheduled_for: scheduledFor?.toISOString() ?? null, status: scheduledFor ? "scheduled" : "draft" }).select("id,title,description,status,visibility,scheduled_for,started_at,ended_at,created_at,updated_at").single();
     if (error) return NextResponse.json({ error: "Could not create stream." }, { status: 500 });
     return NextResponse.json({ stream: data }, { status: 201 });
   } catch {
