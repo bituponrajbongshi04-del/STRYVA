@@ -6,7 +6,7 @@ import {
   Check, ChevronDown, CircleHelp, Clapperboard, ExternalLink, Gauge, LayoutDashboard,
   LifeBuoy, Link2, LogOut, Menu, MonitorPlay, Plus, Radio, Search, Settings2,
   ShieldCheck, Sparkles, Trash2, Users, Video, Youtube, X, RefreshCw, Copy,
-  CircleUserRound, LockKeyhole, Mail, WandSparkles, Clock3, Eye, EyeOff
+  CircleUserRound, LockKeyhole, Mail, WandSparkles, Clock3, Pencil
 } from "lucide-react";
 
 type Stream = {
@@ -43,6 +43,7 @@ export default function Home() {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [visibility, setVisibility] = useState("public");
+  const [scheduledFor, setScheduledFor] = useState("");
   const [toolTopic, setToolTopic] = useState("");
   const [generated, setGenerated] = useState("");
   const [profileName, setProfileName] = useState("");
@@ -74,11 +75,25 @@ export default function Home() {
     if (title.trim().length < 3) { setError("Add a stream title with at least 3 characters."); return; }
     setBusy(true); setError(""); setNotice("");
     try {
-      const data = await readJson(await fetch("/api/streams", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title, description, visibility }) }));
+      const data = await readJson(await fetch("/api/streams", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title, description, visibility, scheduled_for: scheduledFor || null }) }));
       setStreams((items) => [data.stream, ...items]);
-      setTitle(""); setDescription(""); setVisibility("public"); setShowCreate(false);
+      setTitle(""); setDescription(""); setVisibility("public"); setScheduledFor(""); setShowCreate(false);
       setNotice("Stream draft created and saved to your account.");
     } catch (e) { setError(e instanceof Error ? e.message : "Could not create stream."); }
+    finally { setBusy(false); }
+  };
+
+  const editStream = async (stream: Stream) => {
+    const nextTitle = window.prompt("Edit stream title", stream.title);
+    if (nextTitle === null) return;
+    const cleanTitle = nextTitle.trim();
+    if (cleanTitle.length < 3) { setError("Stream title must be at least 3 characters."); return; }
+    setBusy(true); setError(""); setNotice("");
+    try {
+      const data = await readJson(await fetch("/api/streams", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: stream.id, title: cleanTitle, description: stream.description, visibility: stream.visibility }) }));
+      setStreams(items => items.map(item => item.id === stream.id ? data.stream : item));
+      setNotice("Stream title updated.");
+    } catch (e) { setError(e instanceof Error ? e.message : "Could not update stream."); }
     finally { setBusy(false); }
   };
 
@@ -160,7 +175,7 @@ export default function Home() {
           <div className="panel status-panel"><div className="panel-title"><div><h3>System status</h3><p>Platform readiness at a glance.</p></div><span className="status-live"><i/> PRE-LAUNCH</span></div><div className="status-visual"><div className="status-ring"><Gauge size={28}/></div><div><b>{loading ? "Checking workspace…" : "Workspace initialized"}</b><small>{user ? "Your account session is active." : "Sign in to unlock saved creator tools."}</small></div></div><div className="status-line"><span>Web workspace</span><b className="green">READY</b></div><div className="status-line"><span>Identity session</span><b className={user ? "green" : "muted"}>{user ? "CONNECTED" : "GUEST"}</b></div><div className="status-line"><span>Live media transport</span><b className="muted">NOT CONFIGURED</b></div></div></div>
         </>}
 
-        {active === "Stream manager" && <><PageHeading eyebrow="YOUR CONTENT" title="Stream manager" subtitle="Create and manage your saved broadcast drafts." action={<button className="primary-btn" onClick={() => setShowCreate(true)}><Plus size={16}/> New stream</button>}/>{!user ? <SignInPrompt/> : <><div className="panel stream-panel"><div className="panel-title"><div><h3>Your broadcasts</h3><p>{streams.length} saved stream{streams.length === 1 ? "" : "s"}</p></div><button className="text-btn" onClick={loadWorkspace}><RefreshCw size={14}/> Refresh</button></div>{loading ? <EmptyState text="Loading your streams…"/> : streams.length === 0 ? <EmptyState text="No streams yet. Create your first broadcast draft."/> : <div className="stream-list">{streams.map(stream => <div className="stream-item" key={stream.id}><div className="stream-symbol"><Radio size={19}/></div><div className="stream-details"><b>{stream.title}</b><small>{stream.description || "No description"} · {new Date(stream.created_at).toLocaleDateString()}</small></div><span className="stream-status">{stream.status.toUpperCase()}</span><span className="visibility">{stream.visibility}</span><button className="mini-icon danger" onClick={() => deleteStream(stream.id)} disabled={busy} title="Delete draft"><Trash2 size={16}/></button></div>)}</div>}</div></>}</>}
+        {active === "Stream manager" && <><PageHeading eyebrow="YOUR CONTENT" title="Stream manager" subtitle="Create and manage your saved broadcast drafts." action={<button className="primary-btn" onClick={() => setShowCreate(true)}><Plus size={16}/> New stream</button>}/>{!user ? <SignInPrompt/> : <><div className="panel stream-panel"><div className="panel-title"><div><h3>Your broadcasts</h3><p>{streams.length} saved stream{streams.length === 1 ? "" : "s"}</p></div><button className="text-btn" onClick={loadWorkspace}><RefreshCw size={14}/> Refresh</button></div>{loading ? <EmptyState text="Loading your streams…"/> : streams.length === 0 ? <EmptyState text="No streams yet. Create your first broadcast draft."/> : <div className="stream-list">{streams.map(stream => <div className="stream-item" key={stream.id}><div className="stream-symbol"><Radio size={19}/></div><div className="stream-details"><b>{stream.title}</b><small>{stream.description || "No description"} · {new Date(stream.created_at).toLocaleDateString()}</small></div><span className="stream-status">{stream.status.toUpperCase()}</span><span className="visibility">{stream.visibility}</span><button className="mini-icon" onClick={() => editStream(stream)} disabled={busy} title="Edit title"><Pencil size={15}/></button><button className="mini-icon danger" onClick={() => deleteStream(stream.id)} disabled={busy} title="Delete draft"><Trash2 size={16}/></button></div>)}</div>}</div></>}</>}
 
         {active === "Live studio" && <><PageHeading eyebrow="BROADCAST WORKSPACE" title="Live studio" subtitle="Prepare your broadcast before connecting a real media provider."/><div className="studio-grid"><CaptureStudio/><div className="panel"><div className="panel-title"><div><h3>Pre-flight checklist</h3><p>Real readiness checks, not simulated status.</p></div></div><ChecklistItem title="Creator account" detail={user ? "Signed in" : "Sign in to continue"} done={!!user}/><ChecklistItem title="Stream draft" detail={streams.length ? `${streams.length} saved` : "Create a stream first"} done={streams.length > 0}/><ChecklistItem title="Browser camera preview" detail="Try local device capture in the studio" done={false}/><ChecklistItem title="Destination authorization" detail="YouTube OAuth setup pending" done={false}/><ChecklistItem title="Media ingest provider" detail="Provider credentials required for live broadcast" done={false}/><button className="primary-btn full-btn" onClick={() => setActive("Stream manager")}>Manage stream drafts <ArrowUpRight size={15}/></button></div></div></>}
 
@@ -181,7 +196,7 @@ export default function Home() {
       <footer><div className="footer-brand">STRYVA <span>·</span> STREAM BEYOND LIMITS</div><span>Independent creator infrastructure. Built with intention.</span><a href="https://github.com/bituponrajbongshi04-del/STRYVA" target="_blank" rel="noreferrer">View project <ExternalLink size={12}/></a></footer>
     </section>
 
-    {showCreate && <div className="modal-backdrop" onClick={() => setShowCreate(false)}><div className="modal" onClick={e => e.stopPropagation()}><div className="modal-head"><div><span className="eyebrow">NEW BROADCAST</span><h2>Create stream draft</h2></div><button className="mini-icon" onClick={() => setShowCreate(false)}><X size={18}/></button></div><label className="field-label">Stream title</label><input className="text-input" value={title} onChange={e => setTitle(e.target.value)} placeholder="Give your stream a clear title" maxLength={120}/><label className="field-label">Description</label><textarea className="text-input" value={description} onChange={e => setDescription(e.target.value)} rows={4} placeholder="What will your audience see?"/><label className="field-label">Visibility</label><select className="text-input" value={visibility} onChange={e => setVisibility(e.target.value)}><option value="public">Public</option><option value="unlisted">Unlisted</option><option value="private">Private</option></select><div className="modal-actions"><button className="secondary-btn" onClick={() => setShowCreate(false)}>Cancel</button><button className="primary-btn" onClick={createStream} disabled={busy || !user}>{busy ? "Saving…" : "Save draft"} <ArrowUpRight size={15}/></button></div></div></div>}
+    {showCreate && <div className="modal-backdrop" onClick={() => setShowCreate(false)}><div className="modal" onClick={e => e.stopPropagation()}><div className="modal-head"><div><span className="eyebrow">NEW BROADCAST</span><h2>Create stream draft</h2></div><button className="mini-icon" onClick={() => setShowCreate(false)}><X size={18}/></button></div><label className="field-label">Stream title</label><input className="text-input" value={title} onChange={e => setTitle(e.target.value)} placeholder="Give your stream a clear title" maxLength={120}/><label className="field-label">Description</label><textarea className="text-input" value={description} onChange={e => setDescription(e.target.value)} rows={4} placeholder="What will your audience see?"/><label className="field-label">Visibility</label><select className="text-input" value={visibility} onChange={e => setVisibility(e.target.value)}><option value="public">Public</option><option value="unlisted">Unlisted</option><option value="private">Private</option></select><label className="field-label">Schedule (optional)</label><input className="text-input" type="datetime-local" value={scheduledFor} onChange={e => setScheduledFor(e.target.value)}/><small className="field-help">Scheduling saves a plan only; it does not start a broadcast automatically.</small><div className="modal-actions"><button className="secondary-btn" onClick={() => setShowCreate(false)}>Cancel</button><button className="primary-btn" onClick={createStream} disabled={busy || !user}>{busy ? "Saving…" : "Save draft"} <ArrowUpRight size={15}/></button></div></div></div>}
   </main>;
 }
 
