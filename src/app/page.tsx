@@ -74,6 +74,21 @@ export default function Home() {
   useEffect(() => { void loadWorkspace(); }, [loadWorkspace]);
 
   useEffect(() => {
+    const normalized = username.trim().toLowerCase();
+    if (!normalized) { setUsernameStatus("idle"); return; }
+    if (!/^[a-z0-9_]{3,24}$/.test(normalized)) { setUsernameStatus("invalid"); return; }
+    setUsernameStatus("checking");
+    const timer = window.setTimeout(async () => {
+      try {
+        const response = await fetch("/api/profile?username=" + encodeURIComponent(normalized), { cache: "no-store" });
+        const result = await readJson(response);
+        setUsernameStatus(result.available ? "available" : "taken");
+      } catch { setUsernameStatus("idle"); }
+    }, 350);
+    return () => window.clearTimeout(timer);
+  }, [username]);
+
+  useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const authStatus = params.get("auth");
     const messages: Record<string, string> = {
