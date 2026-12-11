@@ -259,3 +259,55 @@ img,video,canvas,svg{max-width:100%}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+
+/* STRYVA finishing pass: contained wordmark, natural microcopy, tactile motion */
+html,body,button,a,input,textarea,select{-webkit-tap-highlight-color:transparent}
+button,a{-webkit-touch-callout:none}
+button{touch-action:manipulation}
+button:not(:disabled),a{transition:transform .2s cubic-bezier(.2,.7,.2,1),border-color .2s ease,background-color .2s ease,box-shadow .2s ease,opacity .2s ease}
+button:active:not(:disabled){transform:scale(.975)}
+button:focus:not(:focus-visible),a:focus:not(:focus-visible){outline:none}
+button:focus-visible,a:focus-visible{outline:2px solid #c6ff5e;outline-offset:3px}
+.primary-btn:hover,.secondary-btn:hover,.hero-btn:hover{box-shadow:0 9px 28px #baff5c20}
+.quick-card,.panel,.stat-card,.integration-card{animation:stryvaPanelArrive .55s cubic-bezier(.2,.75,.25,1) both}
+.quick-card:nth-child(2),.stat-card:nth-child(2){animation-delay:.055s}
+.quick-card:nth-child(3),.stat-card:nth-child(3){animation-delay:.11s}
+.stat-card:nth-child(4){animation-delay:.16s}
+@keyframes stryvaPanelArrive{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+.nav-item{transition:background .2s ease,color .2s ease,transform .2s ease}
+.nav-item:hover{transform:translateX(3px);background:#1a2b27}
+.hero-btn{transition:transform .22s ease,box-shadow .22s ease,background .22s ease}
+.hero-btn:hover{transform:translateY(-2px);box-shadow:0 9px 24px #c6ff5e20}
+.hero-copy{max-width:100%}
+.hero h2{max-width:100%;overflow-wrap:normal}
+.footer-brand{white-space:normal;overflow-wrap:anywhere}
+footer>span{min-width:0;overflow-wrap:anywhere}
+@media(max-width:720px){
+  .hero{min-width:0}
+  .hero-copy{min-width:0;max-width:100%;padding-inline:clamp(15px,5vw,20px)}
+  .hero h2{font-size:clamp(31px,9vw,39px);letter-spacing:-1.2px;line-height:1.04}
+  .hero-tag{font-size:clamp(7px,2vw,9px);letter-spacing:clamp(.5px,.3vw,1.3px);max-width:100%;overflow-wrap:anywhere}
+  .hero-copy>p{font-size:11px;max-width:34ch}
+  .hero-foot{max-width:100%;font-size:8px;flex-wrap:wrap}
+  .hero-art{max-width:100%;overflow:hidden;pointer-events:none}
+  .hero-art .live-card{max-width:45%;font-size:7px;padding:7px 8px;overflow-wrap:anywhere}
+  .hero-art .signal-card{max-width:48%;font-size:7px;padding:7px 8px;overflow-wrap:anywhere}
+  .hero-art .art-caption{right:5%;font-size:7px}
+  footer{align-items:flex-start}
+  footer .footer-brand{flex:0 1 auto;max-width:100%;font-size:8px;letter-spacing:.8px}
+  footer>span{flex-basis:100%;order:3}
+  footer a{margin-left:auto;flex:0 0 auto}
+}
+@media(max-width:360px){
+  .hero{min-height:400px}
+  .hero-copy{padding-inline:14px}
+  .hero-tag{letter-spacing:.4px}
+  .hero h2{font-size:31px}
+  .hero-art .live-card{right:2%;max-width:43%}
+  .hero-art .signal-card{left:2%;max-width:49%}
+  footer .footer-brand{letter-spacing:.3px}
+}
+@media(prefers-reduced-motion:reduce){
+  .quick-card,.panel,.stat-card,.integration-card{animation:none!important}
+}
