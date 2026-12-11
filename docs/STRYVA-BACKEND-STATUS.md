@@ -8,6 +8,7 @@
 - YouTube channel metadata and available handle are saved automatically after consent.
 - OAuth access/refresh tokens are encrypted at rest with AES-256-GCM using a server-only Vercel environment key.
 - YouTube connection status and disconnect endpoint; disconnect requests Google token revocation and removes the local connection.
+- YouTube channel totals (views, visible subscriber count and video count) are fetched server-side with automatic access-token refresh.
 - Camera/microphone device selection, browser screen capture and local WebM recording are implemented in the web studio.
 - Browser UI never receives OAuth tokens.
 
