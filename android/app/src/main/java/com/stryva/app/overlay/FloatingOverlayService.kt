@@ -189,7 +189,8 @@ class FloatingOverlayService : Service() {
         }
         root.addView(hint)
         panel = root
-        panelParams = params(dp(310), WindowManager.LayoutParams.WRAP_CONTENT,
+        val panelWidth = (resources.displayMetrics.widthPixels - dp(32)).coerceAtLeast(dp(240))
+        panelParams = params(panelWidth.coerceAtMost(dp(340)), WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN)
         panelParams?.x = 16
         panelParams?.y = 250
@@ -209,6 +210,7 @@ class FloatingOverlayService : Service() {
             val input = EditText(this).apply {
                 hint = "Write a comment…"; textSize = 14f; setTextColor(Color.WHITE)
                 setHintTextColor(Color.GRAY); minLines = 2; maxLines = 3
+                setText(getSharedPreferences("stryva_overlay", Context.MODE_PRIVATE).getString("comment_draft", "") ?: "")
                 background = rounded(Color.argb(90, 255, 255, 255), dp(12).toFloat())
                 setPadding(dp(10), dp(8), dp(10), dp(8))
             }
@@ -270,8 +272,31 @@ class FloatingOverlayService : Service() {
             background = rounded(Color.argb(110, 0, 0, 0), dp(12).toFloat())
         }
         val lp = params(WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT,
-            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN)
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN)
         lp.x = dp(24); lp.y = dp(110)
+        view.setOnTouchListener(object : View.OnTouchListener {
+            var downX = 0
+            var downY = 0
+            var startX = 0
+            var startY = 0
+            override fun onTouch(v: View, event: MotionEvent): Boolean {
+                when (event.action) {
+                    MotionEvent.ACTION_DOWN -> {
+                        downX = event.rawX.toInt(); downY = event.rawY.toInt()
+                        startX = lp.x; startY = lp.y
+                        return true
+                    }
+                    MotionEvent.ACTION_MOVE -> {
+                        lp.x = startX + event.rawX.toInt() - downX
+                        lp.y = startY + event.rawY.toInt() - downY
+                        windowManager.updateViewLayout(v, lp)
+                        return true
+                    }
+                    MotionEvent.ACTION_UP -> return true
+                }
+                return false
+            }
+        })
         windowManager.addView(view, lp)
         textPreview = view
     }
