@@ -30,6 +30,7 @@ import android.widget.SeekBar
 import android.widget.TextView
 import androidx.core.app.NotificationCompat
 import com.stryva.app.R
+import com.stryva.app.capture.ScreenCaptureService
 
 /**
  * Floating creator overlay. Stream state is received from the native encoder service.
@@ -302,6 +303,12 @@ class FloatingOverlayService : Service() {
                     text = "Timer measures the native encoder connection. YouTube's official live state is not yet synced in this Android build."
                     textSize = 10f; setTextColor(Color.LTGRAY); setPadding(0, dp(8), 0, dp(8))
                 })
+                if (isStreaming) {
+                    content.addView(actionButton("Stop stream", false) {
+                        startService(Intent(this@FloatingOverlayService, ScreenCaptureService::class.java)
+                            .setAction(ScreenCaptureService.ACTION_STOP))
+                    })
+                }
                 updateStreamLabels()
             }
             "CHAT" -> {
