@@ -34,7 +34,7 @@ import kotlinx.coroutines.launch
 private enum class Tab(val label: String) { Home("Home"), Studio("Studio"), YouTube("YouTube"), Tools("Tools"), Profile("Profile") }
 
 @Composable
-fun StryvaApp(onStartCapture: () -> Unit) {
+fun StryvaApp(onStartCapture: () -> Unit, onOpenOverlay: () -> Unit) {
     var selected by remember { mutableStateOf(Tab.Home) }
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -73,9 +73,9 @@ fun StryvaApp(onStartCapture: () -> Unit) {
         ) { tab ->
             when (tab) {
                 Tab.Home -> HomeScreen(onOpenStudio = { selected = Tab.Studio }, onOpenYouTube = { selected = Tab.YouTube })
-                Tab.Studio -> StudioScreen(onStartCapture)
+                Tab.Studio -> StudioScreen(onStartCapture, onOpenOverlay)
                 Tab.YouTube -> YouTubeScreen()
-                Tab.Tools -> ToolsScreen()
+                Tab.Tools -> ToolsScreen(onOpenOverlay)
                 Tab.Profile -> ProfileScreen()
             }
         }
@@ -149,7 +149,7 @@ private fun HomeScreen(onOpenStudio: () -> Unit, onOpenYouTube: () -> Unit) {
 }
 
 @Composable
-private fun StudioScreen(onStartCapture: () -> Unit) {
+private fun StudioScreen(onStartCapture: () -> Unit, onOpenOverlay: () -> Unit) {
     LazyColumn(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
         item { BrandHeader() }
         item { Text("Live Studio", fontSize = 30.sp, fontWeight = FontWeight.ExtraBold) }
@@ -168,7 +168,7 @@ private fun StudioScreen(onStartCapture: () -> Unit) {
                 Icon(Icons.Rounded.ScreenShare, null); Spacer(Modifier.width(10.dp)); Text("Request screen capture", fontWeight = FontWeight.Bold)
             }
         }
-        item { InfoCard("Capture foundation", "Permission-gated Android MediaProjection service is included. Live encoding and YouTube broadcast are not enabled in this build.") }
+        item {\n            Button(onClick = onOpenOverlay, modifier = Modifier.fillMaxWidth().height(54.dp), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF26351A), contentColor = Color(0xFFB7F36B)), shape = RoundedCornerShape(16.dp)) {\n                Icon(Icons.Rounded.PictureInPictureAlt, null); Spacer(Modifier.width(10.dp)); Text("Enable floating studio bubble", fontWeight = FontWeight.Bold)\n            }\n        }\n        item { InfoCard("Capture foundation", "Screen capture permission is available. Encoding and YouTube broadcast are not enabled in this build.") }
     }
 }
 
@@ -183,13 +183,13 @@ private fun YouTubeScreen() {
 }
 
 @Composable
-private fun ToolsScreen() {
+private fun ToolsScreen(onOpenOverlay: () -> Unit) {
     LazyColumn(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         item { BrandHeader() }
         item { Text("Creator tools", fontSize = 30.sp, fontWeight = FontWeight.ExtraBold) }
         item { InfoCard("Stream checklist", "Check your channel, connection, audio, orientation and network before starting.") }
         item { InfoCard("Stream presets", "Portrait and landscape presets are planned for the next build.") }
-        item { InfoCard("Overlays", "Mobile overlay controls will be added after the capture and encoder pipeline is stable.") }
+        item {\n            Button(onClick = onOpenOverlay, modifier = Modifier.fillMaxWidth().height(52.dp), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFB7F36B), contentColor = Color(0xFF14200B)), shape = RoundedCornerShape(14.dp)) {\n                Icon(Icons.Rounded.Widgets, null); Spacer(Modifier.width(8.dp)); Text("Launch floating controls", fontWeight = FontWeight.Bold)\n            }\n        }\n        item { InfoCard("Floating controls", "Move the S bubble anywhere. Open the translucent CHAT or TEXT panel, adjust opacity, save comment drafts and place text over other apps. YouTube comment delivery requires the Live Chat API connection.") }
     }
 }
 
