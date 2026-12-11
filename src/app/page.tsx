@@ -49,6 +49,7 @@ export default function Home() {
   const [generated, setGenerated] = useState("");
   const [profileName, setProfileName] = useState("");
   const [username, setUsername] = useState("");
+  const [usernameStatus, setUsernameStatus] = useState("idle");
   const [bio, setBio] = useState("");
 
   const loadWorkspace = useCallback(async () => {
