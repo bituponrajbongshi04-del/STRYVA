@@ -11,6 +11,7 @@ export async function GET(request: NextRequest) {
     const response = NextResponse.redirect(new URL("/?integration=" + encodeURIComponent(status), siteUrl));
     response.cookies.set("stryva_yt_state", "", { path: "/api/integrations/youtube", maxAge: 0 });
     response.cookies.set("stryva_yt_verifier", "", { path: "/api/integrations/youtube", maxAge: 0 });
+    response.cookies.set("stryva_yt_mode", "", { path: "/api/integrations/youtube", maxAge: 0 });
     return response;
   };
 
@@ -24,6 +25,7 @@ export async function GET(request: NextRequest) {
   const state = request.nextUrl.searchParams.get("state");
   const savedState = request.cookies.get("stryva_yt_state")?.value;
   const verifier = request.cookies.get("stryva_yt_verifier")?.value;
+  const liveMode = request.cookies.get("stryva_yt_mode")?.value === "live";
   if (!code || !state || !savedState || state !== savedState || !verifier) return finish("youtube_state_error");
 
   const clientId = process.env.GOOGLE_CLIENT_ID;
@@ -67,7 +69,7 @@ export async function GET(request: NextRequest) {
       channel_title: channel.snippet?.title ?? "",
       channel_handle: channel.snippet?.customUrl ?? null,
       channel_thumbnail_url: channel.snippet?.thumbnails?.medium?.url ?? channel.snippet?.thumbnails?.default?.url ?? null,
-      granted_scopes: (tokens.scope ?? "").split(" ").filter(Boolean),
+      granted_scopes: (tokens.scope ?? (liveMode ? "https://www.googleapis.com/auth/youtube.readonly https://www.googleapis.com/auth/youtube.force-ssl" : "https://www.googleapis.com/auth/youtube.readonly")).split(" ").filter(Boolean),
       encrypted_access_token: encryptSecret(tokens.access_token),
       encrypted_refresh_token: encryptedRefresh,
       access_token_expires_at: new Date(Date.now() + Math.max(60, tokens.expires_in ?? 3600) * 1000).toISOString(),
@@ -76,7 +78,7 @@ export async function GET(request: NextRequest) {
       last_synced_at: new Date().toISOString(),
     }, { onConflict: "user_id" });
     if (saveError) return finish("youtube_save_failed");
-    return finish("youtube_connected");
+    return finish(liveMode ? "youtube_live_authorized" : "youtube_connected");
   } catch {
     return finish("youtube_connection_failed");
   }
