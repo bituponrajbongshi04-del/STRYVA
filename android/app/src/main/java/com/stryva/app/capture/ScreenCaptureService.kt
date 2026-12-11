@@ -163,6 +163,11 @@ class ScreenCaptureService : Service(), ConnectChecker {
             .putExtra(com.stryva.app.overlay.FloatingOverlayService.EXTRA_STREAMING, connected)
             .putExtra(com.stryva.app.overlay.FloatingOverlayService.EXTRA_STARTED_AT, connectedAt)
             .putExtra(com.stryva.app.overlay.FloatingOverlayService.EXTRA_BITRATE, currentBitrate)
+        getSharedPreferences("stryva_overlay", MODE_PRIVATE).edit()
+            .putBoolean("encoder_connected", connected)
+            .putLong("encoder_started_at", if (connected) connectedAt else 0L)
+            .putLong("encoder_bitrate_kbps", currentBitrate)
+            .apply()
         sendBroadcast(update)
     }
 
