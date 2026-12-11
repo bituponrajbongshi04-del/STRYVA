@@ -1,25 +1,24 @@
-# STRYVA backend status
+# STRYVA Backend Status
 
-## Dedicated Supabase project
-- Project: STRYVA
-- Project ref: `voexmordxiodjlqjlbjc`
-- Region: `ap-south-1` (Mumbai)
-- Project status at provisioning: `ACTIVE_HEALTHY`
-- API URL: `https://voexmordxiodjlqjlbjc.supabase.co`
+## Implemented
+- Dedicated Supabase project with profile and stream tables.
+- Profile Row Level Security is private: each signed-in user can read and modify only their own profile.
+- Stream draft CRUD is authenticated, owner-scoped and served with private no-store cache headers.
+- Separate YouTube OAuth authorization-code + PKCE flow.
+- YouTube channel metadata and available handle are saved automatically after consent.
+- OAuth access/refresh tokens are encrypted at rest with AES-256-GCM using a server-only Vercel environment key.
+- YouTube connection status and disconnect endpoint; disconnect requests Google token revocation and removes the local connection.
+- Camera/microphone device selection, browser screen capture and local WebM recording are implemented in the web studio.
+- Browser UI never receives OAuth tokens.
 
-The Vercel project `stryva-web` has `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` configured for Production, Preview, and Development. The publishable key is not a secret; never add a Supabase secret/service-role key to a `NEXT_PUBLIC_*` variable.
+## Still requires account setup or provider integration
+- Google Web OAuth Client ID/Secret must be configured in Vercel and the matching client enabled in Supabase.
+- YouTube Data API v3 must be enabled and the exact callback URI registered.
+- A real Google test account must complete channel connect/disconnect QA.
+- The current YouTube grant is read-only for channel identity. Live broadcast creation/chat requires a separately reviewed scope expansion and provider testing.
+- Gmail integration, live media ingest/relay, production audience analytics, notifications and Android native streaming remain pending.
 
-## Database baseline
-Migration: `supabase/migrations/20261211061500_initial_profiles_and_streams.sql`
-
-- `public.profiles`: public profile fields only; authenticated users can insert/update/delete only their own row.
-- `public.streams`: owner-managed stream metadata; public users can read only public streams in live or ended state.
-- RLS is enabled on both tables.
-- No stream is marked live automatically. A real streaming provider and verified ingest lifecycle are required before the app can claim a stream is live.
-
-## Remaining integration setup
-- Configure Google as an identity provider in Supabase Auth using a dedicated STRYVA OAuth client and the exact Supabase callback URL.
-- Add the production site URL and approved redirect URLs in Supabase Auth.
-- Gmail and YouTube must use separate, explicit consent flows; do not request those scopes during basic sign-in.
-- Keep Google client secret, YouTube credentials, stream-provider keys, and any Supabase secret/service-role key server-side only.
-- Streaming transport/provider, Gmail send flow, YouTube channel connection, and native Android streaming are not yet production-enabled.
+## Security notes
+- No service-role key is used by browser code.
+- Do not expose OAuth secrets or encryption keys in a `NEXT_PUBLIC_*` variable.
+- Do not mark a stream as live unless a real media/destination provider confirms it.
