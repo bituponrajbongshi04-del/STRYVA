@@ -175,6 +175,7 @@ export default function Home() {
         <div className="profile"><div className="avatar profile-avatar">{initials}</div><div><b>{user ? displayName : "Guest creator"}</b><small>{user ? user.email : "Sign in to save work"}</small></div>{user ? <button className="mini-icon" onClick={signOut} title="Sign out"><LogOut size={16}/></button> : <button className="mini-icon" onClick={() => window.location.assign("/auth/google")} title="Sign in"><ArrowUpRight size={16}/></button>}</div>
       </div>
     </aside>
+    {mobile && <button className="sidebar-scrim" aria-label="Close navigation" onClick={() => setMobile(false)}/>}
 
     <section className="main">
       <header className="topbar"><button className="menu-btn" onClick={() => setMobile(true)}><Menu/></button><div className="crumb">Workspace <span>/</span> <b>{active}</b></div><div className="top-actions"><button className="icon-btn" onClick={() => setActive("Stream manager")} title="Find streams"><Search size={18}/></button><button className="icon-btn" onClick={() => setNotice("You're all caught up.")} title="Notifications"><Bell size={18}/></button>{user ? <button className="top-avatar" onClick={() => setActive("Preferences")}>{initials}</button> : <button className="signin-top" onClick={() => window.location.assign("/auth/google")}>Sign in <ArrowUpRight size={13}/></button>}</div></header>
