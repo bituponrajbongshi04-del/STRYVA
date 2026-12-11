@@ -10,7 +10,7 @@ export async function GET(request: NextRequest) {
     if (requestedUsername !== null) {
       const normalized = requestedUsername.trim().toLowerCase();
       if (!/^[a-z0-9_]{3,24}$/.test(normalized)) return NextResponse.json({ error: "Username must be 3–24 letters, numbers or underscores." }, { status: 400 });
-      const { data: match, error: lookupError } = await supabase.from("profiles").select("id").ilike("username", normalized).maybeSingle();
+      const { data: match, error: lookupError } = await supabase.from("profiles").select("id").eq("username", normalized).maybeSingle();
       if (lookupError) return NextResponse.json({ error: "Could not check username availability." }, { status: 500 });
       return NextResponse.json({ available: !match || match.id === user.id }, { headers: { "Cache-Control": "private, no-store, max-age=0" } });
     }
