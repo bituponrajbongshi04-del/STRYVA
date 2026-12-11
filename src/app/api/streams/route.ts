@@ -3,8 +3,11 @@ import { getSupabaseServerClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
 const privateHeaders = { "Cache-Control": "private, no-store, max-age=0", "Vary": "Cookie" };
-function privateJson(body: unknown, status = 200) {
-  return NextResponse.json(body, { status, headers: privateHeaders });
+function privateJson(body: unknown, init?: ResponseInit | number) {
+  const options = typeof init === "number" ? { status: init } : init ?? {};
+  const headers = new Headers(privateHeaders);
+  if (options.headers) new Headers(options.headers).forEach((value, key) => headers.set(key, value));
+  return NextResponse.json(body, { ...options, headers });
 }
 
 async function signedIn() {
