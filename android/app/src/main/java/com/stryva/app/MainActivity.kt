@@ -18,12 +18,14 @@ import com.stryva.app.ui.theme.StryvaTheme
 
 class MainActivity : ComponentActivity() {
     private var launchOverlayAfterPermission = false
+    private var pendingStreamEndpoint = ""
 
     private val captureLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         if (result.resultCode == RESULT_OK && result.data != null) {
             val service = Intent(this, ScreenCaptureService::class.java).apply {
                 putExtra(ScreenCaptureService.EXTRA_RESULT_CODE, result.resultCode)
                 putExtra(ScreenCaptureService.EXTRA_RESULT_DATA, result.data)
+                putExtra(ScreenCaptureService.EXTRA_ENDPOINT, pendingStreamEndpoint)
             }
             ContextCompat.startForegroundService(this, service)
         }
@@ -40,15 +42,22 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { StryvaTheme { StryvaApp(onStartCapture = ::beginCapture, onOpenOverlay = ::openFloatingOverlay) } }
+        setContent { StryvaTheme { StryvaApp(onStartCapture = ::beginCapture, onStopCapture = ::stopCapture, onOpenOverlay = ::openFloatingOverlay) } }
     }
 
-    private fun beginCapture() {
+    private fun beginCapture(endpoint: String) {
+        val cleaned = endpoint.trim()
+        if (!cleaned.startsWith("rtmps://") && !cleaned.startsWith("rtmp://")) return
+        pendingStreamEndpoint = cleaned
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
             requestScreenCapture()
         } else {
             audioPermission.launch(Manifest.permission.RECORD_AUDIO)
         }
+    }
+
+    private fun stopCapture() {
+        startService(Intent(this, ScreenCaptureService::class.java).setAction(ScreenCaptureService.ACTION_STOP))
     }
 
     private fun requestScreenCapture() {
