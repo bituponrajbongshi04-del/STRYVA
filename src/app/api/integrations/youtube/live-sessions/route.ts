@@ -90,7 +90,7 @@ export async function GET() {
       watchUrl: "https://www.youtube.com/watch?v=" + item.id,
     }));
     for (const item of broadcasts) {
-      const status = item.lifeCycleStatus === "live" ? "live" : item.lifeCycleStatus === "complete" ? "ended" : "scheduled";
+      const status = item.lifeCycleStatus === "live" ? "live" : item.lifeCycleStatus === "complete" || item.lifeCycleStatus === "revoked" ? "ended" : "scheduled";
       await supabase.from("streams").update({
         status,
         youtube_broadcast_status: item.lifeCycleStatus,
