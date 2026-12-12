@@ -34,7 +34,7 @@ class ScreenCaptureService : Service(), ConnectChecker {
         notificationManager = getSystemService(NotificationManager::class.java)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             notificationManager.createNotificationChannel(
-                NotificationChannel(CHANNEL_ID, "STRYVA live stream", NotificationManager.IMPORTANCE_LOW)
+                NotificationChannel(CHANNEL_ID, "ZYVORYN live stream", NotificationManager.IMPORTANCE_LOW)
             )
         }
     }
@@ -112,7 +112,7 @@ class ScreenCaptureService : Service(), ConnectChecker {
     private fun buildNotification(message: String) =
         NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.presence_video_online)
-            .setContentTitle("STRYVA live studio")
+            .setContentTitle("ZYVORYN live studio")
             .setContentText(message)
             .setOngoing(true)
             .addAction(
