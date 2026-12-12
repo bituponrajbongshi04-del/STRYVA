@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 import { decryptSecret } from "@/lib/youtube-crypto";
+import { getSupabaseServiceClient } from "@/lib/supabase/admin";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -12,7 +13,8 @@ export async function GET() {
     const supabase = await getSupabaseServerClient();
     const { data: { user }, error: authError } = await supabase.auth.getUser();
     if (authError || !user) return NextResponse.json({ error: "Sign in required." }, { status: 401, headers: privateHeaders });
-    const { data, error } = await supabase.from("youtube_connections")
+    const admin = getSupabaseServiceClient();
+    const { data, error } = await admin.from("youtube_connections")
       .select("channel_id,channel_title,channel_handle,channel_thumbnail_url,connected_at,last_synced_at,granted_scopes")
       .eq("user_id", user.id).maybeSingle();
     if (error) return NextResponse.json({ error: "Could not load YouTube connection." }, { status: 500, headers: privateHeaders });
@@ -38,7 +40,8 @@ export async function DELETE(_request: NextRequest) {
     const supabase = await getSupabaseServerClient();
     const { data: { user }, error: authError } = await supabase.auth.getUser();
     if (authError || !user) return NextResponse.json({ error: "Sign in required." }, { status: 401, headers: privateHeaders });
-    const { data: existing } = await supabase.from("youtube_connections")
+    const admin = getSupabaseServiceClient();
+    const { data: existing } = await admin.from("youtube_connections")
       .select("encrypted_refresh_token,encrypted_access_token")
       .eq("user_id", user.id).maybeSingle();
     let revocationRequested = false;
@@ -57,7 +60,7 @@ export async function DELETE(_request: NextRequest) {
         revocationRequested = false;
       }
     }
-    const { error } = await supabase.from("youtube_connections").delete().eq("user_id", user.id);
+    const { error } = await admin.from("youtube_connections").delete().eq("user_id", user.id);
     if (error) return NextResponse.json({ error: "Could not disconnect YouTube." }, { status: 500, headers: privateHeaders });
     return NextResponse.json({ success: true, revocationRequested }, { headers: privateHeaders });
   } catch {
