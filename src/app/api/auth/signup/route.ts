@@ -1,9 +1,13 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
+import { enforceRateLimit } from "@/lib/security";
 
 export async function POST(request: NextRequest) {
   try {
+    if (!(await enforceRateLimit(request, "auth_signup", 5, 900))) {
+      return NextResponse.json({ error: "Too many signup attempts. Please wait and try again." }, { status: 429, headers: { "Retry-After": "900", "Cache-Control": "no-store" } });
+    }
     const body = await request.json();
     const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
     const password = typeof body.password === "string" ? body.password : "";

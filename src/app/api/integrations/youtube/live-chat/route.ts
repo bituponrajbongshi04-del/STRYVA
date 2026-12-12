@@ -1,6 +1,8 @@
-import { NextResponse } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 import { decryptSecret, encryptSecret } from "@/lib/youtube-crypto";
+import { getSupabaseServiceClient } from "@/lib/supabase/admin";
+import { enforceRateLimit } from "@/lib/security";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -9,8 +11,8 @@ const headers = { "Cache-Control": "private, no-store, max-age=0", Vary: "Cookie
 const json = (body: unknown, status = 200) => NextResponse.json(body, { status, headers });
 
 async function ownerToken(userId: string) {
-  const supabase = await getSupabaseServerClient();
-  const { data: connection, error } = await supabase.from("youtube_connections")
+  const admin = getSupabaseServiceClient();
+  const { data: connection, error } = await admin.from("youtube_connections")
     .select("encrypted_access_token,encrypted_refresh_token,access_token_expires_at,granted_scopes")
     .eq("user_id", userId).maybeSingle();
   if (error || !connection) throw new Error("Connect your YouTube channel first.");
@@ -40,7 +42,7 @@ async function ownerToken(userId: string) {
     const refreshed = await response.json() as { access_token?: string; expires_in?: number; refresh_token?: string };
     if (!refreshed.access_token) throw new Error("Google did not refresh YouTube access.");
     token = refreshed.access_token;
-    const { error: updateError } = await supabase.from("youtube_connections").update({
+    const { error: updateError } = await admin.from("youtube_connections").update({
       encrypted_access_token: encryptSecret(token),
       ...(refreshed.refresh_token ? { encrypted_refresh_token: encryptSecret(refreshed.refresh_token) } : {}),
       access_token_expires_at: new Date(Date.now() + Math.max(60, refreshed.expires_in ?? 3600) * 1000).toISOString(),
@@ -96,11 +98,12 @@ export async function GET() {
   }
 }
 
-export async function POST(request: Request) {
+export async function POST(request: NextRequest) {
   try {
     const supabase = await getSupabaseServerClient();
     const { data: { user }, error } = await supabase.auth.getUser();
     if (error || !user) return json({ error: "Sign in to STRYVA first." }, 401);
+    if (!(await enforceRateLimit(request, "youtube_live_chat_send", 6, 10))) return json({ error: "Please slow down before sending another live chat message." }, 429);
     const body = await request.json().catch(() => ({})) as { message?: unknown };
     const message = typeof body.message === "string" ? body.message.trim() : "";
     if (!message || message.length > 200) return json({ error: "Live chat messages must contain 1–200 characters." }, 400);

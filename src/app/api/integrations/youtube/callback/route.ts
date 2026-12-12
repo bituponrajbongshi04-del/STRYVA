@@ -1,6 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 import { encryptSecret } from "@/lib/youtube-crypto";
+import { getSupabaseServiceClient } from "@/lib/supabase/admin";
+import { recordSecurityEvent } from "@/lib/security";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -26,7 +28,10 @@ export async function GET(request: NextRequest) {
   const savedState = request.cookies.get("stryva_yt_state")?.value;
   const verifier = request.cookies.get("stryva_yt_verifier")?.value;
   const liveMode = request.cookies.get("stryva_yt_mode")?.value === "live";
-  if (!code || !state || !savedState || state !== savedState || !verifier) return finish("youtube_state_error");
+  if (!code || !state || !savedState || state !== savedState || !verifier) {
+    await recordSecurityEvent(request, { severity: "warning", eventType: "youtube_oauth_state_mismatch", actorId: user.id });
+    return finish("youtube_state_error");
+  }
 
   const clientId = process.env.GOOGLE_CLIENT_ID;
   const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
@@ -60,10 +65,11 @@ export async function GET(request: NextRequest) {
     const channel = channelPayload.items?.[0];
     if (!channel?.id) return finish("youtube_channel_not_found");
 
-    const { data: existing } = await supabase.from("youtube_connections").select("encrypted_refresh_token,channel_id").eq("user_id", user.id).maybeSingle();
+    const admin = getSupabaseServiceClient();
+    const { data: existing } = await admin.from("youtube_connections").select("encrypted_refresh_token,channel_id").eq("user_id", user.id).maybeSingle();
     const encryptedRefresh = tokens.refresh_token ? encryptSecret(tokens.refresh_token) : existing?.channel_id === channel.id ? existing.encrypted_refresh_token : null;
     if (!encryptedRefresh) return finish("youtube_refresh_token_missing");
-    const { error: saveError } = await supabase.from("youtube_connections").upsert({
+    const { error: saveError } = await admin.from("youtube_connections").upsert({
       user_id: user.id,
       channel_id: channel.id,
       channel_title: channel.snippet?.title ?? "",

@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { requireOwnerAdmin } from "@/lib/admin";
+import { recordSecurityEvent } from "@/lib/security";
 
 export const runtime = "nodejs";
 const noStore = { "Cache-Control": "private, no-store, max-age=0", Vary: "Cookie" };
@@ -45,5 +46,6 @@ export async function PATCH(request: NextRequest) {
   const { error } = await auth.admin.from("platform_control").update({ settings: next, updated_at: new Date().toISOString(), updated_by: auth.user.id }).eq("id", "global");
   if (error) return NextResponse.json({ error: "Could not save platform controls." }, { status: 500, headers: noStore });
   await auth.admin.from("platform_control_audit").insert({ actor_id: auth.user.id, action: "platform_settings_updated", summary: { maintenance: next.maintenance.enabled, payments: next.payments.enabled, international: next.payments.international_enabled, signups: next.signups.enabled, lockdown: next.lockdown.enabled } });
+  await recordSecurityEvent(request, { severity: next.lockdown.enabled ? "critical" : "info", eventType: next.lockdown.enabled ? "owner_enabled_emergency_lockdown" : "owner_platform_controls_updated", actorId: auth.user.id, details: { maintenance: next.maintenance.enabled, lockdown: next.lockdown.enabled, signups: next.signups.enabled, payments: next.payments.enabled } });
   return NextResponse.json({ ok: true, settings: next }, { headers: noStore });
 }
