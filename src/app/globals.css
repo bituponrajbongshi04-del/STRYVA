@@ -710,3 +710,10 @@ html,body{max-width:100%;overflow-x:hidden}
 .auth-success{background:#14281e;border:1px solid #355c42;color:#caff9a}
 .auth-links{display:flex;justify-content:space-between;margin-top:12px;font-size:10px}
 @media(max-width:760px){.auth-shell{grid-template-columns:1fr}.auth-visual{min-height:190px;padding:22px 24px}.auth-visual-copy{margin:34px 0 22px}.auth-visual-copy h1{font-size:38px;letter-spacing:-1.5px;margin:10px 0}.auth-visual-copy p{font-size:11px;margin:0}.auth-visual-foot{font-size:8px}.auth-card-wrap{border-left:0;padding:28px 22px 42px}.auth-card h2{font-size:27px}.auth-top-actions{gap:6px}.signup-top{padding:8px 9px;font-size:10px}}
+
+
+/* ZYVORYN motion cleanup: keep the interface still and responsive. */
+*,*::before,*::after{animation:none!important;scroll-behavior:auto!important}
+.auth-brand img,.admin-brand img,.footer-brand img,.brand-mark-image{filter:none!important}
+.google-g{font:700 20px Arial,sans-serif;color:#fff;background:conic-gradient(from -45deg,#4285f4 0 25%,#34a853 0 50%,#fbbc05 0 75%,#ea4335 0);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.auth-switch svg{vertical-align:middle;margin-right:5px}
