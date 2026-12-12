@@ -624,3 +624,42 @@ html,body{max-width:100%;overflow-x:hidden}
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{animation:none!important;scroll-behavior:auto!important;transition:none!important}
 }
+
+
+/* ZYVORYN membership and regional billing UI */
+.billing-interval{display:inline-flex;gap:4px;padding:4px;border:1px solid #293f38;border-radius:12px;background:#0b1512}
+.billing-interval button{border:0;border-radius:8px;background:transparent;color:#91a69a;padding:9px 12px;font-size:11px;cursor:pointer}
+.billing-interval button.selected{background:#caff79;color:#132018;font-weight:700}
+.billing-current{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:20px 0;padding:18px 20px}
+.billing-current h3{font-size:18px;margin:7px 0 4px}
+.billing-current p{font-size:11px;color:#91a69a;margin:0;line-height:1.6}
+.billing-status{font:9px 'DM Mono',monospace;color:#b6c7bd;border:1px solid #344a40;border-radius:999px;padding:7px 10px;white-space:nowrap}
+.billing-status.active{color:#d4ff8b;border-color:#55743b;background:#caff7910}
+.billing-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:stretch}
+.billing-card{display:flex;flex-direction:column;min-width:0;padding:19px 17px;border:1px solid #243a34;border-radius:17px;background:linear-gradient(155deg,#12201c,#0b1412 75%);box-shadow:0 12px 34px #0002}
+.billing-card.featured{border-color:#9acb59;box-shadow:0 0 0 1px #baff5c1c,0 16px 42px #0003}
+.billing-kicker{font:9px 'DM Mono',monospace;letter-spacing:1.2px;color:#b8e77a}
+.billing-card h3{font-size:18px;line-height:1.2;margin:12px 0 10px;color:#edf8ef}
+.billing-price{font:700 clamp(22px,2.1vw,29px) 'Space Grotesk',sans-serif;letter-spacing:-1px;color:#f2faef;white-space:nowrap}
+.billing-price small{font:10px 'DM Mono',monospace;letter-spacing:0;color:#91a69a}
+.billing-card>p{font-size:10px;line-height:1.6;color:#9bb0a5;min-height:34px;margin:9px 0 14px}
+.billing-card .billing-alt-price{font:9px 'DM Mono',monospace;color:#8fa99b;min-height:20px;margin:-5px 0 12px}
+.billing-card ul{list-style:none;padding:0;margin:0 0 20px;display:grid;gap:10px;flex:1}
+.billing-card li{font-size:10px;line-height:1.5;color:#c3d4c9;padding-left:17px;position:relative}
+.billing-card li:before{content:"";position:absolute;left:0;top:5px;width:7px;height:7px;border-radius:50%;background:#baff6a;box-shadow:0 0 9px #baff6a50}
+.billing-plan-btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:42px;width:100%;padding:10px;border:1px solid #b7e86e;border-radius:10px;background:#caff79;color:#142018;font-size:10px;font-weight:700;cursor:pointer;transition:background .14s,border-color .14s}
+.billing-plan-btn:hover:not(:disabled){background:#dcff9e}
+.billing-plan-btn:disabled{opacity:.72;cursor:default}
+.billing-plan-btn.secondary{background:#14231e;border-color:#314a3c;color:#d4e4d9}
+.billing-footnote{display:flex;align-items:flex-start;gap:10px;padding:15px 4px;color:#9bb0a5}
+.billing-footnote svg{color:#caff79;flex:0 0 auto;margin-top:1px}
+.billing-footnote p{font-size:10px;line-height:1.7;margin:0}
+@media(max-width:1180px){.billing-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){
+ .billing-grid{grid-template-columns:minmax(0,1fr);gap:10px}
+ .billing-card{padding:18px}
+ .billing-card>p{min-height:0}
+ .billing-current{align-items:flex-start;padding:15px;flex-wrap:wrap}
+ .billing-interval{width:100%}
+ .billing-interval button{flex:1;padding:9px 7px;font-size:10px}
+}
