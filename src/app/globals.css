@@ -421,3 +421,44 @@ footer a{
 .support-card p{max-width:600px}
 .support-card .support-cta{display:inline-flex;margin-top:10px;padding:11px 15px;border-radius:8px;background:#777ff0;color:white;text-decoration:none;font-size:11px;font-weight:700}
 @media(max-width:600px){.legal-shell{padding:0 18px}.legal-content{padding:40px 0 34px}.legal-content p,.legal-content li{font-size:12px}.support-card{padding:18px}}
+
+
+/* STRYVA footer + schedule visibility fix */
+footer{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto auto auto auto;
+  align-items:center;
+  gap:8px clamp(8px,1.5vw,16px);
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  box-sizing:border-box;
+}
+footer .footer-brand{min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.5}
+footer>span{min-width:0;overflow-wrap:anywhere;line-height:1.5}
+footer a{min-width:0;white-space:nowrap;justify-self:end;margin:0}
+.schedule-card{display:flex;align-items:center;gap:12px;min-width:0;padding:15px 0;border-bottom:1px solid #263a3a}
+.schedule-card:last-child{border-bottom:0}
+.schedule-card-icon{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border-radius:10px;background:#263b31;color:#d0ff82}
+.schedule-card-main{display:flex;flex:1;flex-direction:column;gap:4px;min-width:0}
+.schedule-card-main b{font-size:12px;overflow-wrap:anywhere}
+.schedule-card-main span{font-size:10px;color:#d0fa82}
+.schedule-card-main small{font-size:9px;color:#91a3a2;overflow-wrap:anywhere}
+.schedule-card-status{display:inline-flex;align-items:center;gap:5px;flex:0 0 auto;padding:6px 8px;border:1px solid #345b43;border-radius:6px;background:#183025;color:#b9f18e;font:8px 'DM Mono';letter-spacing:.4px}
+.schedule-sync-note{display:flex;align-items:flex-start;gap:8px;margin:14px 0 0;padding:11px 12px;border:1px solid #30433c;border-radius:8px;background:#101d19;color:#9eafa5;font-size:9px;line-height:1.6}
+.schedule-sync-note svg{flex:0 0 auto;color:#d0fa82;margin-top:1px}
+@media(max-width:720px){
+  footer{grid-template-columns:minmax(0,1fr) auto;gap:8px 10px;padding:16px 0 calc(18px + env(safe-area-inset-bottom));}
+  footer .footer-brand{grid-column:1;grid-row:1;font-size:8px;letter-spacing:.4px}
+  footer a{grid-row:2;justify-self:start;font-size:9px}
+  footer>span{grid-column:1/-1;grid-row:3;font-size:8.5px}
+  .schedule-card{align-items:flex-start;flex-wrap:wrap;gap:9px}
+  .schedule-card-main{flex:1 1 calc(100% - 52px)}
+  .schedule-card-status{margin-left:47px}
+  .schedule-card>.mini-icon{margin-left:auto}
+}
+@media(max-width:380px){
+  footer{column-gap:7px}
+  footer a{font-size:8px}
+  .schedule-card-status{font-size:7px}
+}
