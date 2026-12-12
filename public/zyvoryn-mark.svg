@@ -1,19 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title desc">
-<title>ZYVORYN brand symbol</title><desc>A custom luminous Z ribbon with a play core and broadcast signal arcs.</desc>
-<defs>
- <linearGradient id="bg" x1="8" y1="6" x2="120" y2="124" gradientUnits="userSpaceOnUse"><stop stop-color="#172b27"/><stop offset="1" stop-color="#081310"/></linearGradient>
- <linearGradient id="z" x1="23" y1="24" x2="108" y2="105" gradientUnits="userSpaceOnUse"><stop stop-color="#e2ff68"/><stop offset=".42" stop-color="#a8ff45"/><stop offset=".76" stop-color="#21e0a2"/><stop offset="1" stop-color="#25b9c9"/></linearGradient>
- <linearGradient id="shine" x1="30" y1="24" x2="95" y2="97" gradientUnits="userSpaceOnUse"><stop stop-color="#fff" stop-opacity=".78"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
- <filter id="glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-</defs>
-<rect x="4" y="4" width="120" height="120" rx="34" fill="url(#bg)"/>
-<rect x="4.7" y="4.7" width="118.6" height="118.6" rx="33.3" fill="none" stroke="#caff88" stroke-opacity=".22" stroke-width="1.4"/>
-<g fill="none" stroke="url(#z)" stroke-width="7" stroke-linecap="round" filter="url(#glow)">
- <path d="M22 39a22 22 0 0 1 19-19"/><path d="M25 53a35 35 0 0 1 30-30"/>
- <path d="M106 89a22 22 0 0 1-19 19"/><path d="M103 75a35 35 0 0 1-30 30"/>
+<title>ZYVORYN white brand mark</title><desc>White ZYVORYN play and broadcast symbol.</desc>
+<g fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round">
+<path d="M22 39a22 22 0 0 1 19-19"/><path d="M25 53a35 35 0 0 1 30-30"/>
+<path d="M106 89a22 22 0 0 1-19 19"/><path d="M103 75a35 35 0 0 1-30 30"/>
 </g>
-<path d="M31 38.5c0-4.1 4.5-6.5 8-4.3l47.2 29.6c3.2 2 3.2 6.7 0 8.7L39 102.1c-3.5 2.2-8-.2-8-4.3V38.5Z" fill="url(#z)" filter="url(#glow)"/>
-<path d="m52 49 30 19-30 19V49Z" fill="#0b211a" opacity=".96"/>
-<path d="M39 35c18-7 38-3 53 9" fill="none" stroke="url(#shine)" stroke-width="2.2" stroke-linecap="round"/>
-<circle cx="100" cy="27" r="3" fill="#eaff9b"/><circle cx="100" cy="27" r="8" fill="#d7ff7c" opacity=".16"/>
+<path d="M31 38.5c0-4.1 4.5-6.5 8-4.3l47.2 29.6c3.2 2 3.2 6.7 0 8.7L39 102.1c-3.5 2.2-8-.2-8-4.3V38.5Z" fill="#fff"/>
+<path d="m52 49 30 19-30 19V49Z" fill="#0b1511"/>
 </svg>
