@@ -68,23 +68,76 @@ async function youtubeRequest(url: string, accessToken: string, init?: RequestIn
   return payload;
 }
 
+export async function GET() {
+  try {
+    const supabase = await getSupabaseServerClient();
+    const { data: { user }, error: authError } = await supabase.auth.getUser();
+    if (authError || !user) return json({ error: "Sign in to STRYVA first." }, 401);
+    const { accessToken } = await getAccessToken(supabase, user.id);
+    const result = await youtubeRequest(
+      "https://youtube.googleapis.com/youtube/v3/liveBroadcasts?part=id,snippet,status,contentDetails&mine=true&broadcastStatus=all&maxResults=50",
+      accessToken,
+    );
+    const broadcasts = (result.items ?? []).map((item: Record<string, any>) => ({
+      broadcastId: item.id,
+      title: item.snippet?.title ?? "Untitled broadcast",
+      scheduledStartTime: item.snippet?.scheduledStartTime ?? null,
+      actualStartTime: item.snippet?.actualStartTime ?? null,
+      actualEndTime: item.snippet?.actualEndTime ?? null,
+      privacyStatus: item.status?.privacyStatus ?? "private",
+      lifeCycleStatus: item.status?.lifeCycleStatus ?? "created",
+      watchUrl: "https://www.youtube.com/watch?v=" + item.id,
+    }));
+    for (const item of broadcasts) {
+      const status = item.lifeCycleStatus === "live" ? "live" : item.lifeCycleStatus === "complete" ? "ended" : "scheduled";
+      await supabase.from("streams").update({
+        status,
+        youtube_broadcast_status: item.lifeCycleStatus,
+        ...(item.actualStartTime ? { started_at: item.actualStartTime } : {}),
+        ...(item.actualEndTime ? { ended_at: item.actualEndTime } : {}),
+        updated_at: new Date().toISOString(),
+      }).eq("owner_id", user.id).eq("youtube_broadcast_id", item.broadcastId);
+    }
+    const { data: linked, error } = await supabase.from("streams")
+      .select("id,title,status,scheduled_for,youtube_broadcast_id,youtube_watch_url,youtube_broadcast_status")
+      .eq("owner_id", user.id).not("youtube_broadcast_id", "is", null)
+      .order("scheduled_for", { ascending: true }).limit(100);
+    if (error) return json({ error: "Could not reconcile STRYVA schedules." }, 500);
+    return json({ broadcasts, linkedStreams: linked ?? [], syncedAt: new Date().toISOString() });
+  } catch (error) {
+    return json({ error: error instanceof Error ? error.message : "Could not sync YouTube broadcasts." }, 400);
+  }
+}
+
 export async function POST(request: Request) {
   try {
     const supabase = await getSupabaseServerClient();
     const { data: { user }, error: authError } = await supabase.auth.getUser();
     if (authError || !user) return json({ error: "Sign in to STRYVA first." }, 401);
 
-    const body = await request.json().catch(() => ({})) as { title?: unknown; description?: unknown; visibility?: unknown; resolution?: unknown; frameRate?: unknown };
-    const title = typeof body.title === "string" ? body.title.trim() : "";
-    const description = typeof body.description === "string" ? body.description.trim() : "";
-    const visibility = body.visibility === "private" || body.visibility === "unlisted" ? body.visibility : "public";
+    const body = await request.json().catch(() => ({})) as { title?: unknown; description?: unknown; visibility?: unknown; resolution?: unknown; frameRate?: unknown; localStreamId?: unknown };
+    const localStreamId = typeof body.localStreamId === "string" ? body.localStreamId : "";
+    let localStream: Record<string, any> | null = null;
+    if (localStreamId) {
+      const { data, error } = await supabase.from("streams")
+        .select("id,title,description,visibility,status,scheduled_for,youtube_broadcast_id")
+        .eq("id", localStreamId).eq("owner_id", user.id).maybeSingle();
+      if (error || !data) return json({ error: "The selected STRYVA schedule could not be found." }, 404);
+      if (data.status !== "scheduled" || !data.scheduled_for) return json({ error: "Choose a saved future schedule before creating its YouTube event." }, 400);
+      if (data.youtube_broadcast_id) return json({ error: "This STRYVA schedule is already linked to a YouTube event. Use Sync YouTube to refresh its status." }, 409);
+      if (new Date(data.scheduled_for).getTime() <= Date.now() + 60_000) return json({ error: "YouTube needs at least one minute of lead time. Update the STRYVA schedule to a later time." }, 400);
+      localStream = data;
+    }
+    const title = (localStream?.title ?? (typeof body.title === "string" ? body.title.trim() : "")).trim();
+    const description = (localStream?.description ?? (typeof body.description === "string" ? body.description.trim() : "")).trim();
+    const visibility = localStream?.visibility ?? (body.visibility === "private" || body.visibility === "unlisted" ? body.visibility : "public");
     const resolution = body.resolution === "1080p" || body.resolution === "720p" ? body.resolution : "720p";
     const frameRate = body.frameRate === "60fps" && resolution === "1080p" ? "60fps" : "30fps";
     if (title.length < 3 || title.length > 100) return json({ error: "Stream title must be between 3 and 100 characters." }, 400);
     if (description.length > 5000) return json({ error: "Stream description is too long." }, 400);
 
     const { accessToken } = await getAccessToken(supabase, user.id);
-    const startTime = new Date(Date.now() + 2 * 60 * 1000).toISOString();
+    const startTime = localStream ? new Date(localStream.scheduled_for).toISOString() : new Date(Date.now() + 2 * 60 * 1000).toISOString();
 
     const broadcast = await youtubeRequest(
       "https://youtube.googleapis.com/youtube/v3/liveBroadcasts?part=snippet,status,contentDetails",
@@ -127,17 +180,34 @@ export async function POST(request: Request) {
     const streamName = ingest.streamName;
     if (!ingestionUrl || !streamName) throw new Error("YouTube created the stream but did not return its RTMPS connection details.");
 
+    if (localStream) {
+      const { error: linkError } = await supabase.from("streams").update({
+        youtube_broadcast_id: broadcastId,
+        youtube_stream_id: stream.id,
+        youtube_watch_url: "https://www.youtube.com/watch?v=" + broadcastId,
+        youtube_broadcast_status: "created",
+        updated_at: new Date().toISOString(),
+      }).eq("id", localStream.id).eq("owner_id", user.id);
+      if (linkError) {
+        await fetch("https://youtube.googleapis.com/youtube/v3/liveBroadcasts?id=" + encodeURIComponent(broadcastId), {
+          method: "DELETE", headers: { Authorization: "Bearer " + accessToken }, cache: "no-store",
+        }).catch(() => undefined);
+        throw new Error("YouTube event was created but STRYVA could not link it. The event was cancelled to avoid an unsynced duplicate. Please retry.");
+      }
+    }
+
     // The stream key is returned only to the authenticated owner, never stored in STRYVA's database.
     return json({
       broadcastId,
       streamId: stream.id,
+      localStreamId: localStream?.id ?? null,
       title,
       visibility,
       scheduledStartTime: startTime,
       watchUrl: "https://www.youtube.com/watch?v=" + broadcastId,
       ingest: { protocol: ingest.rtmpsIngestionAddress ? "RTMPS" : "RTMP", url: ingestionUrl, streamName },
       status: "created",
-      note: "YouTube event created. Video is not live until a compatible encoder connects and YouTube confirms the stream.",
+      note: localStream ? "YouTube event created for the saved STRYVA schedule. Both now share the same scheduled start time." : "YouTube event created. Video is not live until a compatible encoder connects and YouTube confirms the stream.",
     }, 201);
   } catch (error) {
     return json({ error: error instanceof Error ? error.message : "Could not create a YouTube live session." }, 400);
