@@ -64,9 +64,9 @@ fun ZyvorynApp(onStartCapture: (String, String, String) -> Unit, onStopCapture: 
                         icon = { Icon(icon, contentDescription = tab.label) },
                         label = { Text(tab.label, fontSize = 10.sp) },
                         colors = NavigationBarItemDefaults.colors(
-                            selectedIconColor = Color(0xFFB7F36B),
-                            selectedTextColor = Color(0xFFB7F36B),
-                            indicatorColor = Color(0xFF26351A),
+                            selectedIconColor = Color(0xFF9BA3FF),
+                            selectedTextColor = Color(0xFF9BA3FF),
+                            indicatorColor = Color(0xFF282D55),
                             unselectedIconColor = Color(0xFF8B93A2),
                             unselectedTextColor = Color(0xFF8B93A2)
                         )
@@ -77,8 +77,8 @@ fun ZyvorynApp(onStartCapture: (String, String, String) -> Unit, onStopCapture: 
     ) { padding ->
         AnimatedContent(
             targetState = selected,
-            transitionSpec = { (slideInHorizontally { it / 8 } + fadeIn(tween(220))) togetherWith (slideOutHorizontally { -it / 12 } + fadeOut(tween(160))) },
-            label = "stryva-tab-transition",
+            transitionSpec = { (slideInHorizontally { it / 8 } + fadeIn(tween(280))) togetherWith (slideOutHorizontally { -it / 14 } + fadeOut(tween(210))) },
+            label = "zyvoryn-tab-transition",
             modifier = Modifier.padding(padding)
         ) { tab ->
             when (tab) {
@@ -98,19 +98,19 @@ private fun BrandHeader() {
         .animateFloat(0.72f, 1f, infiniteRepeatable(tween(1250), RepeatMode.Reverse), label = "brand-glow").value
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(11.dp)) {
         Box(Modifier.size(46.dp).shadow(12.dp, RoundedCornerShape(16.dp)).clip(RoundedCornerShape(16.dp))
-            .background(Brush.linearGradient(listOf(Color(0xFFCBFF7A), Color(0xFF65D8C3), Color(0xFF3D9EAA)))), contentAlignment = Alignment.Center) {
-            Text("S", color = Color(0xFF10170A), fontWeight = FontWeight.Black, fontSize = 28.sp)
+            .background(Brush.linearGradient(listOf(Color(0xFFB4B9FF), Color(0xFF7D87F5), Color(0xFF4B54B5)))), contentAlignment = Alignment.Center) {
+            Icon(Icons.Rounded.PlayArrow, contentDescription = "ZYVORYN", tint = Color(0xFF11162E), modifier = Modifier.size(30.dp))
         }
         Column {
             Text("ZYVORYN", fontWeight = FontWeight.Black, letterSpacing = 2.4.sp, fontSize = 19.sp)
             Text("YOUR LIVE CREATOR OS", color = Color(0xFF8793A4), fontSize = 8.sp, letterSpacing = 1.7.sp)
         }
         Spacer(Modifier.weight(1f))
-        Surface(shape = CircleShape, color = Color(0xFF1D2A20)) {
+        Surface(shape = CircleShape, color = Color(0xFF202544)) {
             Row(Modifier.padding(horizontal = 10.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(6.dp).clip(CircleShape).background(Color(0xFFB7F36B).copy(alpha = pulse)))
+                Box(Modifier.size(6.dp).clip(CircleShape).background(Color(0xFF9BA3FF).copy(alpha = pulse)))
                 Spacer(Modifier.width(6.dp))
-                Text("BETA 0.4.0", color = Color(0xFFB7F36B), fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                Text("BETA 0.4.0", color = Color(0xFF9BA3FF), fontSize = 9.sp, fontWeight = FontWeight.Bold)
             }
         }
     }
@@ -120,33 +120,33 @@ private fun BrandHeader() {
 private fun HomeScreen(onOpenStudio: () -> Unit, onOpenYouTube: () -> Unit) {
     val transition = rememberInfiniteTransition(label = "hero-motion")
     val glow = transition.animateFloat(0.35f, 0.78f, infiniteRepeatable(tween(1800), RepeatMode.Reverse), label = "hero-glow").value
-    LazyColumn(Modifier.fillMaxSize().background(Color(0xFF090D13)).padding(horizontal = 19.dp),
+    LazyColumn(Modifier.fillMaxSize().background(Color(0xFF080B13)).padding(horizontal = 19.dp),
         contentPadding = PaddingValues(top = 20.dp, bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(19.dp)) {
         item { BrandHeader() }
         item { UpdateCard() }
         item {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("YOUR CREATOR SPACE", color = Color(0xFFB7F36B), fontSize = 9.sp, letterSpacing = 2.2.sp, fontWeight = FontWeight.Bold)
+                Text("YOUR CREATOR SPACE", color = Color(0xFF9BA3FF), fontSize = 9.sp, letterSpacing = 2.2.sp, fontWeight = FontWeight.Bold)
                 Text("Make every\nsecond live.", fontSize = 38.sp, lineHeight = 40.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-1.1).sp)
                 Text("A focused studio for streaming, chat and your audience.", color = Color(0xFF9AA5B4), fontSize = 12.sp, lineHeight = 18.sp)
             }
         }
         item {
             Box(Modifier.fillMaxWidth().shadow(18.dp, RoundedCornerShape(28.dp)).clip(RoundedCornerShape(28.dp))
-                .background(Brush.linearGradient(listOf(Color(0xFF273D24), Color(0xFF163039), Color(0xFF171D2D)))).padding(20.dp)) {
-                Box(Modifier.align(Alignment.TopEnd).size(120.dp).clip(CircleShape).background(Color(0xFFB7F36B).copy(alpha = glow * 0.10f)))
+                .background(Brush.linearGradient(listOf(Color(0xFF252B55), Color(0xFF1B2445), Color(0xFF171D2D)))).padding(20.dp)) {
+                Box(Modifier.align(Alignment.TopEnd).size(120.dp).clip(CircleShape).background(Color(0xFF9BA3FF).copy(alpha = glow * 0.10f)))
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Surface(color = Color(0xFFB7F36B).copy(alpha = 0.13f), shape = CircleShape) {
-                            Text("  CREATOR STUDIO  ", Modifier.padding(vertical = 7.dp), color = Color(0xFFB7F36B), fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                        Surface(color = Color(0xFF9BA3FF).copy(alpha = 0.13f), shape = CircleShape) {
+                            Text("  CREATOR STUDIO  ", Modifier.padding(vertical = 7.dp), color = Color(0xFF9BA3FF), fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
                         }
                         Spacer(Modifier.weight(1f))
-                        Icon(Icons.Rounded.GraphicEq, null, tint = Color(0xFFB7F36B), modifier = Modifier.size(26.dp))
+                        Icon(Icons.Rounded.GraphicEq, null, tint = Color(0xFF9BA3FF), modifier = Modifier.size(26.dp))
                     }
                     Text("Your game.\nYour audience.\nYour moment.", fontSize = 26.sp, lineHeight = 29.sp, fontWeight = FontWeight.ExtraBold)
-                    Text("Start a screen stream and keep live comments visible while you play.", color = Color(0xFFD0D8D2), fontSize = 11.sp, lineHeight = 17.sp)
+                    Text("Start a screen stream and keep live comments visible while you play.", color = Color(0xFFD0D4E8), fontSize = 11.sp, lineHeight = 17.sp)
                     Button(onClick = onOpenStudio, modifier = Modifier.fillMaxWidth().height(51.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFB7F36B), contentColor = Color(0xFF14200B)), shape = RoundedCornerShape(15.dp)) {
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF9BA3FF), contentColor = Color(0xFF10152B)), shape = RoundedCornerShape(15.dp)) {
                         Icon(Icons.Rounded.PlayArrow, null); Spacer(Modifier.width(7.dp)); Text("Open live studio", fontWeight = FontWeight.ExtraBold)
                         Spacer(Modifier.weight(1f)); Icon(Icons.Rounded.ArrowForward, null)
                     }
@@ -163,7 +163,7 @@ private fun HomeScreen(onOpenStudio: () -> Unit, onOpenYouTube: () -> Unit) {
         item {
             Surface(color = Color(0xFF111823), shape = RoundedCornerShape(20.dp)) {
                 Row(Modifier.fillMaxWidth().padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Rounded.Security, null, tint = Color(0xFFB7F36B), modifier = Modifier.size(23.dp))
+                    Icon(Icons.Rounded.Security, null, tint = Color(0xFF9BA3FF), modifier = Modifier.size(23.dp))
                     Spacer(Modifier.width(11.dp))
                     Column(Modifier.weight(1f)) {
                         Text("Private creator workspace", fontSize = 12.sp, fontWeight = FontWeight.Bold)
@@ -184,12 +184,12 @@ private fun StudioScreen(onStartCapture: (String, String, String) -> Unit, onSto
     var showKey by remember { mutableStateOf(false) }
     var quality by remember { mutableStateOf("720p") }
     var fps by remember { mutableStateOf("30 FPS") }
-    LazyColumn(Modifier.fillMaxSize().background(Color(0xFF090D13)).padding(horizontal = 19.dp),
+    LazyColumn(Modifier.fillMaxSize().background(Color(0xFF080B13)).padding(horizontal = 19.dp),
         contentPadding = PaddingValues(top = 20.dp, bottom = 30.dp), verticalArrangement = Arrangement.spacedBy(15.dp)) {
         item { BrandHeader() }
         item {
             Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                Text("BROADCAST CONTROL", color = Color(0xFFB7F36B), fontSize = 9.sp, letterSpacing = 2.sp, fontWeight = FontWeight.Bold)
+                Text("BROADCAST CONTROL", color = Color(0xFF9BA3FF), fontSize = 9.sp, letterSpacing = 2.sp, fontWeight = FontWeight.Bold)
                 Text("Live Studio", fontSize = 32.sp, fontWeight = FontWeight.ExtraBold)
                 Text("Configure your stream, then launch your game overlay.", color = Color(0xFF95A1B0), fontSize = 12.sp)
             }
@@ -199,28 +199,28 @@ private fun StudioScreen(onStartCapture: (String, String, String) -> Unit, onSto
                 border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF2A3542))) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.size(42.dp).clip(RoundedCornerShape(13.dp)).background(Color(0xFF253A28)), contentAlignment = Alignment.Center) {
-                            Icon(Icons.Rounded.ScreenShare, null, tint = Color(0xFFB7F36B), modifier = Modifier.size(22.dp))
+                        Box(Modifier.size(42.dp).clip(RoundedCornerShape(13.dp)).background(Color(0xFF282F5A)), contentAlignment = Alignment.Center) {
+                            Icon(Icons.Rounded.ScreenShare, null, tint = Color(0xFF9BA3FF), modifier = Modifier.size(22.dp))
                         }
                         Spacer(Modifier.width(11.dp))
                         Column(Modifier.weight(1f)) {
-                            Text("SCREEN BROADCAST", fontSize = 10.sp, color = Color(0xFFB7F36B), fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                            Text("SCREEN BROADCAST", fontSize = 10.sp, color = Color(0xFF9BA3FF), fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
                             Text("Android screen + audio capture", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         }
-                        Surface(color = Color(0xFF1F3023), shape = CircleShape) {
-                            Text("READY", Modifier.padding(horizontal = 9.dp, vertical = 6.dp), color = Color(0xFFB7F36B), fontSize = 8.sp, fontWeight = FontWeight.Bold)
+                        Surface(color = Color(0xFF242B50), shape = CircleShape) {
+                            Text("READY", Modifier.padding(horizontal = 9.dp, vertical = 6.dp), color = Color(0xFF9BA3FF), fontSize = 8.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                     Text("Choose a profile", color = Color(0xFF8F9BAC), fontSize = 10.sp, fontWeight = FontWeight.Bold)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         listOf("720p", "1080p").forEach { option ->
                             FilterChip(selected = quality == option, onClick = { quality = option }, label = { Text(option) },
-                                colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Color(0xFFB7F36B), selectedLabelColor = Color(0xFF14200B)))
+                                colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Color(0xFF9BA3FF), selectedLabelColor = Color(0xFF10152B)))
                         }
                         Spacer(Modifier.weight(1f))
                         listOf("30 FPS", "60 FPS").forEach { option ->
                             FilterChip(selected = fps == option, onClick = { fps = option }, label = { Text(option) },
-                                colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Color(0xFFB7F36B), selectedLabelColor = Color(0xFF14200B)))
+                                colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Color(0xFF9BA3FF), selectedLabelColor = Color(0xFF10152B)))
                         }
                     }
                     Text("Resolution and frame-rate selections are passed to the native encoder. Actual stability and supported limits depend on your device and network.", color = Color(0xFF758394), fontSize = 9.sp, lineHeight = 14.sp)
@@ -230,7 +230,7 @@ private fun StudioScreen(onStartCapture: (String, String, String) -> Unit, onSto
         item {
             Surface(color = Color(0xFF141C26), shape = RoundedCornerShape(22.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF2A3542))) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("STREAM DESTINATION", color = Color(0xFFB7F36B), fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+                    Text("STREAM DESTINATION", color = Color(0xFF9BA3FF), fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
                     Text("Paste the RTMPS URL and stream key created in your ZYVORYN YouTube workspace.", color = Color(0xFF9AA5B4), fontSize = 11.sp, lineHeight = 16.sp)
                     OutlinedTextField(value = destinationUrl, onValueChange = { destinationUrl = it; destinationError = "" },
                         modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("RTMPS destination + stream key") },
@@ -239,14 +239,14 @@ private fun StudioScreen(onStartCapture: (String, String, String) -> Unit, onSto
                         trailingIcon = { IconButton(onClick = { showKey = !showKey }) {
                             Icon(if (showKey) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility, null, tint = Color(0xFF9AA5B4))
                         } },
-                        colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Color(0xFFB7F36B), unfocusedBorderColor = Color(0xFF394554), focusedLabelColor = Color(0xFFB7F36B), cursorColor = Color(0xFFB7F36B)))
+                        colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Color(0xFF9BA3FF), unfocusedBorderColor = Color(0xFF394554), focusedLabelColor = Color(0xFF9BA3FF), cursorColor = Color(0xFF9BA3FF)))
                     if (destinationError.isNotBlank()) Text(destinationError, color = Color(0xFFFF7B83), fontSize = 11.sp)
                     Button(onClick = {
                         val cleaned = destinationUrl.trim()
                         if (!cleaned.startsWith("rtmps://") && !cleaned.startsWith("rtmp://")) destinationError = "Paste the complete RTMPS/RTMP URL, including the stream key."
                         else { destinationError = ""; onStartCapture(cleaned, quality, fps) }
                     }, modifier = Modifier.fillMaxWidth().height(52.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFB7F36B), contentColor = Color(0xFF14200B)), shape = RoundedCornerShape(15.dp)) {
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF9BA3FF), contentColor = Color(0xFF10152B)), shape = RoundedCornerShape(15.dp)) {
                         Icon(Icons.Rounded.Podcasts, null); Spacer(Modifier.width(8.dp)); Text("Start screen stream", fontWeight = FontWeight.ExtraBold)
                     }
                     OutlinedButton(onClick = onStopCapture, modifier = Modifier.fillMaxWidth().height(47.dp), shape = RoundedCornerShape(14.dp)) {
@@ -256,15 +256,15 @@ private fun StudioScreen(onStartCapture: (String, String, String) -> Unit, onSto
             }
         }
         item {
-            Surface(color = Color(0xFF18251E), shape = RoundedCornerShape(21.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF334B36))) {
+            Surface(color = Color(0xFF171D36), shape = RoundedCornerShape(21.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF343B68))) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Rounded.ChatBubble, null, tint = Color(0xFFB7F36B))
-                        Spacer(Modifier.width(8.dp)); Text("GAME COMMENT OVERLAY", fontWeight = FontWeight.ExtraBold, fontSize = 11.sp, color = Color(0xFFB7F36B))
+                        Icon(Icons.Rounded.ChatBubble, null, tint = Color(0xFF9BA3FF))
+                        Spacer(Modifier.width(8.dp)); Text("GAME COMMENT OVERLAY", fontWeight = FontWeight.ExtraBold, fontSize = 11.sp, color = Color(0xFF9BA3FF))
                     }
-                    Text("Viewer comments appear in a slim transparent bar at the top. The bar is touch-through, so your game controls remain usable.", fontSize = 11.sp, color = Color(0xFFB8C6BA), lineHeight = 17.sp)
+                    Text("Viewer comments appear in a slim transparent bar at the top. The bar is touch-through, so your game controls remain usable.", fontSize = 11.sp, color = Color(0xFFB8BED8), lineHeight = 17.sp)
                     Button(onClick = onOpenOverlay, modifier = Modifier.fillMaxWidth().height(49.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFB7F36B), contentColor = Color(0xFF14200B)), shape = RoundedCornerShape(14.dp)) {
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF9BA3FF), contentColor = Color(0xFF10152B)), shape = RoundedCornerShape(14.dp)) {
                         Icon(Icons.Rounded.Widgets, null); Spacer(Modifier.width(8.dp)); Text("Preview overlay controls", fontWeight = FontWeight.Bold)
                     }
                 }
@@ -283,9 +283,9 @@ private fun YouTubeScreen() {
         item { InfoCard("Your YouTube connection", "Manage the connected channel, permissions and live event setup in the ZYVORYN web workspace. Native Android token sync is not enabled yet, so this app will not display a guessed connected state.") }
         item {
             Button(
-                onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://stryva-web.vercel.app"))) },
+                onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://zyvoryn-web.vercel.app"))) },
                 modifier = Modifier.fillMaxWidth().height(54.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFB7F36B), contentColor = Color(0xFF14200B)),
+                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF9BA3FF), contentColor = Color(0xFF10152B)),
                 shape = RoundedCornerShape(15.dp)
             ) {
                 Icon(Icons.Rounded.OpenInBrowser, null)
@@ -299,11 +299,11 @@ private fun YouTubeScreen() {
 
 @Composable
 private fun ToolsScreen(onOpenOverlay: () -> Unit) {
-    LazyColumn(Modifier.fillMaxSize().background(Color(0xFF090D13)).padding(horizontal = 19.dp),
+    LazyColumn(Modifier.fillMaxSize().background(Color(0xFF080B13)).padding(horizontal = 19.dp),
         contentPadding = PaddingValues(top = 20.dp, bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(15.dp)) {
         item { BrandHeader() }
         item {
-            Text("CREATOR TOOLKIT", color = Color(0xFFB7F36B), fontSize = 9.sp, letterSpacing = 2.sp, fontWeight = FontWeight.Bold)
+            Text("CREATOR TOOLKIT", color = Color(0xFF9BA3FF), fontSize = 9.sp, letterSpacing = 2.sp, fontWeight = FontWeight.Bold)
             Text("Tools & overlays", fontSize = 30.sp, fontWeight = FontWeight.ExtraBold)
             Text("Keep the controls you need close while you play.", color = Color(0xFF95A1B0), fontSize = 12.sp)
         }
@@ -312,7 +312,7 @@ private fun ToolsScreen(onOpenOverlay: () -> Unit) {
         item { InfoCard("Text overlay", "Place a custom text label over your stream. You can move or hide it without stopping the encoder.") }
         item {
             Button(onClick = onOpenOverlay, modifier = Modifier.fillMaxWidth().height(53.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFB7F36B), contentColor = Color(0xFF14200B)), shape = RoundedCornerShape(15.dp)) {
+                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF9BA3FF), contentColor = Color(0xFF10152B)), shape = RoundedCornerShape(15.dp)) {
                 Icon(Icons.Rounded.Widgets, null); Spacer(Modifier.width(8.dp)); Text("Open floating controls", fontWeight = FontWeight.ExtraBold)
             }
         }
@@ -335,7 +335,7 @@ private fun DashboardTile(title: String, subtitle: String, icon: androidx.compos
     Surface(onClick = onClick, modifier = modifier, color = Color(0xFF151D28), shape = RoundedCornerShape(19.dp),
         border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF283443))) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Icon(icon, null, tint = Color(0xFFB7F36B), modifier = Modifier.size(25.dp))
+            Icon(icon, null, tint = Color(0xFF9BA3FF), modifier = Modifier.size(25.dp))
             Text(title, fontWeight = FontWeight.Bold, fontSize = 12.sp)
             Text(subtitle, color = Color(0xFF8F9BAC), fontSize = 9.sp)
         }
@@ -363,7 +363,7 @@ private fun ConnectionCard(title: String, subtitle: String, icon: androidx.compo
 private fun MiniCard(title: String, icon: androidx.compose.ui.graphics.vector.ImageVector, modifier: Modifier = Modifier) {
     Surface(modifier = modifier, color = Color(0xFF151A23), shape = RoundedCornerShape(18.dp)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Icon(icon, null, tint = Color(0xFFB7F36B), modifier = Modifier.size(24.dp))
+            Icon(icon, null, tint = Color(0xFF9BA3FF), modifier = Modifier.size(24.dp))
             Text(title, fontWeight = FontWeight.Bold, fontSize = 13.sp)
         }
     }
@@ -383,7 +383,7 @@ private fun InfoCard(title: String, body: String) {
 @Composable
 private fun UpdateCard() {
     val context = LocalContext.current
-    val prefs = remember { context.getSharedPreferences("stryva_updates", android.content.Context.MODE_PRIVATE) }
+    val prefs = remember { context.getSharedPreferences("zyvoryn_updates", android.content.Context.MODE_PRIVATE) }
     var autoDownload by remember { mutableStateOf(prefs.getBoolean("auto_download", false)) }
     var status by remember { mutableStateOf("Updates are checked securely against official ZYVORYN releases.") }
     var checking by remember { mutableStateOf(false) }
@@ -484,11 +484,11 @@ private fun UpdateCard() {
     Surface(color = Color(0xFF151A23), shape = RoundedCornerShape(18.dp)) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Rounded.SystemUpdate, null, tint = Color(0xFFB7F36B))
+                Icon(Icons.Rounded.SystemUpdate, null, tint = Color(0xFF9BA3FF))
                 Spacer(Modifier.width(8.dp))
                 Text("App updates", fontWeight = FontWeight.Bold)
                 Spacer(Modifier.weight(1f))
-                Text("BETA", color = Color(0xFFB7F36B), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                Text("BETA", color = Color(0xFF9BA3FF), fontSize = 10.sp, fontWeight = FontWeight.Bold)
             }
             Text(status, color = Color(0xFF9AA3B2), fontSize = 12.sp, lineHeight = 18.sp)
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -505,17 +505,17 @@ private fun UpdateCard() {
                             else "Automatic downloads are off. You can check and download updates manually."
                         if (it) scope.launch { checkAndMaybeDownload() }
                     },
-                    colors = SwitchDefaults.colors(checkedThumbColor = Color(0xFF14200B), checkedTrackColor = Color(0xFFB7F36B))
+                    colors = SwitchDefaults.colors(checkedThumbColor = Color(0xFF10152B), checkedTrackColor = Color(0xFF9BA3FF))
                 )
             }
             Button(
                 onClick = { if (!checking) scope.launch { checkAndMaybeDownload() } },
                 modifier = Modifier.fillMaxWidth(),
                 enabled = !checking,
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFB7F36B), contentColor = Color(0xFF14200B)),
+                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF9BA3FF), contentColor = Color(0xFF10152B)),
                 shape = RoundedCornerShape(13.dp)
             ) {
-                if (checking) CircularProgressIndicator(Modifier.size(17.dp), strokeWidth = 2.dp, color = Color(0xFF14200B))
+                if (checking) CircularProgressIndicator(Modifier.size(17.dp), strokeWidth = 2.dp, color = Color(0xFF10152B))
                 else Icon(Icons.Rounded.Refresh, null)
                 Spacer(Modifier.width(8.dp))
                 Text(if (checking) "Checking..." else "Check for updates")
@@ -540,7 +540,7 @@ private fun UpdateCard() {
                         }
                     },
                     modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFB7F36B), contentColor = Color(0xFF14200B)),
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF9BA3FF), contentColor = Color(0xFF10152B)),
                     shape = RoundedCornerShape(13.dp)
                 ) {
                     Icon(Icons.Rounded.InstallMobile, null)
