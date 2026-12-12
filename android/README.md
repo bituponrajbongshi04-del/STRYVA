@@ -1,4 +1,4 @@
-# STRYVA Android
+# ZYVORYN Android
 
 Native Kotlin + Jetpack Compose Android application.
 
@@ -6,7 +6,7 @@ Native Kotlin + Jetpack Compose Android application.
 Open the `android/` directory as a Gradle project. Use JDK 17 and Android SDK Platform 35.
 
 ## Implemented in the current source
-- Native Compose creator workspace with animated navigation and STRYVA branding.
+- Native Compose creator workspace with animated navigation and ZYVORYN branding.
 - User-invoked floating studio bubble, movable over other apps, with translucent CHAT and TEXT panels and adjustable panel opacity.
 - Foreground-service notification and explicit close action for the floating controls.
 - Text label overlay that can be shown or hidden above other apps.
@@ -19,10 +19,10 @@ Open the `android/` directory as a Gradle project. Use JDK 17 and Android SDK Pl
 - In-app update checker with opt-in background APK download, a 12-hour WorkManager release check, and user-confirmed installation.
 
 ## YouTube workflow
-The STRYVA website can separately authorize YouTube Live, create a YouTube broadcast and stream, and return an RTMPS destination to the signed-in owner. Copy that destination into the Android Studio's destination field. Creating the event does not itself make the stream live; the encoder must connect and YouTube must confirm/allow the broadcast. Live chat read/send endpoints are implemented on the website, but native Android session sync and chat delivery are still pending.
+The ZYVORYN website can separately authorize YouTube Live, create a YouTube broadcast and stream, and return an RTMPS destination to the signed-in owner. Copy that destination into the Android Studio's destination field. Creating the event does not itself make the stream live; the encoder must connect and YouTube must confirm/allow the broadcast. Live chat read/send endpoints are implemented on the website, but native Android session sync and chat delivery are still pending.
 
 ## Still required before production release
-- Native STRYVA sign-in and secure session exchange with the website account.
+- Native ZYVORYN sign-in and secure session exchange with the website account.
 - Automatic handoff of the YouTube-created RTMPS destination to Android without manual copy/paste.
 - Native overlay chat connection to the authenticated YouTube Live Chat API.
 - Runtime/device testing across Android versions, manufacturers, rotations, audio policies, and network changes.
