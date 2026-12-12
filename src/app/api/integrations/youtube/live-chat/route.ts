@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 import { decryptSecret, encryptSecret } from "@/lib/youtube-crypto";
+import { getSupabaseServiceClient } from "@/lib/supabase/admin";
 import { enforceRateLimit } from "@/lib/security";
 
 export const runtime = "nodejs";
@@ -10,8 +11,8 @@ const headers = { "Cache-Control": "private, no-store, max-age=0", Vary: "Cookie
 const json = (body: unknown, status = 200) => NextResponse.json(body, { status, headers });
 
 async function ownerToken(userId: string) {
-  const supabase = await getSupabaseServerClient();
-  const { data: connection, error } = await supabase.from("youtube_connections")
+  const admin = getSupabaseServiceClient();
+  const { data: connection, error } = await admin.from("youtube_connections")
     .select("encrypted_access_token,encrypted_refresh_token,access_token_expires_at,granted_scopes")
     .eq("user_id", userId).maybeSingle();
   if (error || !connection) throw new Error("Connect your YouTube channel first.");
@@ -41,7 +42,7 @@ async function ownerToken(userId: string) {
     const refreshed = await response.json() as { access_token?: string; expires_in?: number; refresh_token?: string };
     if (!refreshed.access_token) throw new Error("Google did not refresh YouTube access.");
     token = refreshed.access_token;
-    const { error: updateError } = await supabase.from("youtube_connections").update({
+    const { error: updateError } = await admin.from("youtube_connections").update({
       encrypted_access_token: encryptSecret(token),
       ...(refreshed.refresh_token ? { encrypted_refresh_token: encryptSecret(refreshed.refresh_token) } : {}),
       access_token_expires_at: new Date(Date.now() + Math.max(60, refreshed.expires_in ?? 3600) * 1000).toISOString(),
