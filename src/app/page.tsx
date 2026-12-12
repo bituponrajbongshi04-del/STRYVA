@@ -114,6 +114,7 @@ export default function Home() {
     const authMessages: Record<string, string> = {
       google_unavailable: "Google sign-in is not available yet. Check the ZYVORYN Google provider configuration.",
       google_not_configured: "ZYVORYN identity settings are missing. Please contact the administrator.",
+      signups_paused: "New account creation is temporarily paused. Please try again later.",
       callback_error: "Google sign-in could not be completed. Try again after checking the OAuth redirect settings.",
       signin_required: "Sign in to ZYVORYN before connecting a destination.",
     };
@@ -329,7 +330,7 @@ export default function Home() {
     {mobile && <button className="sidebar-scrim" aria-label="Close navigation" onClick={() => setMobile(false)}/>}
 
     <section className="main">
-      <header className="topbar"><button className="menu-btn" onClick={() => setMobile(true)} aria-label="Open navigation" aria-expanded={mobile}><Menu/></button><div className="crumb">Workspace <span>/</span> <b>{active}</b></div><div className="top-actions"><button className="icon-btn" onClick={() => setActive("Stream manager")} title="Find streams"><Search size={18}/></button><button className="icon-btn" onClick={() => setNotice("You're all caught up.")} title="Notifications"><Bell size={18}/></button>{user ? <button className="top-avatar" onClick={() => setActive("Preferences")} title={user.email || "Signed-in account"}><AccountAvatar src={profile?.avatar_url || user?.avatar} initials={initials} className="avatar top-account-avatar" /></button> : <button className="signin-top" onClick={() => window.location.assign("/auth/google")}>Sign in <ArrowUpRight size={13}/></button>}</div></header>
+      <header className="topbar"><button className="menu-btn" onClick={() => setMobile(true)} aria-label="Open navigation" aria-expanded={mobile}><Menu/></button><div className="crumb">Workspace <span>/</span> <b>{active}</b></div><div className="top-actions"><button className="icon-btn" onClick={() => setActive("Stream manager")} title="Find streams"><Search size={18}/></button><button className="icon-btn" onClick={() => setNotice("You\'re all caught up.")} title="Notifications"><Bell size={18}/></button>{user ? <button className="top-avatar" onClick={() => setActive("Preferences")} title={user.email || "Signed-in account"}><AccountAvatar src={profile?.avatar_url || user?.avatar} initials={initials} className="avatar top-account-avatar" /></button> : <div className="auth-top-actions"><a className="signin-top" href="/login">Log in</a><a className="signup-top" href="/signup">Create account <ArrowUpRight size={13}/></a></div>}</div></header>
       <div className="content">
         {error && <div className="notice error"><X size={15}/>{error}<button onClick={() => setError("")}><X size={14}/></button></div>}
         {notice && <div className="notice success"><Check size={15}/>{notice}<button onClick={() => setNotice("")}><X size={14}/></button></div>}
