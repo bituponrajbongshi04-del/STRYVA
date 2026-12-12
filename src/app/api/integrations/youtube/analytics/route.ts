@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 import { decryptSecret, encryptSecret } from "@/lib/youtube-crypto";
+import { getSupabaseServiceClient } from "@/lib/supabase/admin";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -16,7 +17,8 @@ export async function GET() {
     const { data: { user }, error: authError } = await supabase.auth.getUser();
     if (authError || !user) return json({ error: "Sign in required." }, 401);
 
-    const { data: connection, error } = await supabase.from("youtube_connections")
+    const admin = getSupabaseServiceClient();
+    const { data: connection, error } = await admin.from("youtube_connections")
       .select("channel_id,channel_title,channel_handle,encrypted_access_token,encrypted_refresh_token,access_token_expires_at")
       .eq("user_id", user.id).maybeSingle();
     if (error) return json({ error: "Could not load the YouTube connection." }, 500);
@@ -43,7 +45,7 @@ export async function GET() {
       const refreshed = await refreshResponse.json() as { access_token?: string; expires_in?: number; refresh_token?: string };
       if (!refreshed.access_token) return json({ error: "Google did not refresh the YouTube access token." }, 502);
       accessToken = refreshed.access_token;
-      const { error: updateError } = await supabase.from("youtube_connections").update({
+      const { error: updateError } = await admin.from("youtube_connections").update({
         encrypted_access_token: encryptSecret(accessToken),
         ...(refreshed.refresh_token ? { encrypted_refresh_token: encryptSecret(refreshed.refresh_token) } : {}),
         access_token_expires_at: new Date(Date.now() + Math.max(60, refreshed.expires_in ?? 3600) * 1000).toISOString(),
