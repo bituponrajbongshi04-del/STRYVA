@@ -1,12 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
-<title>STRYVA signal mark</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title desc">
+<title>ZYVORYN brand symbol</title><desc>A custom luminous Z ribbon with a play core and broadcast signal arcs.</desc>
 <defs>
- <linearGradient id="g" x1="15" y1="12" x2="112" y2="116" gradientUnits="userSpaceOnUse"><stop stop-color="#e4ff9b"/><stop offset=".48" stop-color="#b9f36f"/><stop offset="1" stop-color="#59b99b"/></linearGradient>
- <linearGradient id="edge" x1="26" y1="20" x2="104" y2="108" gradientUnits="userSpaceOnUse"><stop stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+ <linearGradient id="bg" x1="8" y1="6" x2="120" y2="124" gradientUnits="userSpaceOnUse"><stop stop-color="#172b27"/><stop offset="1" stop-color="#081310"/></linearGradient>
+ <linearGradient id="z" x1="23" y1="24" x2="108" y2="105" gradientUnits="userSpaceOnUse"><stop stop-color="#e2ff68"/><stop offset=".42" stop-color="#a8ff45"/><stop offset=".76" stop-color="#21e0a2"/><stop offset="1" stop-color="#25b9c9"/></linearGradient>
+ <linearGradient id="shine" x1="30" y1="24" x2="95" y2="97" gradientUnits="userSpaceOnUse"><stop stop-color="#fff" stop-opacity=".78"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+ <filter id="glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 </defs>
-<rect x="5" y="5" width="118" height="118" rx="34" fill="#10201c"/>
-<rect x="5.7" y="5.7" width="116.6" height="116.6" rx="33.3" fill="none" stroke="#d9ff9b" stroke-opacity=".22" stroke-width="1.4"/>
-<path d="M35 39.5c7.8-8.8 18.4-13.2 31.8-13.2 10.4 0 19.2 2.6 26.4 7.9L80.7 47.1c-4.1-2.8-8.8-4.2-14.2-4.2-6.1 0-10.9 1.8-14.3 5.3-3.5 3.5-5.2 8.3-5.2 14.3 0 6.3 1.8 11.1 5.5 14.5 3.7 3.4 8.7 5.1 15.1 5.1 5.7 0 10.5-1.4 14.5-4.3l12.2 13c-7.3 5.7-16.6 8.6-27.9 8.6-13.8 0-24.7-4.1-32.7-12.3-8-8.2-12-19.1-12-32.6 0-12.8 4.4-23.1 13.3-31z" fill="url(#g)"/>
-<path d="M47 65.2h8.4l7.1-15.1 8.3 28.1 7.4-16h9.2" fill="none" stroke="#10201c" stroke-width="6.4" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M35 39.5c7.8-8.8 18.4-13.2 31.8-13.2" fill="none" stroke="url(#edge)" stroke-width="2.4" stroke-linecap="round"/>
+<rect x="4" y="4" width="120" height="120" rx="34" fill="url(#bg)"/>
+<rect x="4.7" y="4.7" width="118.6" height="118.6" rx="33.3" fill="none" stroke="#caff88" stroke-opacity=".22" stroke-width="1.4"/>
+<g fill="none" stroke="url(#z)" stroke-width="7" stroke-linecap="round" filter="url(#glow)">
+ <path d="M22 39a22 22 0 0 1 19-19"/><path d="M25 53a35 35 0 0 1 30-30"/>
+ <path d="M106 89a22 22 0 0 1-19 19"/><path d="M103 75a35 35 0 0 1-30 30"/>
+</g>
+<path d="M31 38.5c0-4.1 4.5-6.5 8-4.3l47.2 29.6c3.2 2 3.2 6.7 0 8.7L39 102.1c-3.5 2.2-8-.2-8-4.3V38.5Z" fill="url(#z)" filter="url(#glow)"/>
+<path d="m52 49 30 19-30 19V49Z" fill="#0b211a" opacity=".96"/>
+<path d="M39 35c18-7 38-3 53 9" fill="none" stroke="url(#shine)" stroke-width="2.2" stroke-linecap="round"/>
+<circle cx="100" cy="27" r="3" fill="#eaff9b"/><circle cx="100" cy="27" r="8" fill="#d7ff7c" opacity=".16"/>
 </svg>
