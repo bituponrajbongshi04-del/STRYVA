@@ -845,3 +845,19 @@ html,body{max-width:100%;overflow-x:hidden}
 @media(prefers-reduced-motion:reduce){
   .brand-mark-image,.auth-brand img,.admin-brand img,.footer-brand img,.preview-orb img,.hero-brand-lockup img,.hero-brand-lockup b,.hero-brand-lockup small,.orbit-one,.orbit-two,.hero-art::before,.float-card,.art-caption{animation-duration:12s!important}
 }
+
+
+/* Brand frame: keep the mark crisp and stationary; animate only ambient UI elements. */
+.auth-brand img,.admin-brand img,.footer-brand img,.brand-mark-image,.preview-orb img{
+  width:42px;height:42px;object-fit:contain;display:block;flex:0 0 auto;
+  padding:4px;border:1px solid rgba(137,255,153,.42);border-radius:9px;
+  background:linear-gradient(145deg,rgba(17,35,27,.96),rgba(5,18,17,.96));
+  box-shadow:0 0 0 1px rgba(0,224,190,.08),0 0 18px rgba(0,220,170,.12);
+  animation:none!important;transform:none!important;
+}
+.auth-brand img,.admin-brand img{width:40px;height:40px}
+.footer-brand img{width:30px;height:30px}
+.preview-orb img{width:76px;height:76px;padding:7px;border-radius:12px}
+@media(prefers-reduced-motion:reduce){
+  .auth-brand img,.admin-brand img,.footer-brand img,.brand-mark-image,.preview-orb img{animation:none!important}
+}
