@@ -498,6 +498,9 @@ function CaptureStudio({ watermark = true }: { watermark?: boolean }) {
       const recorder = new MediaRecorder(composed, mime ? { mimeType: mime } : undefined);
       recorder.ondataavailable = event => { if (event.data.size) chunksRef.current.push(event.data); };
       recorder.onstop = () => {
+        if (animationRef.current !== null) cancelAnimationFrame(animationRef.current);
+        animationRef.current = null;
+        composed.getTracks().forEach(track => track.stop());
         const blob = new Blob(chunksRef.current, { type: recorder.mimeType || "video/webm" });
         if (recordingUrlRef.current) URL.revokeObjectURL(recordingUrlRef.current);
         const url = URL.createObjectURL(blob);
