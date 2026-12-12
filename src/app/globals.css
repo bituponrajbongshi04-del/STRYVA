@@ -21,7 +21,7 @@
 @keyframes recordPulse{50%{opacity:.35}}
 
 
-/* STRYVA visual identity v2 — responsive workspace and independent visual language */
+/* ZYVORYN visual identity v2 — responsive workspace and independent visual language */
 :root{--bg:#080d0f;--panel:#10191b;--line:#243437;--muted:#91a3a2;--text:#edf7f2;--blue:#c6ff5e}
 body{background:radial-gradient(ellipse at 72% -18%,#183b35 0%,transparent 38%),#080d0f;color:var(--text)}
 .shell{min-height:100svh}
@@ -142,7 +142,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #d1ff7d;outline-offset:3p
 }
 
 
-/* STRYVA responsive assurance + signature motion system */
+/* ZYVORYN responsive assurance + signature motion system */
 html,body{width:100%;max-width:100%;overflow-x:clip}
 body{min-width:320px}
 .shell,.main,.content,.studio-grid,.panel,.hero,.welcome-row,.page-heading{min-width:0;max-width:100%}
@@ -169,21 +169,21 @@ img,video,canvas,svg{max-width:100%}
 .nav-item span{min-width:0;overflow-wrap:anywhere}
 .sidebar-scrim{touch-action:pan-y}
 .menu-btn{width:38px;height:38px;display:none;align-items:center;justify-content:center;border-radius:10px}
-.orb-core{animation:stryvaCoreBreath 7s ease-in-out infinite,stryvaCoreTilt 13s ease-in-out infinite}
-.hero-art::before{content:"";position:absolute;width:min(78%,360px);aspect-ratio:1;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 42%,#c6ff5e18 48%,#7de8bd55 52%,transparent 60% 100%);filter:blur(15px);animation:stryvaSignalOrbit 18s linear infinite}
-.orbit-one{animation:stryvaOrbitA 17s ease-in-out infinite}
-.orbit-two{animation:stryvaOrbitB 23s ease-in-out infinite}
-.float-card{animation:stryvaFloat 6s ease-in-out infinite}
+.orb-core{animation:zyvorynCoreBreath 7s ease-in-out infinite,zyvorynCoreTilt 13s ease-in-out infinite}
+.hero-art::before{content:"";position:absolute;width:min(78%,360px);aspect-ratio:1;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 42%,#c6ff5e18 48%,#7de8bd55 52%,transparent 60% 100%);filter:blur(15px);animation:zyvorynSignalOrbit 18s linear infinite}
+.orbit-one{animation:zyvorynOrbitA 17s ease-in-out infinite}
+.orbit-two{animation:zyvorynOrbitB 23s ease-in-out infinite}
+.float-card{animation:zyvorynFloat 6s ease-in-out infinite}
 .signal-card{animation-delay:-2.8s}
 .hero{isolation:isolate}
-.hero::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:linear-gradient(115deg,transparent 25%,#d8ff8310 48%,transparent 66%);transform:translateX(-120%);animation:stryvaSweep 11s ease-in-out infinite}
-@keyframes stryvaCoreBreath{0%,100%{box-shadow:0 0 35px #9bff9250,inset 0 1px #ffffff80}50%{box-shadow:0 0 78px #9bff9290,inset 0 1px #ffffffb0}}
-@keyframes stryvaCoreTilt{0%,100%{transform:rotate(-10deg) translateY(0)}50%{transform:rotate(4deg) translateY(-7px)}}
-@keyframes stryvaSignalOrbit{to{transform:rotate(360deg)}}
-@keyframes stryvaOrbitA{0%,100%{transform:rotate(-24deg) scale(1)}50%{transform:rotate(-8deg) scale(1.06)}}
-@keyframes stryvaOrbitB{0%,100%{transform:rotate(34deg) scale(1)}50%{transform:rotate(48deg) scale(.96)}}
-@keyframes stryvaFloat{0%,100%{translate:0 0}50%{translate:0 -6px}}
-@keyframes stryvaSweep{0%,70%,100%{transform:translateX(-120%)}84%{transform:translateX(120%)}}
+.hero::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:linear-gradient(115deg,transparent 25%,#d8ff8310 48%,transparent 66%);transform:translateX(-120%);animation:zyvorynSweep 11s ease-in-out infinite}
+@keyframes zyvorynCoreBreath{0%,100%{box-shadow:0 0 35px #9bff9250,inset 0 1px #ffffff80}50%{box-shadow:0 0 78px #9bff9290,inset 0 1px #ffffffb0}}
+@keyframes zyvorynCoreTilt{0%,100%{transform:rotate(-10deg) translateY(0)}50%{transform:rotate(4deg) translateY(-7px)}}
+@keyframes zyvorynSignalOrbit{to{transform:rotate(360deg)}}
+@keyframes zyvorynOrbitA{0%,100%{transform:rotate(-24deg) scale(1)}50%{transform:rotate(-8deg) scale(1.06)}}
+@keyframes zyvorynOrbitB{0%,100%{transform:rotate(34deg) scale(1)}50%{transform:rotate(48deg) scale(.96)}}
+@keyframes zyvorynFloat{0%,100%{translate:0 0}50%{translate:0 -6px}}
+@keyframes zyvorynSweep{0%,70%,100%{transform:translateX(-120%)}84%{transform:translateX(120%)}}
 @media(min-width:721px){
   .sidebar{position:sticky;top:0;height:100dvh;max-height:100dvh;min-height:0;overflow-x:hidden;overflow-y:auto;flex:0 0 248px}
   .main{width:calc(100% - 248px);max-width:calc(100% - 248px)}
@@ -202,7 +202,7 @@ img,video,canvas,svg{max-width:100%}
   .menu-btn{display:inline-flex;flex:0 0 38px}
   .sidebar{position:fixed;inset:0 auto 0 0;z-index:40;width:min(300px,88vw);height:100dvh;max-height:100dvh;min-height:0;overflow-x:hidden;overflow-y:auto;transform:translateX(-105%);transition:transform .32s cubic-bezier(.2,.8,.2,1);padding:calc(16px + env(safe-area-inset-top)) 14px calc(16px + env(safe-area-inset-bottom));box-shadow:24px 0 70px #0009}
   .sidebar.open{left:0;transform:translateX(0)}
-  .sidebar-scrim{position:fixed;inset:0;z-index:35;display:block;opacity:1;animation:stryvaScrimIn .22s ease both}
+  .sidebar-scrim{position:fixed;inset:0;z-index:35;display:block;opacity:1;animation:zyvorynScrimIn .22s ease both}
   .main{width:100%;max-width:100%;min-width:0}
   .topbar{width:100%;max-width:100%;padding-inline:12px;gap:8px}
   .crumb{flex:1}
@@ -255,13 +255,13 @@ img,video,canvas,svg{max-width:100%}
   .preview-actions{grid-template-columns:1fr}
   .preview-actions .primary-btn{grid-column:auto}
 }
-@keyframes stryvaScrimIn{from{opacity:0}to{opacity:1}}
+@keyframes zyvorynScrimIn{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
 
 
-/* STRYVA finishing pass: contained wordmark, natural microcopy, tactile motion */
+/* ZYVORYN finishing pass: contained wordmark, natural microcopy, tactile motion */
 html,body,button,a,input,textarea,select{-webkit-tap-highlight-color:transparent}
 button,a{-webkit-touch-callout:none}
 button{touch-action:manipulation}
@@ -270,11 +270,11 @@ button:active:not(:disabled){transform:scale(.975)}
 button:focus:not(:focus-visible),a:focus:not(:focus-visible){outline:none}
 button:focus-visible,a:focus-visible{outline:2px solid #c6ff5e;outline-offset:3px}
 .primary-btn:hover,.secondary-btn:hover,.hero-btn:hover{box-shadow:0 9px 28px #baff5c20}
-.quick-card,.panel,.stat-card,.integration-card{animation:stryvaPanelArrive .55s cubic-bezier(.2,.75,.25,1) both}
+.quick-card,.panel,.stat-card,.integration-card{animation:zyvorynPanelArrive .55s cubic-bezier(.2,.75,.25,1) both}
 .quick-card:nth-child(2),.stat-card:nth-child(2){animation-delay:.055s}
 .quick-card:nth-child(3),.stat-card:nth-child(3){animation-delay:.11s}
 .stat-card:nth-child(4){animation-delay:.16s}
-@keyframes stryvaPanelArrive{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@keyframes zyvorynPanelArrive{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
 .nav-item{transition:background .2s ease,color .2s ease,transform .2s ease}
 .nav-item:hover{transform:translateX(3px);background:#1a2b27}
 .hero-btn{transition:transform .22s ease,box-shadow .22s ease,background .22s ease}
@@ -313,7 +313,7 @@ footer>span{min-width:0;overflow-wrap:anywhere}
 }
 
 
-/* STRYVA footer containment: keep every footer item inside narrow viewports */
+/* ZYVORYN footer containment: keep every footer item inside narrow viewports */
 .main{min-width:0;overflow-x:clip}
 .content,footer{min-width:0;max-width:100%}
 footer{
@@ -423,7 +423,7 @@ footer a{
 @media(max-width:600px){.legal-shell{padding:0 18px}.legal-content{padding:40px 0 34px}.legal-content p,.legal-content li{font-size:12px}.support-card{padding:18px}}
 
 
-/* STRYVA footer + schedule visibility fix */
+/* ZYVORYN footer + schedule visibility fix */
 footer{
   display:grid;
   grid-template-columns:minmax(0,1fr) auto auto auto auto;
@@ -484,7 +484,7 @@ footer a{min-width:0;white-space:nowrap;justify-self:end;margin:0}
 }
 
 
-/* STRYVA final footer layout: one aligned footer, never scattered links */
+/* ZYVORYN final footer layout: one aligned footer, never scattered links */
 .main{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
 .content{flex:1 0 auto}
 footer{
@@ -552,7 +552,7 @@ footer a:hover{color:#d0ff82!important}
 @media(prefers-reduced-motion:reduce){footer a{transition:none!important}}
 
 
-/* STRYVA signature brand and verified account identity */
+/* ZYVORYN signature brand and verified account identity */
 .brand{gap:11px}
 .brand-mark-image{display:block;width:39px;height:39px;flex:0 0 39px;object-fit:contain;border-radius:12px;filter:drop-shadow(0 5px 14px #baff5c25)}
 .footer-brand{display:flex!important;align-items:center;gap:8px;min-width:0}
