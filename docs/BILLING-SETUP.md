@@ -5,7 +5,7 @@
 - RLS allows each signed-in user to read only their own subscription.
 - Browser clients cannot write subscription state.
 - Checkout is created server-side from an allowlisted plan and interval.
-- Paddle webhook signatures are checked against the raw request body with a five-minute timestamp tolerance.
+- Paddle webhook signatures are checked against the raw request body with a five-second timestamp tolerance.
 - Webhook event IDs are recorded for idempotency.
 - Only verified provider events update subscription status.
 - The customer portal uses short-lived authenticated Paddle portal sessions.
