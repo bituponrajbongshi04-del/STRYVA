@@ -1,11 +1,19 @@
 import { createHash, randomBytes } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
+import { enforceRateLimit } from "@/lib/security";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function GET(request: NextRequest) {
+  try {
+  if (!(await enforceRateLimit(request, "youtube_oauth_start", 10, 900))) {
+    return NextResponse.json({ error: "Too many connection attempts. Please wait and try again." }, { status: 429, headers: { "Retry-After": "900", "Cache-Control": "no-store" } });
+  }
+  } catch {
+    return NextResponse.json({ error: "Security checks are temporarily unavailable. Please retry shortly." }, { status: 503, headers: { "Cache-Control": "no-store" } });
+  }
   const supabase = await getSupabaseServerClient();
   const { data: { user }, error } = await supabase.auth.getUser();
   const siteUrl = process.env.STRYVA_SITE_URL || new URL(request.url).origin;
