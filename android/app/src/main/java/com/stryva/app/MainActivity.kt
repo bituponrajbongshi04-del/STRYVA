@@ -97,7 +97,7 @@ class MainActivity : ComponentActivity() {
                           Object.defineProperty(clipboard, 'writeText', {
                             configurable: true,
                             value: function(value) {
-                              if (typeof value === 'string' && /^rtmps?:\\/\\//i.test(value) && window.ZyvorynNative) {
+                              if (typeof value === 'string' && /^rtmps?:\/\//i.test(value) && window.ZyvorynNative) {
                                 const container = document.activeElement && document.activeElement.closest
                                   ? document.activeElement.closest('.generated-copy') : null;
                                 const target = container || document.querySelector('.generated-copy');
