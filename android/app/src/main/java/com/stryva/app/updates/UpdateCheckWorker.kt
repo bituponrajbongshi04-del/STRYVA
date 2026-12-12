@@ -67,8 +67,8 @@ class UpdateCheckWorker(appContext: Context, params: WorkerParameters) : Corouti
             }
 
             val request = DownloadManager.Request(Uri.parse(apkUrl))
-                .setTitle("STRYVA $tag update")
-                .setDescription("Downloading the official STRYVA update in the background")
+                .setTitle("ZYVORYN $tag update")
+                .setDescription("Downloading the official ZYVORYN update in the background")
                 .setMimeType("application/vnd.android.package-archive")
                 .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
                 .setAllowedOverMetered(true)
@@ -76,7 +76,7 @@ class UpdateCheckWorker(appContext: Context, params: WorkerParameters) : Corouti
                 .setDestinationInExternalFilesDir(
                     applicationContext,
                     Environment.DIRECTORY_DOWNLOADS,
-                    "STRYVA-$tag.apk"
+                    "ZYVORYN-$tag.apk"
                 )
             val id = manager.enqueue(request)
             prefs.edit().putLong("download_id", id).putString("download_tag", tag).apply()
