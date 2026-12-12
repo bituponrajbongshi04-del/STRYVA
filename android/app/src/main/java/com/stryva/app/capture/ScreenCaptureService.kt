@@ -40,18 +40,22 @@ class ScreenCaptureService : Service(), ConnectChecker {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        if (intent?.action == ACTION_STOP) {
+        val launchIntent = intent ?: run {
+            stopSelf()
+            return START_NOT_STICKY
+        }
+        if (launchIntent.action == ACTION_STOP) {
             stopStreaming()
             return START_NOT_STICKY
         }
 
         startForegroundCompat()
-        val endpoint = intent?.getStringExtra(EXTRA_ENDPOINT)?.trim().orEmpty()
-        val code = intent?.getIntExtra(EXTRA_RESULT_CODE, 0) ?: 0
+        val endpoint = launchIntent.getStringExtra(EXTRA_ENDPOINT)?.trim().orEmpty()
+        val code = launchIntent.getIntExtra(EXTRA_RESULT_CODE, 0) ?: 0
         val data = if (Build.VERSION.SDK_INT >= 33) {
-            intent?.getParcelableExtra(EXTRA_RESULT_DATA, Intent::class.java)
+            launchIntent.getParcelableExtra(EXTRA_RESULT_DATA, Intent::class.java)
         } else {
-            @Suppress("DEPRECATION") intent?.getParcelableExtra(EXTRA_RESULT_DATA)
+            @Suppress("DEPRECATION") launchIntent.getParcelableExtra(EXTRA_RESULT_DATA)
         }
         if (endpoint.isBlank() || (!endpoint.startsWith("rtmps://") && !endpoint.startsWith("rtmp://")) || code == 0 || data == null) {
             publishStreamState(false)
@@ -67,8 +71,8 @@ class ScreenCaptureService : Service(), ConnectChecker {
                 ?: throw IllegalStateException("Android did not grant screen capture.")
             val metrics = resources.displayMetrics
             val portrait = metrics.heightPixels >= metrics.widthPixels
-            val quality = intent.getStringExtra(EXTRA_QUALITY).orEmpty()
-            val requestedFps = intent.getStringExtra(EXTRA_FPS).orEmpty()
+            val quality = launchIntent.getStringExtra(EXTRA_QUALITY).orEmpty()
+            val requestedFps = launchIntent.getStringExtra(EXTRA_FPS).orEmpty()
             val baseWidth = if (quality == "1080p") 1080 else 720
             val baseHeight = if (quality == "1080p") 1920 else 1280
             val width = if (portrait) baseWidth else baseHeight
