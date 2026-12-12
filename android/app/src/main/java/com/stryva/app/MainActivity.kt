@@ -26,6 +26,8 @@ import com.stryva.app.ui.theme.StryvaTheme
 class MainActivity : ComponentActivity() {
     private var launchOverlayAfterPermission = false
     private var pendingStreamEndpoint = ""
+    private var pendingStreamQuality = "720p"
+    private var pendingStreamFps = "30 FPS"
 
     private val captureLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         if (result.resultCode == RESULT_OK && result.data != null) {
@@ -34,6 +36,8 @@ class MainActivity : ComponentActivity() {
                 putExtra(ScreenCaptureService.EXTRA_RESULT_CODE, result.resultCode)
                 putExtra(ScreenCaptureService.EXTRA_RESULT_DATA, result.data)
                 putExtra(ScreenCaptureService.EXTRA_ENDPOINT, pendingStreamEndpoint)
+                putExtra(ScreenCaptureService.EXTRA_QUALITY, pendingStreamQuality)
+                putExtra(ScreenCaptureService.EXTRA_FPS, pendingStreamFps)
             }
             ContextCompat.startForegroundService(this, service)
         }
@@ -64,10 +68,12 @@ class MainActivity : ComponentActivity() {
         )
     }
 
-    private fun beginCapture(endpoint: String) {
+    private fun beginCapture(endpoint: String, quality: String, fps: String) {
         val cleaned = endpoint.trim()
         if (!cleaned.startsWith("rtmps://") && !cleaned.startsWith("rtmp://")) return
         pendingStreamEndpoint = cleaned
+        pendingStreamQuality = if (quality == "1080p") "1080p" else "720p"
+        pendingStreamFps = if (fps == "60 FPS") "60 FPS" else "30 FPS"
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
             requestScreenCapture()
         } else {
