@@ -751,3 +751,29 @@ html,body{max-width:100%;overflow-x:hidden}
  .help-answer h3{font-size:13px}
  .help-answer p{font-size:11px;line-height:1.8}
 }
+
+
+/* Membership clarity and regional currency */
+.billing-region-note{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 18px;padding:16px 19px}
+.billing-region-note>div{display:grid;gap:5px;min-width:0}
+.billing-region-note b{font:600 13px 'Space Grotesk';color:#f4fbf7}
+.billing-region-note p{font-size:11px;line-height:1.7;color:#a9bbb5;margin:0}
+.billing-region-code{flex:0 0 auto;display:grid;place-items:center;min-width:54px;height:38px;padding:0 10px;border:1px solid #46645b;border-radius:10px;color:#fff;font:700 12px 'DM Mono';letter-spacing:1px}
+.billing-card{display:flex;flex-direction:column;min-width:0}
+.billing-card>p{min-height:54px;line-height:1.7}
+.billing-card ul{flex:1;padding-left:18px}
+.billing-card li{line-height:1.7;margin:7px 0}
+.billing-includes{font-size:10px;line-height:1.7;color:#b6c5bf;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08);border-radius:9px;padding:10px 11px;margin:12px 0 16px}
+.billing-includes b{color:#edf7f2}
+.billing-compare{margin-top:18px;padding:19px;overflow:hidden}
+.billing-compare h3{font:600 15px 'Space Grotesk';color:#f3faf6;margin:0 0 15px}
+.billing-compare-row{display:grid;grid-template-columns:minmax(145px,1.5fr) repeat(4,minmax(60px,1fr));gap:9px;align-items:center;padding:11px 5px;border-top:1px solid rgba(173,205,191,.12);font-size:10px;line-height:1.55;color:#b8c9c1}
+.billing-compare-row:first-of-type{color:#f2fbf6;font-weight:700;border-top:0}
+.billing-compare-row span:not(:first-child),.billing-compare-row b:not(:first-child){text-align:center}
+@media(max-width:680px){
+ .billing-region-note{padding:13px;align-items:flex-start}
+ .billing-region-note b{font-size:12px}
+ .billing-compare{overflow-x:auto}
+ .billing-compare-row{min-width:520px}
+ .billing-card>p{min-height:0}
+}
