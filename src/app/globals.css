@@ -825,3 +825,23 @@ html,body{max-width:100%;overflow-x:hidden}
  .brand-mark-image,.hero-brand-lockup img,.hero-brand-lockup b,.hero-brand-lockup small,.orbit-one,.orbit-two,.hero-art::before,.float-card,.art-caption,.auth-brand img,.admin-brand img,.footer-brand img{animation:none!important}
 }
 @media(max-width:720px){.brand-mark-image{width:34px;height:34px}.hero-brand-lockup img{width:64px;height:64px}}
+
+
+/* ZYVORYN motion repair: override legacy global animation resets */
+.brand-mark-image,.auth-brand img,.admin-brand img,.footer-brand img,.preview-orb img{
+  animation:zyvorynMarkFloat 5.8s ease-in-out infinite!important;
+}
+.hero-brand-lockup img{animation:zyvorynLogoFloat 5.2s ease-in-out infinite!important}
+.hero-brand-lockup b{animation:zyvorynTextFloat 5.8s ease-in-out infinite!important}
+.hero-brand-lockup small{animation:zyvorynTextFloat 6.2s ease-in-out infinite!important}
+.orbit-one{animation:zyvorynOrbitA 20s linear infinite!important}
+.orbit-two{animation:zyvorynOrbitB 26s linear infinite!important}
+.hero-art::before{animation:zyvorynGlow 6s ease-in-out infinite!important}
+.float-card{animation:zyvorynTextFloat 6.4s ease-in-out infinite!important}
+.art-caption{animation:zyvorynTextFloat 7s ease-in-out infinite!important}
+.capture-watermark{display:flex;flex-direction:column;align-items:center;gap:2px;right:16px;bottom:14px;opacity:.9}
+.capture-watermark img{width:62px;height:42px;object-fit:contain;filter:drop-shadow(0 0 8px rgba(90,255,80,.5)) drop-shadow(0 0 12px rgba(0,220,210,.35))}
+.capture-watermark b{font:700 10px 'Space Grotesk';letter-spacing:2px;color:#efffe9;text-shadow:0 2px 8px #000,0 0 12px rgba(0,220,210,.45)}
+@media(prefers-reduced-motion:reduce){
+  .brand-mark-image,.auth-brand img,.admin-brand img,.footer-brand img,.preview-orb img,.hero-brand-lockup img,.hero-brand-lockup b,.hero-brand-lockup small,.orbit-one,.orbit-two,.hero-art::before,.float-card,.art-caption{animation-duration:12s!important}
+}
