@@ -34,7 +34,7 @@ import com.stryva.app.capture.ScreenCaptureService
 import java.util.ArrayDeque
 
 /**
- * STRYVA game overlay:
+ * ZYVORYN game overlay:
  * - The live-comment strip is deliberately NOT_TOUCHABLE so every game tap passes through it.
  * - The small control bubble is separately touchable and draggable.
  * - Only real chat messages delivered by an authenticated chat bridge are rendered.
@@ -110,7 +110,7 @@ class FloatingOverlayService : Service() {
         wm = getSystemService(WINDOW_SERVICE) as WindowManager
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             (getSystemService(NOTIFICATION_SERVICE) as NotificationManager).createNotificationChannel(
-                NotificationChannel(CHANNEL_ID, "STRYVA game overlay", NotificationManager.IMPORTANCE_LOW)
+                NotificationChannel(CHANNEL_ID, "ZYVORYN game overlay", NotificationManager.IMPORTANCE_LOW)
             )
         }
         val filter = IntentFilter().apply {
@@ -140,7 +140,7 @@ class FloatingOverlayService : Service() {
         }
         val notification = NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.stryva_mark)
-            .setContentTitle("STRYVA game overlay")
+            .setContentTitle("ZYVORYN game overlay")
             .setContentText("Floating controls are ready. Game touches pass through the comment strip.")
             .setOngoing(true)
             .addAction(android.R.drawable.ic_menu_close_clear_cancel, "Close overlay",
@@ -178,7 +178,7 @@ class FloatingOverlayService : Service() {
             background = bg(Color.rgb(18, 23, 31), dp(22).toFloat())
             setPadding(dp(7), dp(7), dp(7), dp(7))
             elevation = dp(8).toFloat()
-            contentDescription = "Open STRYVA controls"
+            contentDescription = "Open ZYVORYN controls"
             setOnClickListener { togglePanel() }
         }
         frame.addView(logo, FrameLayout.LayoutParams(dp(52), dp(52), Gravity.CENTER))
@@ -194,7 +194,7 @@ class FloatingOverlayService : Service() {
                 setStroke(dp(1), Color.WHITE)
             }
             elevation = dp(12).toFloat()
-            contentDescription = "Close STRYVA overlay"
+            contentDescription = "Close ZYVORYN overlay"
             setOnClickListener { stopSelf() }
         }
         frame.addView(close, FrameLayout.LayoutParams(dp(24), dp(24), Gravity.TOP or Gravity.END))
@@ -331,7 +331,7 @@ class FloatingOverlayService : Service() {
 
     private fun updateStatus() {
         bubble?.alpha = if (streaming) 0.46f else 1f
-        statusText?.text = if (streaming) "● ENCODER LIVE" else "STRYVA"
+        statusText?.text = if (streaming) "● ENCODER LIVE" else "ZYVORYN"
         statusText?.setTextColor(if (streaming) Color.rgb(183, 243, 107) else Color.WHITE)
         timerText?.text = if (streaming) elapsed() else "STANDBY"
         bitrateText?.text = if (streaming && bitrate > 0) "$bitrate kbps" else "Bitrate unavailable"
@@ -352,7 +352,7 @@ class FloatingOverlayService : Service() {
         }
         val header = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
         val title = TextView(this).apply {
-            text = "STRYVA  /  GAME OVERLAY"
+            text = "ZYVORYN  /  GAME OVERLAY"
             textSize = 12f; typeface = Typeface.DEFAULT_BOLD; setTextColor(Color.rgb(183, 243, 107))
         }
         val close = TextView(this).apply {
