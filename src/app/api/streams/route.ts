@@ -20,7 +20,7 @@ export async function GET() {
   try {
     const { supabase, user } = await signedIn();
     if (!user) return privateJson({ error: "Sign in required." }, 401);
-    const { data, error } = await supabase.from("streams").select("id,title,description,status,visibility,scheduled_for,started_at,ended_at,created_at,updated_at").eq("owner_id", user.id).order("created_at", { ascending: false }).limit(100);
+    const { data, error } = await supabase.from("streams").select("id,title,description,status,visibility,scheduled_for,started_at,ended_at,created_at,updated_at,youtube_broadcast_id,youtube_watch_url,youtube_broadcast_status").eq("owner_id", user.id).order("created_at", { ascending: false }).limit(100);
     if (error) return privateJson({ error: "Could not load streams." }, 500);
     return privateJson({ streams: data });
   } catch {
@@ -39,7 +39,7 @@ export async function POST(request: NextRequest) {
     const scheduledFor = typeof body.scheduled_for === "string" && body.scheduled_for ? new Date(body.scheduled_for) : null;
     if (title.length < 3) return privateJson({ error: "Stream title must be at least 3 characters." }, 400);
     if (scheduledFor && (Number.isNaN(scheduledFor.getTime()) || scheduledFor.getTime() <= Date.now())) return privateJson({ error: "Choose a valid future date and time." }, 400);
-    const { data, error } = await supabase.from("streams").insert({ owner_id: user.id, title, description, visibility, scheduled_for: scheduledFor?.toISOString() ?? null, status: scheduledFor ? "scheduled" : "draft" }).select("id,title,description,status,visibility,scheduled_for,started_at,ended_at,created_at,updated_at").single();
+    const { data, error } = await supabase.from("streams").insert({ owner_id: user.id, title, description, visibility, scheduled_for: scheduledFor?.toISOString() ?? null, status: scheduledFor ? "scheduled" : "draft" }).select("id,title,description,status,visibility,scheduled_for,started_at,ended_at,created_at,updated_at,youtube_broadcast_id,youtube_watch_url,youtube_broadcast_status").single();
     if (error) return privateJson({ error: "Could not create stream." }, 500);
     return privateJson({ stream: data }, 201);
   } catch {
@@ -61,7 +61,7 @@ export async function PATCH(request: NextRequest) {
     if (!id || title.length < 3) return privateJson({ error: "A valid stream and title are required." }, 400);
     if (hasSchedule && scheduledFor && (Number.isNaN(scheduledFor.getTime()) || scheduledFor.getTime() <= Date.now())) return privateJson({ error: "Choose a valid future date and time." }, { status: 400 });
     const update = { title, description, visibility, ...(hasSchedule ? { scheduled_for: scheduledFor?.toISOString() ?? null, status: scheduledFor ? "scheduled" : "draft" } : {}), updated_at: new Date().toISOString() };
-    const { data, error } = await supabase.from("streams").update(update).eq("id", id).eq("owner_id", user.id).in("status", ["draft", "scheduled"]).select("id,title,description,status,visibility,scheduled_for,started_at,ended_at,created_at,updated_at").maybeSingle();
+    const { data, error } = await supabase.from("streams").update(update).eq("id", id).eq("owner_id", user.id).in("status", ["draft", "scheduled"]).select("id,title,description,status,visibility,scheduled_for,started_at,ended_at,created_at,updated_at,youtube_broadcast_id,youtube_watch_url,youtube_broadcast_status").maybeSingle();
     if (error) return privateJson({ error: "Could not update stream." }, 500);
     if (!data) return privateJson({ error: "Stream not found, or it is no longer editable." }, 404);
     return privateJson({ stream: data });
