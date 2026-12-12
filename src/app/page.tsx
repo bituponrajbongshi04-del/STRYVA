@@ -6,7 +6,7 @@ import {
   Check, ChevronDown, CircleHelp, Clapperboard, ExternalLink, Gauge, LayoutDashboard,
   LifeBuoy, Link2, LogOut, Menu, MonitorPlay, Plus, Radio, Search, Settings2,
   ShieldCheck, Sparkles, Trash2, Users, Video, Youtube, X, RefreshCw, Copy,
-  CircleUserRound, LockKeyhole, Mail, WandSparkles, Clock3, Pencil
+  CircleUserRound, LockKeyhole, Mail, WandSparkles, Clock3, Pencil, CreditCard
 } from "lucide-react";
 
 type Stream = {
@@ -18,17 +18,17 @@ type YouTubeConnection = { channelId: string; channelTitle: string; channelHandl
 type YouTubeAnalytics = { views: number; subscribers: number | null; subscribersHidden: boolean; videos: number };
 type YouTubeLiveSession = { broadcastId: string; streamId: string; localStreamId?: string | null; title: string; visibility: string; watchUrl: string; ingest: { protocol: string; url: string; streamName: string }; status: string; note: string };
 type YouTubeBroadcast = { broadcastId: string; title: string; scheduledStartTime: string | null; actualStartTime: string | null; actualEndTime: string | null; privacyStatus: string; lifeCycleStatus: string; watchUrl: string };
-type User = { id: string; email?: string; name?: string | null; avatar?: string | null };
+type User = { id: string; email?: string; name?: string | null; avatar?: string | null };\ntype BillingSubscription = { plan_key: string; status: string; currency_code?: string | null; unit_amount?: number | null; billing_interval?: string | null; current_period_ends_at?: string | null };
 
 function AccountAvatar({ src, initials, className = "avatar" }: { src?: string | null; initials: string; className?: string }) {
   return <div className={className}><span>{initials}</span>{src && <img src={src} alt="Google account profile" referrerPolicy="no-referrer" onError={event => { event.currentTarget.style.display = "none"; }} />}</div>;
 }
-type Section = "Overview" | "Live studio" | "Stream manager" | "Destinations" | "Analytics" | "Audience" | "Creator tools" | "Schedule" | "Integrations" | "Preferences" | "Help centre";
+type Section = "Overview" | "Live studio" | "Stream manager" | "Destinations" | "Analytics" | "Audience" | "Creator tools" | "Schedule" | "Integrations" | "Preferences" | "Plans & billing" | "Help centre";
 
 const nav = [
   { label: "WORKSPACE", items: [["Overview", LayoutDashboard], ["Live studio", Clapperboard], ["Stream manager", Radio], ["Destinations", MonitorPlay]] },
   { label: "GROW", items: [["Analytics", BarChart3], ["Audience", Users], ["Creator tools", Sparkles], ["Schedule", CalendarDays]] },
-  { label: "SETTINGS", items: [["Integrations", Link2], ["Preferences", Settings2], ["Help centre", LifeBuoy]] },
+  { label: "SETTINGS", items: [["Integrations", Link2], ["Preferences", Settings2], ["Plans & billing", CreditCard], ["Help centre", LifeBuoy]] },
 ] as const;
 
 async function readJson(response: Response) {
@@ -64,21 +64,21 @@ export default function Home() {
   const [liveSession, setLiveSession] = useState<YouTubeLiveSession | null>(null);
   const [creatingLive, setCreatingLive] = useState(false);
   const [youtubeBroadcasts, setYoutubeBroadcasts] = useState<YouTubeBroadcast[]>([]);
-  const [syncingYouTube, setSyncingYouTube] = useState(false);
+  const [syncingYouTube, setSyncingYouTube] = useState(false);\n  const [billingSubscription, setBillingSubscription] = useState<BillingSubscription>({ plan_key: "free", status: "inactive" });\n  const [billingInterval, setBillingInterval] = useState<"month" | "year">("month");\n  const [billingBusy, setBillingBusy] = useState(false);
 
   const loadWorkspace = useCallback(async () => {
     setLoading(true);
     setError("");
     try {
       const res = await fetch("/api/profile", { cache: "no-store" });
-      if (res.status === 401) { setUser(null); setProfile(null); setYoutubeConnection(null); setYoutubeAnalytics(null); setStreams([]); return; }
+      if (res.status === 401) { setUser(null); setProfile(null); setYoutubeConnection(null); setYoutubeAnalytics(null); setStreams([]); setBillingSubscription({ plan_key: "free", status: "inactive" }); return; }
       const data = await readJson(res);
       setUser(data.user);
       setProfile(data.profile);
       setProfileName(data.profile?.display_name ?? data.user?.name ?? "");
       setBio(data.profile?.bio ?? "");
       const streamData = await readJson(await fetch("/api/streams", { cache: "no-store" }));
-      setStreams(streamData.streams ?? []);
+      setStreams(streamData.streams ?? []);\n      try { const billing = await fetch("/api/billing/summary", { cache: "no-store" }); if (billing.ok) { const billingData = await billing.json(); setBillingSubscription(billingData.subscription || { plan_key: "free", status: "inactive" }); } } catch { setBillingSubscription({ plan_key: "free", status: "inactive" }); }
       try {
         const connectionResponse = await fetch("/api/integrations/youtube", { cache: "no-store" });
         if (connectionResponse.ok) {
@@ -276,6 +276,20 @@ export default function Home() {
 #LiveStream #ZYVORYN #CreatorCommunity`);
   };
 
+
+  const startBillingCheckout = async (planKey: string) => {
+    if (!user) { setError("Sign in before choosing a membership."); return; }
+    setBillingBusy(true); setError("");
+    try {
+      const response = await fetch("/api/billing/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ planKey, interval: billingInterval }) });
+      const data = await readJson(response);
+      if (!data.checkoutUrl) throw new Error("Secure checkout link was not returned.");
+      window.location.assign(data.checkoutUrl);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not start secure checkout.");
+    } finally { setBillingBusy(false); }
+  };
+
   const copyGenerated = async () => {
     try { await navigator.clipboard.writeText(generated); setNotice("Creator copy copied to clipboard."); }
     catch { setError("Clipboard access is unavailable in this browser."); }
@@ -327,6 +341,9 @@ export default function Home() {
         {active === "Preferences" && <><PageHeading eyebrow="PRIVATE ACCOUNT" title="Account settings" subtitle="Your ZYVORYN profile details are private and visible only to you."/>{!user ? <SignInPrompt/> : <div className="panel profile-form"><label className="field-label">Display name</label><input className="text-input" value={profileName} onChange={e => setProfileName(e.target.value)} maxLength={80} placeholder="Your creator name"/><label className="field-label">YouTube channel identity</label><div className="channel-identity-note"><Youtube size={18}/><div><b>{youtubeConnection ? youtubeConnection.channelTitle : "Added automatically when you connect YouTube"}</b><small>{youtubeConnection ? (youtubeConnection.channelHandle || "Channel connected. YouTube has not supplied a public handle for this channel.") : "No separate ZYVORYN username or public profile search is needed."}</small></div></div><label className="field-label">Private bio</label><textarea className="text-input" value={bio} onChange={e => setBio(e.target.value)} maxLength={280} rows={4} placeholder="A note about your creator workspace…"/><button className="primary-btn" onClick={saveProfile} disabled={busy}><Check size={15}/> {busy ? "Saving…" : "Save account details"}</button></div>}</>}
 
         {active === "Audience" && <><PageHeading eyebrow="COMMUNITY" title="Audience" subtitle="Community tools will activate after a live destination is connected."/><div className="panel"><div className="status-visual"><div className="status-ring"><Users size={26}/></div><div><b>Your audience space is ready to connect</b><small>Live chat moderation, audience activity and community insights require a connected YouTube channel.</small></div></div><button className="secondary-btn" onClick={() => setActive("Integrations")}>Open integrations <ArrowUpRight size={14}/></button></div></>}
+
+
+        {active === "Plans & billing" && <><PageHeading eyebrow="ZYVORYN MEMBERSHIP" title="Plans built for your next stage." subtitle="Start free, then upgrade when your creator workflow needs more power." action={<div className="billing-interval"><button className={billingInterval === "month" ? "selected" : ""} onClick={() => setBillingInterval("month")}>Monthly</button><button className={billingInterval === "year" ? "selected" : ""} onClick={() => setBillingInterval("year")}>Yearly · save 2 months</button></div>}/>{!user ? <SignInPrompt/> : <><div className="billing-current panel"><div><span className="eyebrow">CURRENT MEMBERSHIP</span><h3>{billingSubscription.plan_key === "free" ? "Free Creator" : billingSubscription.plan_key.replace("_"," ").replace(/\b\w/g, c => c.toUpperCase())}</h3><p>{billingSubscription.status === "active" || billingSubscription.status === "trialing" ? "Your paid membership is active." : "You are currently on the free creator plan."}{billingSubscription.current_period_ends_at ? " Renews or ends " + new Date(billingSubscription.current_period_ends_at).toLocaleDateString() + "." : ""}</p></div><span className={billingSubscription.status === "active" ? "billing-status active" : "billing-status"}>{billingSubscription.status.toUpperCase()}</span></div><div className="billing-grid"><article className="billing-card"><span className="billing-kicker">START HERE</span><h3>Free Creator</h3><div className="billing-price">₹0 <small>/ forever</small></div><p>Build your workflow and explore the studio.</p><ul><li>Stream drafts and basic scheduling</li><li>One connected creator channel</li><li>Essential workspace overview</li><li>Basic creator tools</li></ul><button className="billing-plan-btn secondary" disabled>{billingSubscription.plan_key === "free" ? "Your current plan" : "Included free plan"}</button></article><article className="billing-card"><span className="billing-kicker">GROW YOUR CHANNEL</span><h3>Creator Plus</h3><div className="billing-price">{billingInterval === "month" ? "₹299" : "₹2,990"} <small>/{billingInterval === "month" ? "month" : "year"}</small></div><p className="billing-alt-price">{billingInterval === "month" ? "$4.99/month" : "$49.99/year"} · illustrative USD price</p><ul><li>Expanded scheduling and stream history</li><li>Enhanced creator analytics</li><li>More creator workflow tools</li><li>Priority support queue</li></ul><button className="billing-plan-btn" onClick={() => startBillingCheckout("creator_plus")} disabled={billingBusy || billingSubscription.plan_key === "creator_plus" && billingSubscription.status === "active"}>{billingBusy ? "Preparing secure checkout…" : "Choose Creator Plus"} <ArrowUpRight size={15}/></button></article><article className="billing-card featured"><span className="billing-kicker">MOST POPULAR</span><h3>Creator Pro</h3><div className="billing-price">{billingInterval === "month" ? "₹799" : "₹7,990"} <small>/{billingInterval === "month" ? "month" : "year"}</small></div><p className="billing-alt-price">{billingInterval === "month" ? "$12.99/month" : "$129.99/year"} · illustrative USD price</p><ul><li>Everything in Creator Plus</li><li>Advanced performance analytics</li><li>Multi-destination workflow tools</li><li>Higher usage allowances</li></ul><button className="billing-plan-btn" onClick={() => startBillingCheckout("creator_pro")} disabled={billingBusy || billingSubscription.plan_key === "creator_pro" && billingSubscription.status === "active"}>{billingBusy ? "Preparing secure checkout…" : "Choose Creator Pro"} <ArrowUpRight size={15}/></button></article><article className="billing-card"><span className="billing-kicker">FOR TEAMS</span><h3>Studio</h3><div className="billing-price">{billingInterval === "month" ? "₹1,999" : "₹19,990"} <small>/{billingInterval === "month" ? "month" : "year"}</small></div><p className="billing-alt-price">{billingInterval === "month" ? "$29.99/month" : "$299.99/year"} · illustrative USD price</p><ul><li>Everything in Creator Pro</li><li>Team workspace foundations</li><li>Advanced workflow controls</li><li>Priority onboarding support</li></ul><button className="billing-plan-btn" onClick={() => startBillingCheckout("studio")} disabled={billingBusy || billingSubscription.plan_key === "studio" && billingSubscription.status === "active"}>{billingBusy ? "Preparing secure checkout…" : "Choose Studio"} <ArrowUpRight size={15}/></button></article></div><div className="billing-footnote"><ShieldCheck size={17}/><p>Secure payments are being prepared. Final currency, regional price and applicable taxes will be confirmed by checkout. Your plan will only activate after a verified payment-provider webhook.</p></div></>}</>}
 
         {active === "Help centre" && <><PageHeading eyebrow="SUPPORT" title="Help centre" subtitle="Quick answers for getting started with ZYVORYN."/><div className="panel help-panel"><h3>How do I start?</h3><p>Sign in with Google, create a stream draft, then connect a destination when the YouTube integration is configured.</p><h3>Why can't I go live yet?</h3><p>ZYVORYN still needs a media ingest provider, authorized destination and device capture testing. The studio intentionally does not show fake live status.</p><h3>How does YouTube identity work?</h3><p>YouTube is connected with separate permission. After authorization, ZYVORYN saves the channel title and available handle to your private account. There is no public ZYVORYN profile search.</p><h3>Where is my data stored?</h3><p>Your account profile and stream drafts are stored in your dedicated ZYVORYN Supabase project with row-level security.</p></div></>}
       </div>
