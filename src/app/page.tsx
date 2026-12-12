@@ -11,12 +11,13 @@ import {
 
 type Stream = {
   id: string; title: string; description: string; status: string; visibility: string;
-  scheduled_for: string | null; created_at: string;
+  scheduled_for: string | null; created_at: string; youtube_broadcast_id?: string | null; youtube_watch_url?: string | null; youtube_broadcast_status?: string | null;
 };
 type Profile = { display_name: string | null; bio: string; avatar_url: string | null };
 type YouTubeConnection = { channelId: string; channelTitle: string; channelHandle: string | null; channelThumbnailUrl: string | null; connectedAt: string; lastSyncedAt: string | null; liveEnabled: boolean };
 type YouTubeAnalytics = { views: number; subscribers: number | null; subscribersHidden: boolean; videos: number };
-type YouTubeLiveSession = { broadcastId: string; streamId: string; localStreamId?: string | null; title: string; visibility: string; watchUrl: string; ingest: { protocol: string; url: string; streamName: string }; status: string; note: string };\ntype YouTubeBroadcast = { broadcastId: string; title: string; scheduledStartTime: string | null; actualStartTime: string | null; actualEndTime: string | null; privacyStatus: string; lifeCycleStatus: string; watchUrl: string };
+type YouTubeLiveSession = { broadcastId: string; streamId: string; localStreamId?: string | null; title: string; visibility: string; watchUrl: string; ingest: { protocol: string; url: string; streamName: string }; status: string; note: string };
+type YouTubeBroadcast = { broadcastId: string; title: string; scheduledStartTime: string | null; actualStartTime: string | null; actualEndTime: string | null; privacyStatus: string; lifeCycleStatus: string; watchUrl: string };
 type User = { id: string; email?: string; name?: string | null; avatar?: string | null };
 type Section = "Overview" | "Live studio" | "Stream manager" | "Destinations" | "Analytics" | "Audience" | "Creator tools" | "Schedule" | "Integrations" | "Preferences" | "Help centre";
 
