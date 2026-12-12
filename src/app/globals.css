@@ -719,3 +719,35 @@ html,body{max-width:100%;overflow-x:hidden}
 .auth-switch svg{vertical-align:middle;margin-right:5px}
 
 .capture-stage{position:relative}.capture-watermark{position:absolute;right:20px;bottom:18px;z-index:3;color:#fff;opacity:.78;font:700 12px "Space Grotesk",sans-serif;letter-spacing:2px;text-shadow:0 2px 8px #000}.auth-prompt-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}.auth-prompt-actions .primary-btn,.auth-prompt-actions .secondary-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}.admin-auth-link{color:#c5d0ff;font-weight:700;text-decoration:underline}
+
+
+/* ZYVORYN unified identity — static, crisp logo treatment */
+.hero-art{right:5%;width:38%;display:grid;place-items:center}
+.hero-brand-lockup{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;position:relative;z-index:2}
+.hero-brand-lockup img{display:block;width:clamp(92px,11vw,142px);height:clamp(92px,11vw,142px);object-fit:contain;filter:none}
+.hero-brand-lockup b{font:700 clamp(17px,2vw,23px) 'Space Grotesk';letter-spacing:4px;color:#fff}
+.hero-brand-lockup small{font:9px 'DM Mono';letter-spacing:2.2px;color:#d5e2dc}
+.orbit,.orb-core,.hero-art::before,.float-card,.hero::after{display:none!important;animation:none!important;transform:none!important}
+.preview-orb{width:76px;height:76px;border-radius:0;background:transparent;box-shadow:none;display:grid;place-items:center;margin-bottom:17px}
+.preview-orb img{width:100%;height:100%;object-fit:contain;display:block;filter:none}
+.footer-brand{display:flex;align-items:center;gap:8px}
+.footer-brand img{width:24px;height:24px;object-fit:contain;display:block;filter:none}
+.footer-brand span{color:#fff!important;font:700 10px 'Space Grotesk';letter-spacing:1.8px}
+.footer-brand i{font-style:normal;color:#6f7b91}
+.help-panel{max-width:900px;padding:clamp(18px,3vw,28px)}
+.help-answer{padding:17px 0;border-bottom:1px solid #263a3a}
+.help-answer:first-child{padding-top:0}
+.help-answer:last-child{border-bottom:0;padding-bottom:0}
+.help-answer h3{font:600 14px 'Space Grotesk';line-height:1.45;color:#f4fbf7;margin:0 0 8px}
+.help-answer p{font-size:12px;line-height:1.85;color:#b2c2bd;margin:0;max-width:780px}
+@media(max-width:720px){
+ .hero-art{width:100%;height:145px;right:0;bottom:0;top:auto;opacity:1}
+ .hero-brand-lockup{gap:5px}
+ .hero-brand-lockup img{width:60px;height:60px}
+ .hero-brand-lockup b{font-size:12px;letter-spacing:2.5px}
+ .hero-brand-lockup small{font-size:7px;letter-spacing:1.4px}
+ .hero-copy{padding-bottom:160px}
+ .help-answer{padding:14px 0}
+ .help-answer h3{font-size:13px}
+ .help-answer p{font-size:11px;line-height:1.8}
+}
