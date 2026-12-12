@@ -44,7 +44,7 @@ import kotlinx.coroutines.launch
 private enum class Tab(val label: String) { Home("Home"), Studio("Studio"), YouTube("YouTube"), Tools("Tools"), Profile("Profile") }
 
 @Composable
-fun StryvaApp(onStartCapture: (String) -> Unit, onStopCapture: () -> Unit, onOpenOverlay: () -> Unit) {
+fun ZyvorynApp(onStartCapture: (String) -> Unit, onStopCapture: () -> Unit, onOpenOverlay: () -> Unit) {
     var selected by remember { mutableStateOf(Tab.Home) }
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -102,7 +102,7 @@ private fun BrandHeader() {
             Text("S", color = Color(0xFF10170A), fontWeight = FontWeight.Black, fontSize = 28.sp)
         }
         Column {
-            Text("STRYVA", fontWeight = FontWeight.Black, letterSpacing = 2.4.sp, fontSize = 19.sp)
+            Text("ZYVORYN", fontWeight = FontWeight.Black, letterSpacing = 2.4.sp, fontSize = 19.sp)
             Text("YOUR LIVE CREATOR OS", color = Color(0xFF8793A4), fontSize = 8.sp, letterSpacing = 1.7.sp)
         }
         Spacer(Modifier.weight(1f))
@@ -173,7 +173,7 @@ private fun HomeScreen(onOpenStudio: () -> Unit, onOpenYouTube: () -> Unit) {
                 }
             }
         }
-        item { Text("STRYVA ANDROID  •  BETA 0.4.0", color = Color(0xFF586575), fontSize = 9.sp, letterSpacing = 1.3.sp) }
+        item { Text("ZYVORYN ANDROID  •  BETA 0.4.0", color = Color(0xFF586575), fontSize = 9.sp, letterSpacing = 1.3.sp) }
     }
 }
 
@@ -231,7 +231,7 @@ private fun StudioScreen(onStartCapture: (String) -> Unit, onStopCapture: () -> 
             Surface(color = Color(0xFF141C26), shape = RoundedCornerShape(22.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF2A3542))) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text("STREAM DESTINATION", color = Color(0xFFB7F36B), fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
-                    Text("Paste the RTMPS URL and stream key created in your STRYVA YouTube workspace.", color = Color(0xFF9AA5B4), fontSize = 11.sp, lineHeight = 16.sp)
+                    Text("Paste the RTMPS URL and stream key created in your ZYVORYN YouTube workspace.", color = Color(0xFF9AA5B4), fontSize = 11.sp, lineHeight = 16.sp)
                     OutlinedTextField(value = destinationUrl, onValueChange = { destinationUrl = it; destinationError = "" },
                         modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("RTMPS destination + stream key") },
                         placeholder = { Text("rtmps://…") },
@@ -280,7 +280,7 @@ private fun YouTubeScreen() {
     LazyColumn(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         item { BrandHeader() }
         item { Text("YouTube hub", fontSize = 30.sp, fontWeight = FontWeight.ExtraBold) }
-        item { InfoCard("Your YouTube connection", "Manage the connected channel, permissions and live event setup in the STRYVA web workspace. Native Android token sync is not enabled yet, so this app will not display a guessed connected state.") }
+        item { InfoCard("Your YouTube connection", "Manage the connected channel, permissions and live event setup in the ZYVORYN web workspace. Native Android token sync is not enabled yet, so this app will not display a guessed connected state.") }
         item {
             Button(
                 onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://stryva-web.vercel.app"))) },
@@ -290,7 +290,7 @@ private fun YouTubeScreen() {
             ) {
                 Icon(Icons.Rounded.OpenInBrowser, null)
                 Spacer(Modifier.width(8.dp))
-                Text("Open STRYVA YouTube workspace", fontWeight = FontWeight.Bold)
+                Text("Open ZYVORYN YouTube workspace", fontWeight = FontWeight.Bold)
             }
         }
         item { InfoCard("Live chat and official live timer", "YouTube Live Chat API and YouTube's official broadcast state still need native OAuth scopes and secure session sync. The floating timer currently measures the native encoder connection only.") }
@@ -308,7 +308,7 @@ private fun ToolsScreen(onOpenOverlay: () -> Unit) {
             Text("Keep the controls you need close while you play.", color = Color(0xFF95A1B0), fontSize = 12.sp)
         }
         item { InfoCard("Transparent live comments", "A pinned top-of-screen comment bar with adjustable opacity. It does not intercept touch input, so gameplay stays responsive.") }
-        item { InfoCard("Movable STRYVA controls", "A compact logo bubble opens the studio panel. The close control is separate from drag handling.") }
+        item { InfoCard("Movable ZYVORYN controls", "A compact logo bubble opens the studio panel. The close control is separate from drag handling.") }
         item { InfoCard("Text overlay", "Place a custom text label over your stream. You can move or hide it without stopping the encoder.") }
         item {
             Button(onClick = onOpenOverlay, modifier = Modifier.fillMaxWidth().height(53.dp),
@@ -325,7 +325,7 @@ private fun ProfileScreen() {
     LazyColumn(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         item { BrandHeader() }
         item { Text("Your workspace", fontSize = 30.sp, fontWeight = FontWeight.ExtraBold) }
-        item { InfoCard("Private by default", "Your STRYVA profile and workspace remain private to your signed-in account.") }
+        item { InfoCard("Private by default", "Your ZYVORYN profile and workspace remain private to your signed-in account.") }
         item { InfoCard("Account sync", "Native sign-in and secure session sync will be connected in the next integration milestone.") }
     }
 }
@@ -385,7 +385,7 @@ private fun UpdateCard() {
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("stryva_updates", android.content.Context.MODE_PRIVATE) }
     var autoDownload by remember { mutableStateOf(prefs.getBoolean("auto_download", false)) }
-    var status by remember { mutableStateOf("Updates are checked securely against official STRYVA releases.") }
+    var status by remember { mutableStateOf("Updates are checked securely against official ZYVORYN releases.") }
     var checking by remember { mutableStateOf(false) }
     var downloadId by remember { mutableStateOf(prefs.getLong("download_id", -1L)) }
     var downloadReady by remember { mutableStateOf(false) }
@@ -402,13 +402,13 @@ private fun UpdateCard() {
                 when (it.getInt(it.getColumnIndexOrThrow(android.app.DownloadManager.COLUMN_STATUS))) {
                     android.app.DownloadManager.STATUS_SUCCESSFUL -> {
                         downloadReady = true
-                        status = "Update $latestVersion downloaded. Open STRYVA and tap Install update when you are ready."
+                        status = "Update $latestVersion downloaded. Open ZYVORYN and tap Install update when you are ready."
                     }
                     android.app.DownloadManager.STATUS_FAILED -> {
                         downloadReady = false
                         status = "Update download failed. Check your connection and retry."
                     }
-                    else -> status = "Update is downloading in the background. You can keep using STRYVA."
+                    else -> status = "Update is downloading in the background. You can keep using ZYVORYN."
                 }
             }
         }
@@ -416,7 +416,7 @@ private fun UpdateCard() {
 
     suspend fun checkAndMaybeDownload() {
         checking = true
-        status = "Checking the latest STRYVA release..."
+        status = "Checking the latest ZYVORYN release..."
         try {
             val release = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                 val connection = java.net.URL("https://api.github.com/repos/bituponrajbongshi04-del/STRYVA/releases?per_page=10").openConnection() as java.net.HttpURLConnection
@@ -454,13 +454,13 @@ private fun UpdateCard() {
                 if (savedTag != release.first || downloadId < 0L) {
                     val manager = context.getSystemService(android.content.Context.DOWNLOAD_SERVICE) as android.app.DownloadManager
                     val request = android.app.DownloadManager.Request(Uri.parse(release.second))
-                        .setTitle("STRYVA $latestVersion update")
+                        .setTitle("ZYVORYN $latestVersion update")
                         .setDescription("Downloading update in the background")
                         .setMimeType("application/vnd.android.package-archive")
                         .setNotificationVisibility(android.app.DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
                         .setAllowedOverMetered(true)
                         .setAllowedOverRoaming(false)
-                        .setDestinationInExternalFilesDir(context, android.os.Environment.DIRECTORY_DOWNLOADS, "STRYVA-$latestVersion.apk")
+                        .setDestinationInExternalFilesDir(context, android.os.Environment.DIRECTORY_DOWNLOADS, "ZYVORYN-$latestVersion.apk")
                     downloadId = manager.enqueue(request)
                     prefs.edit().putLong("download_id", downloadId).putString("download_tag", release.first).apply()
                     downloadReady = false
@@ -501,7 +501,7 @@ private fun UpdateCard() {
                     onCheckedChange = {
                         autoDownload = it
                         prefs.edit().putBoolean("auto_download", it).apply()
-                        status = if (it) "Permission saved. STRYVA will check and download future updates in the background; installation always needs your tap."
+                        status = if (it) "Permission saved. ZYVORYN will check and download future updates in the background; installation always needs your tap."
                             else "Automatic downloads are off. You can check and download updates manually."
                         if (it) scope.launch { checkAndMaybeDownload() }
                     },
@@ -547,7 +547,7 @@ private fun UpdateCard() {
                     Spacer(Modifier.width(8.dp))
                     Text("Install update")
                 }
-                Text("Android will show its installer and ask you to confirm. STRYVA will not install without your approval.", color = Color(0xFF8993A3), fontSize = 10.sp)
+                Text("Android will show its installer and ask you to confirm. ZYVORYN will not install without your approval.", color = Color(0xFF8993A3), fontSize = 10.sp)
             }
         }
     }
