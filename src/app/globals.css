@@ -663,3 +663,9 @@ html,body{max-width:100%;overflow-x:hidden}
  .billing-interval{width:100%}
  .billing-interval button{flex:1;padding:9px 7px;font-size:10px}
 }
+
+
+.billing-current-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap;justify-content:flex-end}
+.billing-manage-btn{display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:7px 10px;border:1px solid #395448;border-radius:9px;background:#15251f;color:#d9eddf;font-size:10px;cursor:pointer}
+.billing-manage-btn:disabled{opacity:.6;cursor:wait}
+@media(max-width:720px){.billing-current-actions{width:100%;justify-content:flex-start}}
