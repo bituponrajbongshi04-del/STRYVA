@@ -1,6 +1,7 @@
-import { NextResponse } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 import { decryptSecret, encryptSecret } from "@/lib/youtube-crypto";
+import { enforceRateLimit } from "@/lib/security";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -110,11 +111,12 @@ export async function GET() {
   }
 }
 
-export async function POST(request: Request) {
+export async function POST(request: NextRequest) {
   try {
     const supabase = await getSupabaseServerClient();
     const { data: { user }, error: authError } = await supabase.auth.getUser();
     if (authError || !user) return json({ error: "Sign in to STRYVA first." }, 401);
+    if (!(await enforceRateLimit(request, "youtube_broadcast_create", 4, 60))) return json({ error: "Too many broadcast creation attempts. Please wait before trying again." }, 429);
 
     const body = await request.json().catch(() => ({})) as { title?: unknown; description?: unknown; visibility?: unknown; resolution?: unknown; frameRate?: unknown; localStreamId?: unknown };
     const localStreamId = typeof body.localStreamId === "string" ? body.localStreamId : "";
