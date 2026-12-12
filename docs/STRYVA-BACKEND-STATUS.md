@@ -1,4 +1,4 @@
-# STRYVA Backend Status
+# ZYVORYN Backend Status
 
 ## Implemented
 - Dedicated Supabase project with profile and stream tables.
