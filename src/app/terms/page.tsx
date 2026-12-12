@@ -7,7 +7,7 @@ export const metadata: Metadata = {
 
 export default function TermsPage() {
   return <main className="legal-shell">
-    <header className="legal-top"><a className="legal-brand" href="/">STRYVA<span>.</span></a><a href="/">Back to STRYVA</a></header>
+    <header className="legal-top"><a className="legal-brand" href="/"><img src="/stryva-mark.svg" alt="" /> STRYVA</a><a href="/">Back to STRYVA</a></header>
     <article className="legal-content">
       <p className="legal-kicker">SERVICE TERMS</p>
       <h1>Terms of Service</h1>
