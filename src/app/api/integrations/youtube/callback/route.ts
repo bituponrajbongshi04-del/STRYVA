@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 import { encryptSecret } from "@/lib/youtube-crypto";
 import { getSupabaseServiceClient } from "@/lib/supabase/admin";
+import { recordSecurityEvent } from "@/lib/security";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -27,7 +28,10 @@ export async function GET(request: NextRequest) {
   const savedState = request.cookies.get("stryva_yt_state")?.value;
   const verifier = request.cookies.get("stryva_yt_verifier")?.value;
   const liveMode = request.cookies.get("stryva_yt_mode")?.value === "live";
-  if (!code || !state || !savedState || state !== savedState || !verifier) return finish("youtube_state_error");
+  if (!code || !state || !savedState || state !== savedState || !verifier) {
+    await recordSecurityEvent(request, { severity: "warning", eventType: "youtube_oauth_state_mismatch", actorId: user.id });
+    return finish("youtube_state_error");
+  }
 
   const clientId = process.env.GOOGLE_CLIENT_ID;
   const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
