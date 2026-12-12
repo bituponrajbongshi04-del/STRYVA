@@ -1,4 +1,4 @@
-# STRYVA Release Checklist
+# ZYVORYN Release Checklist
 
 ## Foundation
 - [x] Independent GitHub repository and initial Next.js workspace shell
