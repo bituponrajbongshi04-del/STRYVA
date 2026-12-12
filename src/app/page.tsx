@@ -59,7 +59,8 @@ export default function Home() {
   const [liveVisibility, setLiveVisibility] = useState("unlisted");
   const [liveSession, setLiveSession] = useState<YouTubeLiveSession | null>(null);
   const [creatingLive, setCreatingLive] = useState(false);
-  const [youtubeBroadcasts, setYoutubeBroadcasts] = useState<YouTubeBroadcast[]>([]);\n  const [syncingYouTube, setSyncingYouTube] = useState(false);
+  const [youtubeBroadcasts, setYoutubeBroadcasts] = useState<YouTubeBroadcast[]>([]);
+  const [syncingYouTube, setSyncingYouTube] = useState(false);
 
   const loadWorkspace = useCallback(async () => {
     setLoading(true);
