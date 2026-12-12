@@ -18,7 +18,8 @@ type YouTubeConnection = { channelId: string; channelTitle: string; channelHandl
 type YouTubeAnalytics = { views: number; subscribers: number | null; subscribersHidden: boolean; videos: number };
 type YouTubeLiveSession = { broadcastId: string; streamId: string; localStreamId?: string | null; title: string; visibility: string; watchUrl: string; ingest: { protocol: string; url: string; streamName: string }; status: string; note: string };
 type YouTubeBroadcast = { broadcastId: string; title: string; scheduledStartTime: string | null; actualStartTime: string | null; actualEndTime: string | null; privacyStatus: string; lifeCycleStatus: string; watchUrl: string };
-type User = { id: string; email?: string; name?: string | null; avatar?: string | null };\ntype BillingSubscription = { plan_key: string; status: string; currency_code?: string | null; unit_amount?: number | null; billing_interval?: string | null; current_period_ends_at?: string | null };
+type User = { id: string; email?: string; name?: string | null; avatar?: string | null };
+type BillingSubscription = { plan_key: string; status: string; currency_code?: string | null; unit_amount?: number | null; billing_interval?: string | null; current_period_ends_at?: string | null };
 
 function AccountAvatar({ src, initials, className = "avatar" }: { src?: string | null; initials: string; className?: string }) {
   return <div className={className}><span>{initials}</span>{src && <img src={src} alt="Google account profile" referrerPolicy="no-referrer" onError={event => { event.currentTarget.style.display = "none"; }} />}</div>;
@@ -64,7 +65,11 @@ export default function Home() {
   const [liveSession, setLiveSession] = useState<YouTubeLiveSession | null>(null);
   const [creatingLive, setCreatingLive] = useState(false);
   const [youtubeBroadcasts, setYoutubeBroadcasts] = useState<YouTubeBroadcast[]>([]);
-  const [syncingYouTube, setSyncingYouTube] = useState(false);\n  const [billingSubscription, setBillingSubscription] = useState<BillingSubscription>({ plan_key: "free", status: "inactive" });\n  const [billingInterval, setBillingInterval] = useState<"month" | "year">("month");\n  const [billingBusy, setBillingBusy] = useState(false);\n  const [billingPortalBusy, setBillingPortalBusy] = useState(false);
+  const [syncingYouTube, setSyncingYouTube] = useState(false);
+  const [billingSubscription, setBillingSubscription] = useState<BillingSubscription>({ plan_key: "free", status: "inactive" });
+  const [billingInterval, setBillingInterval] = useState<"month" | "year">("month");
+  const [billingBusy, setBillingBusy] = useState(false);
+  const [billingPortalBusy, setBillingPortalBusy] = useState(false);
 
   const loadWorkspace = useCallback(async () => {
     setLoading(true);
@@ -78,7 +83,8 @@ export default function Home() {
       setProfileName(data.profile?.display_name ?? data.user?.name ?? "");
       setBio(data.profile?.bio ?? "");
       const streamData = await readJson(await fetch("/api/streams", { cache: "no-store" }));
-      setStreams(streamData.streams ?? []);\n      try { const billing = await fetch("/api/billing/summary", { cache: "no-store" }); if (billing.ok) { const billingData = await billing.json(); setBillingSubscription(billingData.subscription || { plan_key: "free", status: "inactive" }); } } catch { setBillingSubscription({ plan_key: "free", status: "inactive" }); }
+      setStreams(streamData.streams ?? []);
+      try { const billing = await fetch("/api/billing/summary", { cache: "no-store" }); if (billing.ok) { const billingData = await billing.json(); setBillingSubscription(billingData.subscription || { plan_key: "free", status: "inactive" }); } } catch { setBillingSubscription({ plan_key: "free", status: "inactive" }); }
       try {
         const connectionResponse = await fetch("/api/integrations/youtube", { cache: "no-store" });
         if (connectionResponse.ok) {
