@@ -78,7 +78,8 @@ export async function GET() {
       "https://youtube.googleapis.com/youtube/v3/liveBroadcasts?part=id,snippet,status,contentDetails&mine=true&maxResults=50",
       accessToken,
     );
-    await supabase.from("youtube_connections").update({ last_synced_at: new Date().toISOString(), updated_at: new Date().toISOString() }).eq("user_id", user.id);\n    const broadcasts = (result.items ?? []).map((item: Record<string, any>) => ({
+    await supabase.from("youtube_connections").update({ last_synced_at: new Date().toISOString(), updated_at: new Date().toISOString() }).eq("user_id", user.id);
+    const broadcasts = (result.items ?? []).map((item: Record<string, any>) => ({
       broadcastId: item.id,
       title: item.snippet?.title ?? "Untitled broadcast",
       scheduledStartTime: item.snippet?.scheduledStartTime ?? null,
