@@ -9,7 +9,7 @@ function validSignature(raw: string, header: string | null, secret: string) {
   const fields = header.split(";").map(part => part.trim().split("="));
   const timestamp = fields.find(([key]) => key === "ts")?.[1];
   const signatures = fields.filter(([key]) => key === "h1").map(([, value]) => value).filter(Boolean);
-  if (!timestamp || !signatures.length || !Number.isFinite(Number(timestamp)) || Math.abs(Date.now() / 1000 - Number(timestamp)) > 300) return false;
+  if (!timestamp || !signatures.length || !Number.isFinite(Number(timestamp)) || Math.abs(Date.now() / 1000 - Number(timestamp)) > 5) return false;
   const expected = createHmac("sha256", secret).update(`${timestamp}:${raw}`).digest();
   return signatures.some(signature => {
     const supplied = Buffer.from(signature, "hex");
