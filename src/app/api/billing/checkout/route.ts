@@ -2,13 +2,21 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 import { createClient } from "@supabase/supabase-js";
 
-const PRICE_ENV: Record<string, string> = {
+const INR_PRICE_ENV: Record<string, string> = {
   creator_plus_month: "PADDLE_PRICE_CREATOR_PLUS_MONTHLY",
   creator_plus_year: "PADDLE_PRICE_CREATOR_PLUS_YEARLY",
   creator_pro_month: "PADDLE_PRICE_CREATOR_PRO_MONTHLY",
   creator_pro_year: "PADDLE_PRICE_CREATOR_PRO_YEARLY",
   studio_month: "PADDLE_PRICE_STUDIO_MONTHLY",
   studio_year: "PADDLE_PRICE_STUDIO_YEARLY",
+};
+const USD_PRICE_ENV: Record<string, string> = {
+  creator_plus_month: "PADDLE_PRICE_CREATOR_PLUS_MONTHLY_USD",
+  creator_plus_year: "PADDLE_PRICE_CREATOR_PLUS_YEARLY_USD",
+  creator_pro_month: "PADDLE_PRICE_CREATOR_PRO_MONTHLY_USD",
+  creator_pro_year: "PADDLE_PRICE_CREATOR_PRO_YEARLY_USD",
+  studio_month: "PADDLE_PRICE_STUDIO_MONTHLY_USD",
+  studio_year: "PADDLE_PRICE_STUDIO_YEARLY_USD",
 };
 
 export async function POST(request: NextRequest) {
@@ -27,7 +35,8 @@ export async function POST(request: NextRequest) {
     if (!platformSettings.payments?.enabled || platformSettings.lockdown?.enabled || platformSettings.maintenance?.enabled) {
       return NextResponse.json({ error: "Paid memberships are temporarily unavailable. Please try again later." }, { status: 503 });
     }
-    const countryCode = (request.headers.get("x-vercel-ip-country") || "IN").toUpperCase();
+    const countryCode = (request.headers.get("x-vercel-ip-country") || "US").toUpperCase();
+    const currencyCode = countryCode === "IN" ? "INR" : "USD";
     if (countryCode !== "IN" && !platformSettings.payments?.international_enabled) {
       return NextResponse.json({ error: "International checkout is temporarily unavailable in your region." }, { status: 403 });
     }
@@ -41,11 +50,12 @@ export async function POST(request: NextRequest) {
     if (!["creator_plus", "creator_pro", "studio"].includes(planKey)) {
       return NextResponse.json({ error: "Choose a valid paid plan." }, { status: 400 });
     }
-    const envKey = PRICE_ENV[`${planKey}_${interval}`];
+    const priceKey = `${planKey}_${interval}`;
+    const envKey = currencyCode === "INR" ? INR_PRICE_ENV[priceKey] : USD_PRICE_ENV[priceKey];
     const priceId = envKey ? process.env[envKey] : "";
     const apiKey = process.env.PADDLE_API_KEY;
     if (!priceId || !apiKey) {
-      return NextResponse.json({ error: "Secure checkout is being configured. Your account has not been charged." }, { status: 503 });
+      return NextResponse.json({ error: currencyCode === "INR" ? "INR checkout is not configured for this plan yet. Your account has not been charged." : "USD checkout is not configured for this plan yet. Your account has not been charged." }, { status: 503 });
     }
 
     const origin = request.nextUrl.origin;
