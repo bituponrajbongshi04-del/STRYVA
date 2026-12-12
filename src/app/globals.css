@@ -550,3 +550,32 @@ footer a:hover{color:#d0ff82!important}
   footer a:nth-of-type(4){grid-column:2;grid-row:4}
 }
 @media(prefers-reduced-motion:reduce){footer a{transition:none!important}}
+
+
+/* STRYVA signature brand and verified account identity */
+.brand{gap:11px}
+.brand-mark-image{display:block;width:39px;height:39px;flex:0 0 39px;object-fit:contain;border-radius:12px;filter:drop-shadow(0 5px 14px #baff5c25)}
+.footer-brand{display:flex!important;align-items:center;gap:8px;min-width:0}
+.footer-brand img{width:25px;height:25px;flex:0 0 25px;object-fit:contain;border-radius:8px}
+.footer-brand span{color:#e6f4df!important;font-weight:700}
+.footer-brand i{font-style:normal;color:#c6ff5e}
+.avatar{position:relative;overflow:hidden;isolation:isolate;flex:0 0 auto}
+.avatar>span{position:relative;z-index:0}
+.avatar>img{position:absolute;inset:0;width:100%;height:100%;z-index:1;display:block;object-fit:cover;border-radius:inherit}
+.profile-avatar{width:34px;height:34px}
+.top-avatar{display:grid;place-items:center;padding:0;overflow:hidden;border:1px solid #45634d;border-radius:50%;background:#16251d;width:34px;height:34px}
+.top-account-avatar{width:100%;height:100%;border-radius:50%;font-size:11px}
+.workspace-identity,.profile-identity{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.workspace-identity b,.profile-identity b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.workspace-identity small,.profile-identity small{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.profile-identity em{display:inline-flex;align-items:center;gap:5px;width:max-content;max-width:100%;font:8px 'DM Mono',monospace;letter-spacing:.5px;color:#c9f49b;font-style:normal;margin-top:3px}
+.profile-identity em i{width:5px;height:5px;border-radius:50%;background:#c6ff5e;box-shadow:0 0 8px #c6ff5e;display:inline-block}
+.profile{min-width:0;gap:9px}
+.workspace-switch{min-width:0}
+.workspace-switch>svg{flex:0 0 auto}
+@media(max-width:720px){
+ .brand-mark-image{width:37px;height:37px;flex-basis:37px}
+ .footer-brand{gap:6px!important}
+ .footer-brand img{width:23px;height:23px;flex-basis:23px}
+ .profile-identity small{font-size:8px}
+}
