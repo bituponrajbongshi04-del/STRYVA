@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
+import { createClient } from "@supabase/supabase-js";
 
 const PRICE_ENV: Record<string, string> = {
   creator_plus_month: "PADDLE_PRICE_CREATOR_PLUS_MONTHLY",
@@ -15,6 +16,17 @@ export async function POST(request: NextRequest) {
     const supabase = await getSupabaseServerClient();
     const { data: { user }, error: authError } = await supabase.auth.getUser();
     if (authError || !user) return NextResponse.json({ error: "Sign in to choose a plan." }, { status: 401 });
+
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    if (!supabaseUrl || !serviceKey) return NextResponse.json({ error: "Billing controls are not configured. No payment was taken." }, { status: 503 });
+    const controlClient = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
+    const { data: controlRow, error: controlError } = await controlClient.from("platform_control").select("settings").eq("id", "global").single();
+    if (controlError) return NextResponse.json({ error: "Payment availability could not be verified. Please try again later." }, { status: 503 });
+    const platformSettings = controlRow?.settings || {};
+    if (!platformSettings.payments?.enabled || platformSettings.lockdown?.enabled || platformSettings.maintenance?.enabled) {
+      return NextResponse.json({ error: "Paid memberships are temporarily unavailable. Please try again later." }, { status: 503 });
+    }
 
     const body = await request.json().catch(() => ({}));
     const planKey = typeof body.planKey === "string" ? body.planKey : "";
