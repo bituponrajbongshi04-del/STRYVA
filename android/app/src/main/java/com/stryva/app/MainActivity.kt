@@ -13,7 +13,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import com.stryva.app.capture.ScreenCaptureService
 import com.stryva.app.overlay.FloatingOverlayService
-import com.stryva.app.ui.StryvaApp
+import com.stryva.app.ui.ZyvorynApp
 import com.stryva.app.updates.UpdateCheckWorker
 import androidx.work.Constraints
 import androidx.work.ExistingPeriodicWorkPolicy
@@ -51,7 +51,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         scheduleUpdateChecks()
-        setContent { StryvaTheme { StryvaApp(onStartCapture = ::beginCapture, onStopCapture = ::stopCapture, onOpenOverlay = ::openFloatingOverlay) } }
+        setContent { StryvaTheme { ZyvorynApp(onStartCapture = ::beginCapture, onStopCapture = ::stopCapture, onOpenOverlay = ::openFloatingOverlay) } }
     }
 
     private fun scheduleUpdateChecks() {
