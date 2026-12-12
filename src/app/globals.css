@@ -462,3 +462,23 @@ footer a{min-width:0;white-space:nowrap;justify-self:end;margin:0}
   footer a{font-size:8px}
   .schedule-card-status{font-size:7px}
 }
+
+/* YouTube schedule sync controls */
+.schedule-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.schedule-create-youtube,.schedule-youtube-link{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:32px;padding:7px 10px;border:1px solid #4b623f;border-radius:7px;background:#1a2b20;color:#d5f89a;font-size:9px;font-weight:700;text-decoration:none;white-space:nowrap}
+.schedule-create-youtube:disabled{opacity:.45;cursor:not-allowed}
+.schedule-youtube-link{border-color:#334b60;background:#172635;color:#a8d8ff}
+.youtube-schedule-list{margin-top:22px;padding-top:18px;border-top:1px solid #263a3a}
+.youtube-schedule-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #263a3a}
+.youtube-schedule-row>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.youtube-schedule-row b{font-size:11px;overflow-wrap:anywhere}
+.youtube-schedule-row small{font-size:9px;color:#9aa9a7}
+.youtube-schedule-row>span{font-size:8px;color:#c8ed8d;letter-spacing:.4px}
+.youtube-schedule-row a{display:inline-flex;align-items:center;gap:4px;color:#a8d8ff;font-size:9px;text-decoration:none;white-space:nowrap}
+@media(max-width:520px){
+ .schedule-actions{width:100%;justify-content:flex-start}
+ .youtube-schedule-row{grid-template-columns:minmax(0,1fr) auto;gap:8px}
+ .youtube-schedule-row>span{grid-column:1}
+ .youtube-schedule-row a{grid-column:2;grid-row:1/3}
+ .schedule-create-youtube,.schedule-youtube-link{font-size:8px;padding:6px 8px}
+}
