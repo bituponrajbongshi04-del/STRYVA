@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-labelledby="title desc">
+<title id="title">ZYVORYN original green cyan streaming emblem</title><desc id="desc">A luminous lime-to-cyan Z-shaped streaming mark with play symbol, broadcast arcs, orbit and sparkle.</desc>
+<defs>
+ <linearGradient id="g" x1="180" y1="250" x2="860" y2="830" gradientUnits="userSpaceOnUse"><stop stop-color="#d5ff24"/><stop offset=".34" stop-color="#6cff24"/><stop offset=".68" stop-color="#00e7a0"/><stop offset="1" stop-color="#00d6d8"/></linearGradient>
+ <linearGradient id="g2" x1="230" y1="360" x2="820" y2="780" gradientUnits="userSpaceOnUse"><stop stop-color="#bfff22"/><stop offset=".52" stop-color="#19ed73"/><stop offset="1" stop-color="#00cfcf"/></linearGradient>
+ <linearGradient id="orbit" x1="100" y1="500" x2="900" y2="600" gradientUnits="userSpaceOnUse"><stop stop-color="#00e5a0"/><stop offset=".5" stop-color="#b9ff20"/><stop offset="1" stop-color="#00d6d8"/></linearGradient>
+ <filter id="glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="13" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<g fill="none" stroke="url(#g)" stroke-width="37" stroke-linecap="round" filter="url(#glow)">
+ <path d="M210 365A176 176 0 0 1 332 205"/><path d="M270 420A245 245 0 0 1 440 248"/>
+</g>
+<path fill="url(#g)" filter="url(#glow)" d="M300 414Q322 354 383 354H748Q802 354 814 401Q824 439 786 468L489 694Q465 713 430 713H340L254 826Q235 850 270 850H666Q716 850 748 814L821 727H623L768 610Q806 580 779 547Q760 523 729 523H414L300 414Z"/>
+<path fill="url(#g2)" filter="url(#glow)" d="M315 818Q363 760 425 760H570L760 615Q790 592 780 563Q773 541 746 541H470L315 818Z" opacity=".98"/>
+<path fill="url(#g)" d="M448 466Q448 440 473 454L572 512Q598 528 572 545L473 606Q448 621 448 592Z"/>
+<path d="M115 650C220 565 365 512 500 482C665 445 830 445 900 505C969 565 890 671 785 735C645 820 414 858 255 860C145 862 91 817 112 755" fill="none" stroke="url(#orbit)" stroke-width="23" stroke-linecap="round" opacity=".95" filter="url(#glow)"/>
+<path d="M774 235L780 300L845 307L780 315L774 380L767 315L702 307L767 300Z" fill="#caff39" filter="url(#glow)"/>
+</svg>
