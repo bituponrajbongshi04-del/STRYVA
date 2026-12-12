@@ -83,7 +83,48 @@ class MainActivity : ComponentActivity() {
             CookieManagerCompat.enable(this)
             addJavascriptInterface(NativeBridge(), "ZyvorynNative")
             webViewClient = object : WebViewClient() {
-                override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                override fun onPageFinished(view: WebView, url: String) {
+                super.onPageFinished(view, url)
+                if (url.startsWith(WEB_URL)) {
+                    view.evaluateJavascript(
+                        """
+                        (function() {
+                          if (window.__zyvorynNativeCopyHook) return;
+                          window.__zyvorynNativeCopyHook = true;
+                          const clipboard = navigator.clipboard;
+                          if (!clipboard || !clipboard.writeText) return;
+                          const originalWrite = clipboard.writeText.bind(clipboard);
+                          Object.defineProperty(clipboard, 'writeText', {
+                            configurable: true,
+                            value: function(value) {
+                              if (typeof value === 'string' && /^rtmps?:\\/\\//i.test(value) && window.ZyvorynNative) {
+                                const container = document.activeElement && document.activeElement.closest
+                                  ? document.activeElement.closest('.generated-copy') : null;
+                                const target = container || document.querySelector('.generated-copy');
+                                if (target && !target.querySelector('#zyvoryn-native-start')) {
+                                  const start = document.createElement('button');
+                                  start.id = 'zyvoryn-native-start';
+                                  start.className = 'primary-btn';
+                                  start.type = 'button';
+                                  start.style.marginTop = '12px';
+                                  start.textContent = 'Start screen stream on this device';
+                                  start.addEventListener('click', function() {
+                                    window.ZyvorynNative.startScreenStream(value, '720p', '30 FPS');
+                                  });
+                                  target.appendChild(start);
+                                }
+                              }
+                              return originalWrite(value);
+                            }
+                          });
+                        })();
+                        """.trimIndent(),
+                        null
+                    )
+                }
+            }
+
+            override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                     val uri = request.url
                     val host = uri.host.orEmpty()
                     if (host == WEB_HOST || host.endsWith(".zyvoryn.com")) return false
