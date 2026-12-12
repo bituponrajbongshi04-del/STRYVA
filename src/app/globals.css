@@ -714,7 +714,7 @@ html,body{max-width:100%;overflow-x:hidden}
 
 /* ZYVORYN motion cleanup: keep the interface still and responsive. */
 *,*::before,*::after{animation:none!important;scroll-behavior:auto!important}
-.auth-brand img,.admin-brand img,.footer-brand img,.brand-mark-image{filter:none!important}
+
 .google-g{font:700 20px Arial,sans-serif;color:#fff;background:conic-gradient(from -45deg,#4285f4 0 25%,#34a853 0 50%,#fbbc05 0 75%,#ea4335 0);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent}
 .auth-switch svg{vertical-align:middle;margin-right:5px}
 
@@ -791,3 +791,37 @@ html,body{max-width:100%;overflow-x:hidden}
  .billing-compare-row{min-width:520px}
  .billing-card>p{min-height:0}
 }
+
+
+/* ZYVORYN original lime-to-cyan identity and controlled floating motion */
+.brand-mark-image,.auth-brand img,.admin-brand img,.footer-brand img,.preview-orb img{
+  object-fit:contain;filter:drop-shadow(0 0 10px rgba(67,255,125,.34)) drop-shadow(0 0 18px rgba(0,220,210,.2))!important;
+}
+.brand-mark-image{width:38px;height:38px;animation:zyvorynMarkFloat 5.8s ease-in-out infinite!important}
+.hero-brand-lockup img{
+  object-fit:contain;filter:drop-shadow(0 10px 24px rgba(91,255,74,.35)) drop-shadow(0 0 28px rgba(0,225,206,.2))!important;
+  animation:zyvorynLogoFloat 5.2s ease-in-out infinite!important;
+}
+.hero-brand-lockup b{
+  color:#caff79!important;text-shadow:0 0 18px rgba(128,255,76,.42),0 0 30px rgba(0,221,190,.18)!important;
+  animation:zyvorynTextFloat 5.8s ease-in-out infinite!important;
+}
+.hero-brand-lockup small{color:#8ef5d0!important;animation:zyvorynTextFloat 6.2s ease-in-out infinite!important}
+.orbit-one{border-color:rgba(176,255,39,.35)!important;animation:zyvorynOrbitA 20s linear infinite!important}
+.orbit-two{border-color:rgba(0,225,196,.32)!important;animation:zyvorynOrbitB 26s linear infinite!important}
+.hero-art::before{background:radial-gradient(ellipse,rgba(122,255,52,.23) 0%,rgba(0,218,194,.13) 44%,transparent 72%)!important;animation:zyvorynGlow 6s ease-in-out infinite!important}
+.float-card{border-color:rgba(109,255,133,.35)!important;color:#caffb0!important;animation:zyvorynTextFloat 6.4s ease-in-out infinite!important}
+.art-caption{color:#75e9c7!important;animation:zyvorynTextFloat 7s ease-in-out infinite!important}
+.auth-brand img,.admin-brand img,.footer-brand img{animation:zyvorynMarkFloat 6s ease-in-out infinite!important}
+.auth-brand{color:#efffee!important}
+.auth-brand:hover img,.admin-brand:hover img,.footer-brand:hover img{filter:drop-shadow(0 0 13px rgba(120,255,86,.55)) drop-shadow(0 0 22px rgba(0,220,210,.3))!important}
+@keyframes zyvorynLogoFloat{0%,100%{transform:translate3d(0,0,0) rotate(-1deg)}50%{transform:translate3d(0,-13px,0) rotate(1deg)}}
+@keyframes zyvorynTextFloat{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(0,-5px,0)}}
+@keyframes zyvorynMarkFloat{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(0,-4px,0)}}
+@keyframes zyvorynOrbitA{from{transform:rotate(-24deg)}to{transform:rotate(336deg)}}
+@keyframes zyvorynOrbitB{from{transform:rotate(34deg)}to{transform:rotate(-326deg)}}
+@keyframes zyvorynGlow{0%,100%{opacity:.65;transform:scale(.95)}50%{opacity:1;transform:scale(1.05)}}
+@media(prefers-reduced-motion:reduce){
+ .brand-mark-image,.hero-brand-lockup img,.hero-brand-lockup b,.hero-brand-lockup small,.orbit-one,.orbit-two,.hero-art::before,.float-card,.art-caption,.auth-brand img,.admin-brand img,.footer-brand img{animation:none!important}
+}
+@media(max-width:720px){.brand-mark-image{width:34px;height:34px}.hero-brand-lockup img{width:64px;height:64px}}
