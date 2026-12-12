@@ -10,7 +10,7 @@ export async function middleware(request: NextRequest) {
   const isWrite = ["POST", "PUT", "PATCH", "DELETE"].includes(method);
 
   if (path.startsWith("/_next") || path.startsWith("/api/admin") || path === "/admin" ||
-      path === "/maintenance" || path.startsWith("/auth") || path.startsWith("/api/auth") ||
+      path === "/maintenance" || path === "/admin/login" || path === "/login" || path === "/signup" || path === "/forgot-password" || path === "/reset-password" || path === "/verify-email" || path.startsWith("/auth") || path.startsWith("/api/auth") ||
       path === "/favicon.ico" || path.startsWith("/zyvoryn-")) return NextResponse.next();
 
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
