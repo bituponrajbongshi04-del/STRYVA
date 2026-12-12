@@ -498,7 +498,19 @@ function CaptureStudio({ watermark = true }: { watermark?: boolean }) {
       const drawFrame = () => {
         if (!sourceVideo || sourceVideo.readyState < 2) { animationRef.current = requestAnimationFrame(drawFrame); return; }
         context.drawImage(sourceVideo, 0, 0, canvas.width, canvas.height);
-        if (watermark) { context.save(); context.font = "600 24px Arial"; context.textAlign = "right"; context.shadowColor = "rgba(0,0,0,.55)"; context.shadowBlur = 8; context.fillStyle = "rgba(255,255,255,.82)"; context.fillText("ZYVORYN", canvas.width - 28, canvas.height - 28); context.restore(); }
+        if (watermark) {
+          context.save();
+          context.textAlign = "right";
+          context.shadowColor = "rgba(0,0,0,.7)";
+          context.shadowBlur = 12;
+          const mark = new Image();
+          mark.src = "/zyvoryn-original.svg";
+          if (mark.complete && mark.naturalWidth > 0) context.drawImage(mark, canvas.width - 146, canvas.height - 100, 104, 66);
+          context.font = "700 18px Arial";
+          context.fillStyle = "rgba(255,255,255,.92)";
+          context.fillText("ZYVORYN", canvas.width - 28, canvas.height - 18);
+          context.restore();
+        }
         animationRef.current = requestAnimationFrame(drawFrame);
       };
       drawFrame();
@@ -541,7 +553,7 @@ function CaptureStudio({ watermark = true }: { watermark?: boolean }) {
   return <div className="panel studio-preview">
     <div className="preview-top"><span><span className="live-dot"/> LOCAL DEVICE PREVIEW</span><span className="status-pill">{recording ? "RECORDING" : capturing ? (captureMode === "screen" ? "SCREEN SHARING" : "CAMERA PREVIEW") : "STANDBY"}</span></div>
     <div className="capture-stage">
-      <video ref={videoRef} autoPlay muted playsInline className={capturing ? "capture-video visible" : "capture-video"}/>{capturing && watermark && <span className="capture-watermark">ZYVORYN</span>}
+      <video ref={videoRef} autoPlay muted playsInline className={capturing ? "capture-video visible" : "capture-video"}/>{capturing && watermark && <span className="capture-watermark"><img src="/zyvoryn-original.svg" alt=""/><b>ZYVORYN</b></span>}
       {!capturing && <div className="capture-placeholder"><div className="preview-orb"><img src="/zyvoryn-original.svg" alt="ZYVORYN logo"/></div><b>Your studio is standing by</b><small>Choose a camera preview or share a screen. Capture stays on this device and is never broadcast or uploaded.</small></div>}
       {recording && <span className="recording-indicator"><i/> REC</span>}
     </div>
