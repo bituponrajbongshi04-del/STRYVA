@@ -18,7 +18,11 @@ type YouTubeConnection = { channelId: string; channelTitle: string; channelHandl
 type YouTubeAnalytics = { views: number; subscribers: number | null; subscribersHidden: boolean; videos: number };
 type YouTubeLiveSession = { broadcastId: string; streamId: string; localStreamId?: string | null; title: string; visibility: string; watchUrl: string; ingest: { protocol: string; url: string; streamName: string }; status: string; note: string };
 type YouTubeBroadcast = { broadcastId: string; title: string; scheduledStartTime: string | null; actualStartTime: string | null; actualEndTime: string | null; privacyStatus: string; lifeCycleStatus: string; watchUrl: string };
-type User = { id: string; email?: string; name?: string | null; avatar?: string | null };\n\nfunction AccountAvatar({ src, initials, className = "avatar" }: { src?: string | null; initials: string; className?: string }) {\n  return <div className={className}><span>{initials}</span>{src && <img src={src} alt="Google account profile" referrerPolicy="no-referrer" onError={event => { event.currentTarget.style.display = "none"; }} />}</div>;\n}
+type User = { id: string; email?: string; name?: string | null; avatar?: string | null };
+
+function AccountAvatar({ src, initials, className = "avatar" }: { src?: string | null; initials: string; className?: string }) {
+  return <div className={className}><span>{initials}</span>{src && <img src={src} alt="Google account profile" referrerPolicy="no-referrer" onError={event => { event.currentTarget.style.display = "none"; }} />}</div>;
+}
 type Section = "Overview" | "Live studio" | "Stream manager" | "Destinations" | "Analytics" | "Audience" | "Creator tools" | "Schedule" | "Integrations" | "Preferences" | "Help centre";
 
 const nav = [
@@ -267,7 +271,9 @@ export default function Home() {
 
   const generateCreatorCopy = () => {
     const subject = toolTopic.trim() || "my next live stream";
-    setGenerated(`Join me for ${subject}! We're going live on STRYVA. Bring your questions, say hello in chat, and be part of the moment. Follow the channel so you don't miss the next stream.\n\n#LiveStream #STRYVA #CreatorCommunity`);
+    setGenerated(`Join me for ${subject}! We're going live on STRYVA. Bring your questions, say hello in chat, and be part of the moment. Follow the channel so you don't miss the next stream.
+
+#LiveStream #STRYVA #CreatorCommunity`);
   };
 
   const copyGenerated = async () => {
