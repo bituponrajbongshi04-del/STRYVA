@@ -585,3 +585,42 @@ footer a:hover{color:#d0ff82!important}
 .legal-footer{display:flex;align-items:center;gap:9px}
 .legal-footer:before{content:"";display:inline-block;width:22px;height:22px;background:url('/zyvoryn-mark.svg') center/contain no-repeat;flex:0 0 22px}
 @media(max-width:600px){.legal-brand img{width:30px;height:30px}}
+
+
+/* ZYVORYN responsive analytics and content-overflow correction */
+*,*::before,*::after{box-sizing:border-box}
+html,body{max-width:100%;overflow-x:hidden}
+.main,.content,.panel,.page-heading,.panel-title,.panel-title>div,
+.stat-grid,.stat-card,.channel-stat-grid,.analytics-stats,
+.empty-state,.muted-copy{min-width:0;max-width:100%}
+.content{width:100%}
+.stat-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.stat-card{overflow-wrap:anywhere}
+.stat-card span,.stat-card small{overflow-wrap:anywhere;word-break:normal}
+.panel-title{gap:12px;align-items:flex-start}
+.panel-title>div{flex:1}
+.panel-title h3,.panel-title p,.panel h3,.panel p{overflow-wrap:anywhere}
+.analytics-stats{margin-bottom:24px}
+.channel-stat-grid{grid-template-columns:repeat(3,minmax(0,1fr));margin:16px 0 0}
+.page-heading{flex-wrap:wrap}
+@media(max-width:1050px){
+ .analytics-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .channel-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:520px){
+ .analytics-stats,.channel-stat-grid{grid-template-columns:minmax(0,1fr)}
+ .stat-card{padding:14px}
+ .panel-title{flex-wrap:wrap}
+ .panel-title>.text-btn{flex:0 0 auto}
+ .page-heading{align-items:flex-start;gap:8px}
+ .content{padding-left:14px;padding-right:14px}
+}
+
+/* Motion restraint: keep interactions crisp; remove perpetual decorative movement */
+.hero-art::before,.orbit-one,.orbit-two,.float-card,.hero::after{animation:none!important}
+.hero-art::before,.hero::after{opacity:.22}
+.quick-card:hover,.nav-item:hover,.hero-btn:hover{transform:none!important}
+.quick-card,.nav-item,.hero-btn,button,a,.panel,.stat-card{transition-duration:.14s!important}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation:none!important;scroll-behavior:auto!important;transition:none!important}
+}
