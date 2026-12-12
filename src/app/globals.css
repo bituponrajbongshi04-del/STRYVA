@@ -717,3 +717,5 @@ html,body{max-width:100%;overflow-x:hidden}
 .auth-brand img,.admin-brand img,.footer-brand img,.brand-mark-image{filter:none!important}
 .google-g{font:700 20px Arial,sans-serif;color:#fff;background:conic-gradient(from -45deg,#4285f4 0 25%,#34a853 0 50%,#fbbc05 0 75%,#ea4335 0);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent}
 .auth-switch svg{vertical-align:middle;margin-right:5px}
+
+.capture-stage{position:relative}.capture-watermark{position:absolute;right:20px;bottom:18px;z-index:3;color:#fff;opacity:.78;font:700 12px "Space Grotesk",sans-serif;letter-spacing:2px;text-shadow:0 2px 8px #000}.auth-prompt-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}.auth-prompt-actions .primary-btn,.auth-prompt-actions .secondary-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}.admin-auth-link{color:#c5d0ff;font-weight:700;text-decoration:underline}
