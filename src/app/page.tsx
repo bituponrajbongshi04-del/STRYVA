@@ -58,7 +58,8 @@ export default function Home() {
   const [liveTitle, setLiveTitle] = useState("STRYVA Live");
   const [liveVisibility, setLiveVisibility] = useState("unlisted");
   const [liveSession, setLiveSession] = useState<YouTubeLiveSession | null>(null);
-  const [creatingLive, setCreatingLive] = useState(false);\n  const [youtubeBroadcasts, setYoutubeBroadcasts] = useState<YouTubeBroadcast[]>([]);\n  const [syncingYouTube, setSyncingYouTube] = useState(false);
+  const [creatingLive, setCreatingLive] = useState(false);
+  const [youtubeBroadcasts, setYoutubeBroadcasts] = useState<YouTubeBroadcast[]>([]);\n  const [syncingYouTube, setSyncingYouTube] = useState(false);
 
   const loadWorkspace = useCallback(async () => {
     setLoading(true);
