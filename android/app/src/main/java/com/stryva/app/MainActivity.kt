@@ -111,7 +111,7 @@ class MainActivity : ComponentActivity() {
                                 const container = document.activeElement && document.activeElement.closest
                                   ? document.activeElement.closest('.generated-copy') : null;
                                 const target = container || document.querySelector('.generated-copy');
-                                if (target && !target.querySelector('#zyvoryn-native-start')) {
+                                if (target && !target.querySelector('#zyvoryn-native-start') && !Array.from(target.querySelectorAll('button')).some(function(button) { return (button.textContent || '').includes('Start screen stream on this device'); })) {
                                   const start = document.createElement('button');
                                   start.id = 'zyvoryn-native-start';
                                   start.className = 'primary-btn';
