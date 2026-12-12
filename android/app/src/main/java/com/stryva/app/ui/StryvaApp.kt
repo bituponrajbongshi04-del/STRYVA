@@ -98,19 +98,19 @@ private fun BrandHeader() {
         .animateFloat(0.72f, 1f, infiniteRepeatable(tween(1250), RepeatMode.Reverse), label = "brand-glow").value
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(11.dp)) {
         Box(Modifier.size(46.dp).shadow(12.dp, RoundedCornerShape(16.dp)).clip(RoundedCornerShape(16.dp))
-            .background(Brush.linearGradient(listOf(Color(0xFFB4B9FF), Color(0xFF7D87F5), Color(0xFF4B54B5)))), contentAlignment = Alignment.Center) {
+            .background(Brush.linearGradient(listOf(Color(0xFFD5FF24), Color(0xFF00E7A0), Color(0xFF00D6D8)))), contentAlignment = Alignment.Center) {
             Icon(Icons.Rounded.PlayArrow, contentDescription = "ZYVORYN", tint = Color(0xFF11162E), modifier = Modifier.size(30.dp))
         }
         Column {
             Text("ZYVORYN", fontWeight = FontWeight.Black, letterSpacing = 2.4.sp, fontSize = 19.sp)
-            Text("YOUR LIVE CREATOR OS", color = Color(0xFF8793A4), fontSize = 8.sp, letterSpacing = 1.7.sp)
+            Text("CREATOR NETWORK", color = Color(0xFF8793A4), fontSize = 8.sp, letterSpacing = 1.7.sp)
         }
         Spacer(Modifier.weight(1f))
         Surface(shape = CircleShape, color = Color(0xFF202544)) {
             Row(Modifier.padding(horizontal = 10.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(6.dp).clip(CircleShape).background(Color(0xFF9BA3FF).copy(alpha = pulse)))
                 Spacer(Modifier.width(6.dp))
-                Text("BETA 0.4.0", color = Color(0xFF9BA3FF), fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                Text("BETA 0.4.1", color = Color(0xFF9BA3FF), fontSize = 9.sp, fontWeight = FontWeight.Bold)
             }
         }
     }
@@ -173,7 +173,7 @@ private fun HomeScreen(onOpenStudio: () -> Unit, onOpenYouTube: () -> Unit) {
                 }
             }
         }
-        item { Text("ZYVORYN ANDROID  •  BETA 0.4.0", color = Color(0xFF586575), fontSize = 9.sp, letterSpacing = 1.3.sp) }
+        item { Text("ZYVORYN ANDROID  •  BETA 0.4.1", color = Color(0xFF586575), fontSize = 9.sp, letterSpacing = 1.3.sp) }
     }
 }
 
