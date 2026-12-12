@@ -7,7 +7,7 @@ export const metadata: Metadata = {
 
 export default function SupportPage() {
   return <main className="legal-shell">
-    <header className="legal-top"><a className="legal-brand" href="/">STRYVA<span>.</span></a><a href="/">Back to STRYVA</a></header>
+    <header className="legal-top"><a className="legal-brand" href="/"><img src="/stryva-mark.svg" alt="" /> STRYVA</a><a href="/">Back to STRYVA</a></header>
     <article className="legal-content support-content">
       <p className="legal-kicker">WE'RE HERE TO HELP</p>
       <h1>STRYVA Support</h1>
