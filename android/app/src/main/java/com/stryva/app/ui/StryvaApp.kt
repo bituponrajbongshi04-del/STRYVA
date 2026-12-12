@@ -178,7 +178,7 @@ private fun HomeScreen(onOpenStudio: () -> Unit, onOpenYouTube: () -> Unit) {
 }
 
 @Composable
-private fun StudioScreen(onStartCapture: (String) -> Unit, onStopCapture: () -> Unit, onOpenOverlay: () -> Unit) {
+private fun StudioScreen(onStartCapture: (String, String, String) -> Unit, onStopCapture: () -> Unit, onOpenOverlay: () -> Unit) {
     var destinationUrl by remember { mutableStateOf("") }
     var destinationError by remember { mutableStateOf("") }
     var showKey by remember { mutableStateOf(false) }
@@ -223,7 +223,7 @@ private fun StudioScreen(onStartCapture: (String) -> Unit, onStopCapture: () -> 
                                 colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Color(0xFFB7F36B), selectedLabelColor = Color(0xFF14200B)))
                         }
                     }
-                    Text("Profile selection is a visual preset in this beta; encoder currently uses 720p/30 FPS defaults.", color = Color(0xFF758394), fontSize = 9.sp, lineHeight = 14.sp)
+                    Text("Resolution and frame-rate selections are passed to the native encoder. Actual stability and supported limits depend on your device and network.", color = Color(0xFF758394), fontSize = 9.sp, lineHeight = 14.sp)
                 }
             }
         }
@@ -244,7 +244,7 @@ private fun StudioScreen(onStartCapture: (String) -> Unit, onStopCapture: () -> 
                     Button(onClick = {
                         val cleaned = destinationUrl.trim()
                         if (!cleaned.startsWith("rtmps://") && !cleaned.startsWith("rtmp://")) destinationError = "Paste the complete RTMPS/RTMP URL, including the stream key."
-                        else { destinationError = ""; onStartCapture(cleaned) }
+                        else { destinationError = ""; onStartCapture(cleaned, quality, fps) }
                     }, modifier = Modifier.fillMaxWidth().height(52.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFB7F36B), contentColor = Color(0xFF14200B)), shape = RoundedCornerShape(15.dp)) {
                         Icon(Icons.Rounded.Podcasts, null); Spacer(Modifier.width(8.dp)); Text("Start screen stream", fontWeight = FontWeight.ExtraBold)
