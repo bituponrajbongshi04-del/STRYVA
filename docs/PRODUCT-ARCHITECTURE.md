@@ -1,7 +1,7 @@
-# STRYVA Product Architecture
+# ZYVORYN Product Architecture
 
 ## Product boundaries
-STRYVA has two planes:
+ZYVORYN has two planes:
 - **Control plane:** dashboard, identity, channel integrations, schedules, stream metadata, analytics and admin workflows.
 - **Media plane:** ingest, transcoding/packaging, relay and delivery. Video bytes must not pass through Next.js serverless request handlers.
 
