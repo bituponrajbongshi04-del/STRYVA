@@ -75,10 +75,10 @@ export async function GET() {
     if (authError || !user) return json({ error: "Sign in to STRYVA first." }, 401);
     const { accessToken } = await getAccessToken(supabase, user.id);
     const result = await youtubeRequest(
-      "https://youtube.googleapis.com/youtube/v3/liveBroadcasts?part=id,snippet,status,contentDetails&mine=true&broadcastStatus=all&maxResults=50",
+      "https://youtube.googleapis.com/youtube/v3/liveBroadcasts?part=id,snippet,status,contentDetails&mine=true&maxResults=50",
       accessToken,
     );
-    const broadcasts = (result.items ?? []).map((item: Record<string, any>) => ({
+    await supabase.from("youtube_connections").update({ last_synced_at: new Date().toISOString(), updated_at: new Date().toISOString() }).eq("user_id", user.id);\n    const broadcasts = (result.items ?? []).map((item: Record<string, any>) => ({
       broadcastId: item.id,
       title: item.snippet?.title ?? "Untitled broadcast",
       scheduledStartTime: item.snippet?.scheduledStartTime ?? null,
