@@ -6,10 +6,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
 private val StryvaColors = darkColorScheme(
-    primary = Color(0xFFB7F36B),
-    onPrimary = Color(0xFF17220C),
-    secondary = Color(0xFF7BD8C7),
-    background = Color(0xFF090B10),
+    primary = Color(0xFF9BA3FF),
+    onPrimary = Color(0xFF10152B),
+    secondary = Color(0xFF7D87F5),
+    background = Color(0xFF080B13),
     surface = Color(0xFF12151D),
     surfaceVariant = Color(0xFF1B202B),
     onBackground = Color(0xFFF5F7FA),
