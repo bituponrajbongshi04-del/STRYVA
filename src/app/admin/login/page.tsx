@@ -18,11 +18,11 @@ export default function AdminLoginPage(){
    const supabase=getSupabaseBrowserClient();
    const {error:signInError}=await supabase.auth.signInWithPassword({email:email.trim(),password});
    if(signInError)throw signInError;
-   const access=await fetch("/api/admin/control",{cache:"no-store",headers:{"Cache-Control":"no-cache"}});
+   const access=await fetch("/api/admin/verify",{method:"GET",cache:"no-store",headers:{"Cache-Control":"no-cache"}});
    if(!access.ok){
     const data=await access.json().catch(()=>({}));
     await supabase.auth.signOut();
-    throw new Error(access.status===403?"This email is not authorized for Owner Admin.":"Admin access could not be verified. Please try again.");
+    throw new Error(data.error || (access.status===403?"This email is not authorized for Owner Admin.":"Admin access could not be verified. Please try again."));
    }
    router.replace("/admin");router.refresh();
   }catch(err){setError(err instanceof Error?err.message:"Could not sign in. Check your email and password.");}
