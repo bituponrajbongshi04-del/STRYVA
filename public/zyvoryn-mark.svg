@@ -1,9 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title desc">
-<title>ZYVORYN white brand mark</title><desc>White ZYVORYN play and broadcast symbol.</desc>
-<g fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round">
-<path d="M22 39a22 22 0 0 1 19-19"/><path d="M25 53a35 35 0 0 1 30-30"/>
-<path d="M106 89a22 22 0 0 1-19 19"/><path d="M103 75a35 35 0 0 1-30 30"/>
+<title>ZYVORYN brand mark</title><desc>Indigo and lavender streaming play symbol with broadcast arcs.</desc>
+<defs>
+  <linearGradient id="markGradient" x1="18" y1="18" x2="108" y2="110" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#a7adff"/>
+    <stop offset=".52" stop-color="#777ff0"/>
+    <stop offset="1" stop-color="#4b54b5"/>
+  </linearGradient>
+</defs>
+<g fill="none" stroke="url(#markGradient)" stroke-width="7" stroke-linecap="round">
+  <path d="M22 39a22 22 0 0 1 19-19"/><path d="M25 53a35 35 0 0 1 30-30"/>
+  <path d="M106 89a22 22 0 0 1-19 19"/><path d="M103 75a35 35 0 0 1-30 30"/>
 </g>
-<path d="M31 38.5c0-4.1 4.5-6.5 8-4.3l47.2 29.6c3.2 2 3.2 6.7 0 8.7L39 102.1c-3.5 2.2-8-.2-8-4.3V38.5Z" fill="#fff"/>
-<path d="m52 49 30 19-30 19V49Z" fill="#0b1511"/>
+<path d="M31 38.5c0-4.1 4.5-6.5 8-4.3l47.2 29.6c3.2 2 3.2 6.7 0 8.7L39 102.1c-3.5 2.2-8-.2-8-4.3V38.5Z" fill="url(#markGradient)"/>
+<path d="m52 49 30 19-30 19V49Z" fill="#11182d"/>
 </svg>
