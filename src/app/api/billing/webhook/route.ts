@@ -66,7 +66,7 @@ export async function POST(request: NextRequest) {
     if (!userId) throw new Error("Subscription event has no linked ZYVORYN user.");
     const item = Array.isArray(data.items) ? data.items[0] : null;
     const priceId = item?.price?.id || item?.price_id || null;
-    const planKey = priceId ? planFromPrice(priceId) : null;
+    const planKey = (priceId ? planFromPrice(priceId) : null) || data.custom_data?.plan_key || null;
     const statusMap: Record<string, string> = {
       active: "active", trialing: "trialing", past_due: "past_due", paused: "paused",
       canceled: "canceled", completed: "expired"
@@ -78,7 +78,7 @@ export async function POST(request: NextRequest) {
     const update = {
       user_id: userId, provider: "paddle", provider_customer_id: customerId,
       provider_subscription_id: data.id, provider_price_id: priceId,
-      plan_key: planKey || (status === "canceled" || status === "expired" ? "free" : "free"),
+      plan_key: status === "canceled" || status === "expired" ? "free" : (planKey || "free"),
       status, currency_code: currency, unit_amount: amount ? Number(amount) : null,
       billing_interval: item?.price?.billing_cycle?.interval === "year" ? "year" : "month",
       current_period_starts_at: period.starts_at || null, current_period_ends_at: period.ends_at || null,
@@ -87,7 +87,7 @@ export async function POST(request: NextRequest) {
       scheduled_change: data.scheduled_change || {}, last_event_at: event.occurred_at || new Date().toISOString(),
       updated_at: new Date().toISOString()
     };
-    const { error: upsertError } = await admin.from("billing_subscriptions").upsert(update, { onConflict: "user_id" });
+    if (!planKey && status !== "canceled" && status !== "expired") throw new Error("Subscription price is not mapped to a ZYVORYN plan.");\n    const { data: current } = await admin.from("billing_subscriptions").select("last_event_at").eq("user_id", userId).maybeSingle();\n    if (current?.last_event_at && event.occurred_at && new Date(current.last_event_at).getTime() > new Date(event.occurred_at).getTime()) {\n      return NextResponse.json({ received: true, stale: true });\n    }\n    const { error: upsertError } = await admin.from("billing_subscriptions").upsert(update, { onConflict: "user_id" });
     if (upsertError) throw upsertError;
     return NextResponse.json({ received: true });
   } catch (error) {
