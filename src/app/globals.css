@@ -579,3 +579,9 @@ footer a:hover{color:#d0ff82!important}
  .footer-brand img{width:23px;height:23px;flex-basis:23px}
  .profile-identity small{font-size:8px}
 }
+
+.legal-brand{display:inline-flex;align-items:center;gap:10px!important;font:700 19px 'Space Grotesk';letter-spacing:2px;color:#eff9e9!important}
+.legal-brand img{width:34px;height:34px;object-fit:contain;border-radius:10px;filter:drop-shadow(0 4px 12px #baff5c24)}
+.legal-footer{display:flex;align-items:center;gap:9px}
+.legal-footer:before{content:"";display:inline-block;width:22px;height:22px;background:url('/stryva-mark.svg') center/contain no-repeat;flex:0 0 22px}
+@media(max-width:600px){.legal-brand img{width:30px;height:30px}}
