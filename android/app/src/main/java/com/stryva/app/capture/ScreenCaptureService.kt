@@ -67,18 +67,24 @@ class ScreenCaptureService : Service(), ConnectChecker {
                 ?: throw IllegalStateException("Android did not grant screen capture.")
             val metrics = resources.displayMetrics
             val portrait = metrics.heightPixels >= metrics.widthPixels
-            val width = if (portrait) 720 else 1280
-            val height = if (portrait) 1280 else 720
+            val quality = intent.getStringExtra(EXTRA_QUALITY).orEmpty()
+            val requestedFps = intent.getStringExtra(EXTRA_FPS).orEmpty()
+            val baseWidth = if (quality == "1080p") 1080 else 720
+            val baseHeight = if (quality == "1080p") 1920 else 1280
+            val width = if (portrait) baseWidth else baseHeight
+            val height = if (portrait) baseHeight else baseWidth
+            val bitrate = if (quality == "1080p") 6_000_000 else 3_000_000
+            val targetFps = if (requestedFps == "60 FPS") 60 else 30
             val encoder = GenericStream(applicationContext, this, NoVideoSource(), MicrophoneSource())
             pendingEncoder = encoder
-            val videoReady = encoder.prepareVideo(width, height, 3_000_000, rotation = 0)
+            val videoReady = encoder.prepareVideo(width, height, bitrate, rotation = 0)
             val audioReady = encoder.prepareAudio(44_100, true, 128_000, echoCanceler = true, noiseSuppressor = true)
             if (!videoReady || !audioReady) {
                 encoder.release()
                 pendingEncoder = null
                 throw IllegalStateException("This device could not prepare the selected video and microphone encoder settings.")
             }
-            encoder.getGlInterface().setForceRender(true, 30)
+            encoder.getGlInterface().setForceRender(true, targetFps)
             encoder.changeVideoSource(ScreenSource(applicationContext, projection!!))
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 encoder.changeAudioSource(MixAudioSource(projection!!))
@@ -204,6 +210,8 @@ class ScreenCaptureService : Service(), ConnectChecker {
         const val EXTRA_RESULT_CODE = "capture_result_code"
         const val EXTRA_RESULT_DATA = "capture_result_data"
         const val EXTRA_ENDPOINT = "stream_endpoint"
+        const val EXTRA_QUALITY = "stream_quality"
+        const val EXTRA_FPS = "stream_fps"
         const val ACTION_STOP = "com.stryva.app.action.STOP_STREAM"
         private const val CHANNEL_ID = "stryva_live_stream"
         private const val NOTIFICATION_ID = 41
