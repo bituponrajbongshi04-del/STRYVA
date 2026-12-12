@@ -27,6 +27,13 @@ export async function POST(request: NextRequest) {
     if (!platformSettings.payments?.enabled || platformSettings.lockdown?.enabled || platformSettings.maintenance?.enabled) {
       return NextResponse.json({ error: "Paid memberships are temporarily unavailable. Please try again later." }, { status: 503 });
     }
+    const countryCode = (request.headers.get("x-vercel-ip-country") || "IN").toUpperCase();
+    if (countryCode !== "IN" && !platformSettings.payments?.international_enabled) {
+      return NextResponse.json({ error: "International checkout is temporarily unavailable in your region." }, { status: 403 });
+    }
+    if (platformSettings.payments?.countries?.[countryCode] === false) {
+      return NextResponse.json({ error: "Checkout is not currently available in your country." }, { status: 403 });
+    }
 
     const body = await request.json().catch(() => ({}));
     const planKey = typeof body.planKey === "string" ? body.planKey : "";
