@@ -6,16 +6,15 @@ export const runtime = "nodejs";
 
 function validSignature(raw: string, header: string | null, secret: string) {
   if (!header) return false;
-  const parts = Object.fromEntries(header.split(";").map(part => {
-    const [key, ...value] = part.trim().split("=");
-    return [key, value.join("=")];
-  }));
-  const timestamp = parts.ts;
-  if (!timestamp || !parts.h1 || Math.abs(Date.now() / 1000 - Number(timestamp)) > 300) return false;
-  const expected = createHmac("sha256", secret).update(`${timestamp}:${raw}`).digest("hex");
-  const supplied = Buffer.from(parts.h1, "hex");
-  const calculated = Buffer.from(expected, "hex");
-  return supplied.length === calculated.length && timingSafeEqual(supplied, calculated);
+  const fields = header.split(";").map(part => part.trim().split("="));
+  const timestamp = fields.find(([key]) => key === "ts")?.[1];
+  const signatures = fields.filter(([key]) => key === "h1").map(([, value]) => value).filter(Boolean);
+  if (!timestamp || !signatures.length || !Number.isFinite(Number(timestamp)) || Math.abs(Date.now() / 1000 - Number(timestamp)) > 300) return false;
+  const expected = createHmac("sha256", secret).update(`${timestamp}:${raw}`).digest();
+  return signatures.some(signature => {
+    const supplied = Buffer.from(signature, "hex");
+    return supplied.length === expected.length && timingSafeEqual(supplied, expected);
+  });
 }
 
 function planFromPrice(priceId: string) {
@@ -73,7 +72,7 @@ export async function POST(request: NextRequest) {
     };
     const status = statusMap[data.status] || (eventType === "subscription.canceled" ? "canceled" : "inactive");
     const period = data.current_billing_period || {};
-    const amount = item?.price?.unit_price?.amount || item?.price?.unit_price?.amount;
+    const amount = item?.price?.unit_price?.amount || null;
     const currency = item?.price?.unit_price?.currency_code || null;
     const update = {
       user_id: userId, provider: "paddle", provider_customer_id: customerId,
@@ -87,7 +86,12 @@ export async function POST(request: NextRequest) {
       scheduled_change: data.scheduled_change || {}, last_event_at: event.occurred_at || new Date().toISOString(),
       updated_at: new Date().toISOString()
     };
-    if (!planKey && status !== "canceled" && status !== "expired") throw new Error("Subscription price is not mapped to a ZYVORYN plan.");\n    const { data: current } = await admin.from("billing_subscriptions").select("last_event_at").eq("user_id", userId).maybeSingle();\n    if (current?.last_event_at && event.occurred_at && new Date(current.last_event_at).getTime() > new Date(event.occurred_at).getTime()) {\n      return NextResponse.json({ received: true, stale: true });\n    }\n    const { error: upsertError } = await admin.from("billing_subscriptions").upsert(update, { onConflict: "user_id" });
+    if (!planKey && status !== "canceled" && status !== "expired") throw new Error("Subscription price is not mapped to a ZYVORYN plan.");
+    const { data: current } = await admin.from("billing_subscriptions").select("last_event_at").eq("user_id", userId).maybeSingle();
+    if (current?.last_event_at && event.occurred_at && new Date(current.last_event_at).getTime() > new Date(event.occurred_at).getTime()) {
+      return NextResponse.json({ received: true, stale: true });
+    }
+    const { error: upsertError } = await admin.from("billing_subscriptions").upsert(update, { onConflict: "user_id" });
     if (upsertError) throw upsertError;
     return NextResponse.json({ received: true });
   } catch (error) {
