@@ -44,7 +44,7 @@ import kotlinx.coroutines.launch
 private enum class Tab(val label: String) { Home("Home"), Studio("Studio"), YouTube("YouTube"), Tools("Tools"), Profile("Profile") }
 
 @Composable
-fun ZyvorynApp(onStartCapture: (String) -> Unit, onStopCapture: () -> Unit, onOpenOverlay: () -> Unit) {
+fun ZyvorynApp(onStartCapture: (String, String, String) -> Unit, onStopCapture: () -> Unit, onOpenOverlay: () -> Unit) {
     var selected by remember { mutableStateOf(Tab.Home) }
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
