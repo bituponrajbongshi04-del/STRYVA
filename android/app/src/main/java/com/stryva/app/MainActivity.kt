@@ -15,6 +15,12 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Toast
+import android.widget.FrameLayout
+import android.widget.ProgressBar
+import android.view.View
+import android.view.Gravity
+import android.content.res.ColorStateList
+import android.graphics.Color
 import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
@@ -30,6 +36,7 @@ import java.util.concurrent.TimeUnit
 
 class MainActivity : ComponentActivity() {
     private lateinit var webView: WebView
+    private lateinit var pageProgress: ProgressBar
     private var launchOverlayAfterPermission = false
     private var pendingStreamEndpoint = ""
     private var pendingStreamQuality = "720p"
@@ -68,7 +75,10 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         scheduleUpdateChecks()
 
+        window.statusBarColor = Color.rgb(8, 11, 19)
+        window.navigationBarColor = Color.rgb(8, 11, 19)
         webView = WebView(this).apply {
+            setBackgroundColor(Color.rgb(8, 11, 19))
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
             settings.databaseEnabled = true
@@ -135,6 +145,10 @@ class MainActivity : ComponentActivity() {
                 }
             }
             webChromeClient = object : WebChromeClient() {
+                override fun onProgressChanged(view: WebView, newProgress: Int) {
+                    pageProgress.progress = newProgress
+                    pageProgress.visibility = if (newProgress >= 100) View.GONE else View.VISIBLE
+                }
                 override fun onPermissionRequest(request: PermissionRequest) {
                     runOnUiThread {
                         val requested = request.resources
@@ -160,7 +174,19 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
-        setContentView(webView)
+        pageProgress = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
+            max = 100
+            progress = 0
+            isIndeterminate = false
+            progressTintList = ColorStateList.valueOf(Color.rgb(0, 231, 160))
+            progressBackgroundTintList = ColorStateList.valueOf(Color.rgb(18, 24, 35))
+        }
+        val root = FrameLayout(this).apply {
+            setBackgroundColor(Color.rgb(8, 11, 19))
+            addView(webView, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+            addView(pageProgress, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, (3 * resources.displayMetrics.density).toInt().coerceAtLeast(2)).apply { gravity = Gravity.TOP })
+        }
+        setContentView(root)
         if (savedInstanceState == null) webView.loadUrl(WEB_URL)
         else webView.restoreState(savedInstanceState)
     }
